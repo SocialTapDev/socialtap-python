@@ -614,7 +614,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "search",
         "title": "Search by query",
-        "description": "Search a platform by query for ads, advertisers, albums, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions or top. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; github: issues, profiles, repositories; google: ads, profiles, suggestions; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; youtube: posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, GitHub, Google, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
+        "description": "Search a platform by query for ads, advertisers, albums, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions or top. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; github: issues, profiles, repositories; google: ads, profiles, suggestions; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; youtube: playlists, posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, GitHub, Google, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -1137,6 +1137,79 @@ TOOL_DATA: List[Dict[str, Any]] = [
             },
             "required": [
                 "url",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
+        "name": "list_channel_posts",
+        "title": "Channel posts of a profile",
+        "description": "The channel posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+                    "enum": [
+                        "telegram",
+                        "youtube",
+                    ],
+                    "type": "string",
+                },
+                "handle": {
+                    "description": "A profile link, @handle, username or ID.",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "contains": {
+                    "description": "Only on Telegram. Only the channel's posts matching these words, as its search box reads them (a word, a #hashtag).",
+                    "maxLength": 200,
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "limit": {
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 20,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "handle",
             ],
             "additionalProperties": False,
         },
@@ -1692,79 +1765,6 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
-        "name": "list_channel_posts",
-        "title": "Channel posts of a profile",
-        "description": "The channel posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "platform": {
-                    "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
-                    "enum": [
-                        "telegram",
-                    ],
-                    "type": "string",
-                },
-                "handle": {
-                    "description": "A Telegram channel: its username, with or without the @, in any case, or a link (t.me/<name>, t.me/s/<name>, t.me/boost/<name>, <name>.t.me…",
-                    "maxLength": 2048,
-                    "type": "string",
-                },
-                "contains": {
-                    "description": "Only the channel's posts matching these words, as its search box reads them (a word, a #hashtag).",
-                    "maxLength": 200,
-                    "type": "string",
-                },
-                "since": {
-                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
-                    "type": "string",
-                },
-                "until": {
-                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
-                    "type": "string",
-                },
-                "limit": {
-                    "default": 20,
-                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-                    "maximum": 20,
-                    "minimum": 1,
-                    "type": "integer",
-                },
-                "detail": {
-                    "default": "concise",
-                    "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-                    "enum": [
-                        "concise",
-                        "full",
-                    ],
-                    "type": "string",
-                },
-                "max_age": {
-                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-                    "minimum": 0,
-                    "type": "integer",
-                },
-                "max_credits": {
-                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-                    "minimum": 1,
-                    "type": "integer",
-                },
-                "cursor": {
-                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
-                    "type": "string",
-                },
-            },
-            "required": [
-                "handle",
-            ],
-            "additionalProperties": False,
-        },
-        "read_only": True,
-        "destructive": False,
-        "idempotent": True,
-        "open_world": True,
-    },
-    {
         "name": "list_effect_posts",
         "title": "Effect posts",
         "description": "The effect posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
@@ -2205,6 +2205,74 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 },
                 "url": {
                     "description": "A podcast: its link (open.spotify.com/show/<id>, also under /intl-<lang>/, /embed/ or /embed-podcast/, /embed?uri=spotify:show:<id>…",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 50,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 50,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
+        "name": "list_post_related_posts",
+        "title": "Post related posts",
+        "description": "The post related posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "youtube",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A YouTube video, short or live link (youtube.com/watch?v=<id>, youtu.be/<id>, /shorts/<id>, /live/<id>, /embed/<id>; m., music.",
                     "maxLength": 2048,
                     "type": "string",
                 },
@@ -3606,6 +3674,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "enum": [
                         "facebook",
                         "tiktok",
+                        "youtube",
                     ],
                     "type": "string",
                 },
@@ -3615,21 +3684,21 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "comment_id": {
-                    "description": "Facebook: The top-level comment whose replies to list (data[].id from the Facebook Comments API). TikTok: The ID of the top-level comment whose replies to list.",
-                    "maxLength": 64,
+                    "description": "Facebook: The top-level comment whose replies to list (data[].id from the Facebook Comments API). TikTok: The ID of the top-level comment whose replies to list. YouTube: The ID of the top-level comment whose replies to list, as the YouTube Comments API returns it.",
+                    "maxLength": 160,
                     "type": "string",
                 },
                 "since": {
-                    "description": "Only on Facebook. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "description": "Only on Facebook or YouTube. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
                     "type": "string",
                 },
                 "until": {
-                    "description": "Only on Facebook. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "description": "Only on Facebook or YouTube. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-                    "maximum": 50,
+                    "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
                 },
@@ -4270,18 +4339,19 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
-        "name": "get_community",
-        "title": "Community by link",
-        "description": "Public communities people join and post in (subreddits, Facebook groups), with their description, rules, privacy and member count. Pass url: its link or ID. Price per successful call: 1 credit.",
+        "name": "get_playlist",
+        "title": "Playlist by link",
+        "description": "Public playlists and collections of posts curated by an account, with their title, owner, cover and post count. Pass url: its link or ID. Price per successful call: 1 credit.",
         "input_schema": {
             "type": "object",
             "properties": {
                 "platform": {
                     "description": "Optional: a link names its platform. Needed only for a bare ID.",
                     "enum": [
-                        "facebook",
-                        "reddit",
+                        "pinterest",
+                        "spotify",
                         "x",
+                        "youtube",
                     ],
                     "type": "string",
                 },
@@ -4292,7 +4362,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 },
                 "detail": {
                     "default": "concise",
-                    "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, categories, rules and moderators; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
                     "enum": [
                         "concise",
                         "full",
@@ -4325,17 +4395,17 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
-        "name": "get_playlist",
-        "title": "Playlist by link",
-        "description": "Public playlists and collections of posts curated by an account, with their title, owner, cover and post count. Pass url: its link or ID. Price per successful call: 1 credit.",
+        "name": "get_community",
+        "title": "Community by link",
+        "description": "Public communities people join and post in (subreddits, Facebook groups), with their description, rules, privacy and member count. Pass url: its link or ID. Price per successful call: 1 credit.",
         "input_schema": {
             "type": "object",
             "properties": {
                 "platform": {
                     "description": "Optional: a link names its platform. Needed only for a bare ID.",
                     "enum": [
-                        "pinterest",
-                        "spotify",
+                        "facebook",
+                        "reddit",
                         "x",
                     ],
                     "type": "string",
@@ -4347,7 +4417,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 },
                 "detail": {
                     "default": "concise",
-                    "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, categories, rules and moderators; full returns every field. Same price: ask for full in the first call when you need one of them.",
                     "enum": [
                         "concise",
                         "full",
@@ -5485,6 +5555,75 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
+        "name": "list_playlists",
+        "title": "Playlists of a profile",
+        "description": "The playlists of a profile, a page per call: public playlists and collections of posts curated by an account, with their title, owner, cover and post count. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+                    "enum": [
+                        "tiktok",
+                        "youtube",
+                    ],
+                    "type": "string",
+                },
+                "handle": {
+                    "description": "A profile link, @handle, username or ID.",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "sort": {
+                    "description": "Only on YouTube. Order of the results.",
+                    "enum": [
+                        "newest",
+                        "recent_activity",
+                    ],
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 30,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 30,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "handle",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
         "name": "list_reviews",
         "title": "Reviews of a product",
         "description": "The reviews of a product, a page per call: buyers' public reviews of a product, with their star rating, text, photos, the variant bought and whether the purchase was verified. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
@@ -6330,66 +6469,6 @@ TOOL_DATA: List[Dict[str, Any]] = [
             },
             "required": [
                 "url",
-            ],
-            "additionalProperties": False,
-        },
-        "read_only": True,
-        "destructive": False,
-        "idempotent": True,
-        "open_world": True,
-    },
-    {
-        "name": "list_playlists",
-        "title": "Playlists of a profile",
-        "description": "The playlists of a profile, a page per call: public playlists and collections of posts curated by an account, with their title, owner, cover and post count. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "platform": {
-                    "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
-                    "enum": [
-                        "tiktok",
-                    ],
-                    "type": "string",
-                },
-                "handle": {
-                    "description": "A TikTok username, with or without the @, a profile link (tiktok.com/@<username>, tiktok.com/share/user/<id>), a numeric user ID or a secUid (MS4wLjABAAAA…).",
-                    "maxLength": 2048,
-                    "type": "string",
-                },
-                "limit": {
-                    "default": 30,
-                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-                    "maximum": 30,
-                    "minimum": 1,
-                    "type": "integer",
-                },
-                "detail": {
-                    "default": "concise",
-                    "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-                    "enum": [
-                        "concise",
-                        "full",
-                    ],
-                    "type": "string",
-                },
-                "max_age": {
-                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-                    "minimum": 0,
-                    "type": "integer",
-                },
-                "max_credits": {
-                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-                    "minimum": 1,
-                    "type": "integer",
-                },
-                "cursor": {
-                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
-                    "type": "string",
-                },
-            },
-            "required": [
-                "handle",
             ],
             "additionalProperties": False,
         },
@@ -7756,12 +7835,18 @@ TOOL_DATA: List[Dict[str, Any]] = [
                                     "x.search_profiles",
                                     "x.space",
                                     "x.transcript",
+                                    "youtube.channel_posts",
                                     "youtube.comments",
                                     "youtube.engagement",
                                     "youtube.hashtag_posts",
+                                    "youtube.playlist",
+                                    "youtube.playlists",
                                     "youtube.post",
+                                    "youtube.post_related_posts",
                                     "youtube.posts",
                                     "youtube.profile",
+                                    "youtube.replies",
+                                    "youtube.search_playlists",
                                     "youtube.search_posts",
                                     "youtube.search_profiles",
                                     "youtube.search_suggestions",

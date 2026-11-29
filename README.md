@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.607.42). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.617.42). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
 
 ## Install
 
@@ -382,12 +382,18 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `x.search_profiles` | `client.x.search_profiles.list()` | 1 credit + 1 per result filled in (with fill=true) |
 | `x.space` | `client.x.space.get()` | 1 credit |
 | `x.transcript` | `client.x.transcript.get()` | 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
+| `youtube.channel_posts` | `client.youtube.channel_posts.list()` | 1 credit |
 | `youtube.comments` | `client.youtube.comments.list()` | 1 credit |
 | `youtube.engagement` | `client.youtube.engagement.get()` | 1 credit |
 | `youtube.hashtag_posts` | `client.youtube.hashtag_posts.list()` | 1 credit |
+| `youtube.playlist` | `client.youtube.playlist.get()` | 1 credit |
+| `youtube.playlists` | `client.youtube.playlists.list()` | 1 credit |
 | `youtube.post` | `client.youtube.post.get()` | 1 credit |
+| `youtube.post_related_posts` | `client.youtube.post_related_posts.list()` | 1 credit |
 | `youtube.posts` | `client.youtube.posts.list()` | 1 credit |
 | `youtube.profile` | `client.youtube.profile.get()` | 1 credit |
+| `youtube.replies` | `client.youtube.replies.list()` | 1 credit |
+| `youtube.search_playlists` | `client.youtube.search_playlists.list()` | 1 credit |
 | `youtube.search_posts` | `client.youtube.search_posts.list()` | 1 credit |
 | `youtube.search_profiles` | `client.youtube.search_profiles.list()` | 1 credit |
 | `youtube.search_suggestions` | `client.youtube.search_suggestions.list()` | 1 credit |
@@ -585,6 +591,7 @@ print(r.is_error, r.output)
 | `get_story` | Story by link |
 | `list_community_posts` | Community posts |
 | `list_hashtag_posts` | Hashtag posts |
+| `list_channel_posts` | Channel posts of a profile |
 | `list_liked_posts` | Liked posts of a profile |
 | `list_place_posts` | Place posts |
 | `list_playlist_posts` | Playlist posts |
@@ -592,7 +599,6 @@ print(r.is_error, r.output)
 | `list_sound_posts` | Sound posts |
 | `list_top_posts` | Top posts |
 | `list_trending_posts` | Trending posts |
-| `list_channel_posts` | Channel posts of a profile |
 | `list_effect_posts` | Effect posts |
 | `list_feed_posts` | Feed posts |
 | `list_photos` | Photos of a profile |
@@ -600,6 +606,7 @@ print(r.is_error, r.output)
 | `list_playlist_stories` | Playlist stories |
 | `list_playlist_tracks` | Playlist tracks |
 | `list_podcast_episodes` | Podcast episodes |
+| `list_post_related_posts` | Post related posts |
 | `list_post_reposts` | Post reposts |
 | `list_profile_mentions` | Profile mentions |
 | `list_shop_posts` | Shop posts of a profile |
@@ -628,8 +635,8 @@ print(r.is_error, r.output)
 | `list_top_ads` | Top ads |
 | `get_hashtag` | Hashtag by link |
 | `list_trending_hashtags` | Trending hashtags |
-| `get_community` | Community by link |
 | `get_playlist` | Playlist by link |
+| `get_community` | Community by link |
 | `get_product` | Product by link |
 | `get_album` | Album by link |
 | `get_sound` | Sound by link |
@@ -650,6 +657,7 @@ print(r.is_error, r.output)
 | `get_space` | Space by link |
 | `get_username` | Username by handle |
 | `get_web_page` | Web page by link |
+| `list_playlists` | Playlists of a profile |
 | `list_reviews` | Reviews of a product |
 | `list_activity` | Activity of a profile |
 | `list_boards` | Boards of a profile |
@@ -662,7 +670,6 @@ print(r.is_error, r.output)
 | `list_offers` | Offers of a product |
 | `list_pinned_repositories` | Pinned repositories of a profile |
 | `list_place_events` | Place events |
-| `list_playlists` | Playlists of a profile |
 | `list_popular_trends` | Popular trends |
 | `list_products` | Products of a profile |
 | `list_profile_groups` | Profile groups |

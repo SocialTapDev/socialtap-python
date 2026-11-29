@@ -8227,6 +8227,138 @@ class YouTubeChapter:
 
 
 @dataclass(frozen=True)
+class YouTubePollChoice:
+
+    text: Optional[str]
+    """The choice's text."""
+
+    image_url: Optional[str]
+    """The choice's picture, in an image poll; null otherwise. Format: uri."""
+
+    is_correct: Optional[bool]
+    """The quiz's right answer; null in a poll."""
+
+    explanation: Optional[str]
+    """What a quiz says once this choice is picked; null in a poll."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> YouTubePollChoice:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            text=_p.field(d, "text", lambda v: _p.opt(v, _p.as_str)),
+            image_url=_p.field(d, "image_url", lambda v: _p.opt(v, _p.as_str)),
+            is_correct=_p.field(d, "is_correct", lambda v: _p.opt(v, _p.as_bool)),
+            explanation=_p.field(d, "explanation", lambda v: _p.opt(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
+class YouTubePoll:
+
+    is_quiz: Optional[bool]
+    """A quiz (one right answer, an explanation per choice) rather than a poll."""
+
+    total_votes: Optional[int]
+    """Votes cast, or a quiz's answers, rounded by YouTube (in approximate_fields)."""
+
+    choices: List[YouTubePollChoice]
+    """The choices, in the post's order."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> YouTubePoll:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            is_quiz=_p.field(d, "is_quiz", lambda v: _p.opt(v, _p.as_bool)),
+            total_votes=_p.field(d, "total_votes", lambda v: _p.opt(v, _p.as_int)),
+            choices=_p.field(d, "choices", lambda v: _p.array(v, YouTubePollChoice.from_dict)),
+        )
+
+
+@dataclass(frozen=True)
+class YouTubeEmbeddedPost:
+
+    id: Optional[str]
+    """Its ID: a video's, as the YouTube Video API takes it, or a community post's."""
+
+    url: Optional[str]
+    """Its URL. Format: uri."""
+
+    platform_type: Optional[str]
+    """video, short, live or post."""
+
+    title: Optional[str]
+    """A video's title; null for a community post."""
+
+    text: Optional[str]
+    """A community post's text; null for a video."""
+
+    published_at: Optional[str]
+    """When it went up, RFC 3339 UTC, from YouTube's relative label (in approximate_fields). Format: date-time."""
+
+    author: ProfileRef
+    """Its channel."""
+
+    duration_ms: Optional[int]
+    """A video's length in milliseconds; null for a community post."""
+
+    thumbnail_url: Optional[str]
+    """A video's thumbnail. Format: uri."""
+
+    media: List[Media]
+    """A community post's images; [] when none, and for a video."""
+
+    metrics: PostMetrics
+    """Its counts at fetch time: a video's views, a community post's likes and comments."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> YouTubeEmbeddedPost:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            id=_p.field(d, "id", lambda v: _p.opt(v, _p.as_str)),
+            url=_p.field(d, "url", lambda v: _p.opt(v, _p.as_str)),
+            platform_type=_p.field(d, "platform_type", lambda v: _p.opt(v, _p.as_str)),
+            title=_p.field(d, "title", lambda v: _p.opt(v, _p.as_str)),
+            text=_p.field(d, "text", lambda v: _p.opt(v, _p.as_str)),
+            published_at=_p.field(d, "published_at", lambda v: _p.opt(v, _p.as_str)),
+            author=_p.field(d, "author", ProfileRef.from_dict),
+            duration_ms=_p.field(d, "duration_ms", lambda v: _p.opt(v, _p.as_int)),
+            thumbnail_url=_p.field(d, "thumbnail_url", lambda v: _p.opt(v, _p.as_str)),
+            media=_p.field(d, "media", lambda v: _p.array(v, Media.from_dict)),
+            metrics=_p.field(d, "metrics", PostMetrics.from_dict),
+        )
+
+
+@dataclass(frozen=True)
+class YouTubePlaylistRef:
+
+    id: Optional[str]
+    """The playlist's ID (PL…)."""
+
+    url: Optional[str]
+    """Its page. Format: uri."""
+
+    title: Optional[str]
+    """Its title."""
+
+    video_count: Optional[int]
+    """How many videos it holds, as the post shows it."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> YouTubePlaylistRef:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            id=_p.field(d, "id", lambda v: _p.opt(v, _p.as_str)),
+            url=_p.field(d, "url", lambda v: _p.opt(v, _p.as_str)),
+            title=_p.field(d, "title", lambda v: _p.opt(v, _p.as_str)),
+            video_count=_p.field(d, "video_count", lambda v: _p.opt(v, _p.as_int)),
+        )
+
+
+@dataclass(frozen=True)
 class YouTubePostSpecific:
 
     category: Optional[str]
@@ -8239,7 +8371,7 @@ class YouTubePostSpecific:
     """Chapters in playback order; [] when none."""
 
     description_links: List[str]
-    """Links in the description, in order, deduplicated; [] when none."""
+    """Links in the description (a community post's text), in order, deduplicated; [] when none."""
 
     is_unlisted: Optional[bool]
     """Unlisted: watchable by link, not listed on the channel or in search."""
@@ -8265,6 +8397,26 @@ class YouTubePostSpecific:
     author_subscriber_count: Optional[int]
     """The channel's subscriber count, rounded by YouTube (in approximate_fields); null when hidden."""
 
+    is_edited: Optional[bool]
+    """A community post edited after it went up; null on a video."""
+
+    poll: Optional[YouTubePoll]
+    """The poll or quiz of a community post; null when it has none."""
+
+    attached_video: Optional[YouTubeEmbeddedPost]
+    """The video a community post shares, as the post shows it (its title, channel, length and views); null when it
+    shares none.
+    """
+
+    attached_playlist: Optional[YouTubePlaylistRef]
+    """The playlist a community post shares; null when it shares none."""
+
+    shared_post: Optional[YouTubeEmbeddedPost]
+    """The community post this one shares from another channel, with that post's author, text, images and counts;
+    null when it shares none, or the post it shares is no longer available. text is the sharing channel's own
+    words.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> YouTubePostSpecific:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -8282,6 +8434,11 @@ class YouTubePostSpecific:
             live_ended_at=_p.field(d, "live_ended_at", lambda v: _p.opt(v, _p.as_str)),
             scheduled_start_at=_p.field(d, "scheduled_start_at", lambda v: _p.opt(v, _p.as_str)),
             author_subscriber_count=_p.field(d, "author_subscriber_count", lambda v: _p.opt(v, _p.as_int)),
+            is_edited=_p.field(d, "is_edited", lambda v: _p.opt(v, _p.as_bool)),
+            poll=_p.field(d, "poll", lambda v: _p.opt(v, YouTubePoll.from_dict)),
+            attached_video=_p.field(d, "attached_video", lambda v: _p.opt(v, YouTubeEmbeddedPost.from_dict)),
+            attached_playlist=_p.field(d, "attached_playlist", lambda v: _p.opt(v, YouTubePlaylistRef.from_dict)),
+            shared_post=_p.field(d, "shared_post", lambda v: _p.opt(v, YouTubeEmbeddedPost.from_dict)),
         )
 
 
@@ -13571,6 +13728,11 @@ class YouTubePlaylistSpecific:
     Format: date-time.
     """
 
+    first_video_id: Optional[str]
+    """The 11-character ID of the video the playlist opens on, its first: youtube.com/watch?v=<it>&list=<id> plays
+    the playlist. null for an empty playlist.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> YouTubePlaylistSpecific:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -13578,6 +13740,7 @@ class YouTubePlaylistSpecific:
         return cls(
             view_count=_p.field(d, "view_count", lambda v: _p.opt(v, _p.as_int)),
             updated_at=_p.field(d, "updated_at", lambda v: _p.opt(v, _p.as_str)),
+            first_video_id=_p.field(d, "first_video_id", lambda v: _p.opt(v, _p.as_str)),
         )
 
 
@@ -34603,6 +34766,66 @@ class XTranscriptJobRequest(_XTranscriptJobRequestRequired, total=False):
     """
 
 
+class _YouTubeChannelPostsParamsRequired(TypedDict):
+    handle: str
+    """A YouTube channel: a handle (MrBeast, @MrBeast, in any case), a channel link on any tab
+    (youtube.com/@MrBeast/posts, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music. hosts), a
+    UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A merged channel's old ID lists the channel it
+    became. At most 2048 characters. Example: @MrBeast
+    """
+
+
+class YouTubeChannelPostsParams(_YouTubeChannelPostsParamsRequired, total=False):
+    """youtube.channel_posts's params, as a job item sends them."""
+    since: str
+    """Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+    newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+    page. published_at comes from a relative label ("3 weeks ago"), so it is compared by day: send a date. Posts
+    up to one label unit older can come back. Example: 2026-10-01
+    """
+    until: str
+    """Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08"""
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 10. Default: 10.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _YouTubeChannelPostsJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["youtube.channel_posts"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: YouTubeChannelPostsParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class YouTubeChannelPostsJobRequest(_YouTubeChannelPostsJobRequestRequired, total=False):
+    """A job item that requests youtube.channel_posts."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
 class _YouTubeCommentsParamsRequired(TypedDict):
     url: str
     """A YouTube video, short or live link (youtube.com/watch?v=<id>, youtu.be/<id>, /shorts/<id>, /live/<id>,
@@ -34779,11 +35002,114 @@ class YouTubeHashtagPostsJobRequest(_YouTubeHashtagPostsJobRequestRequired, tota
     """
 
 
+class _YouTubePlaylistParamsRequired(TypedDict):
+    url: str
+    """A YouTube playlist: its link (youtube.com/playlist?list=…, also on m. and music.youtube.com), its embed
+    (youtube.com/embed/videoseries?list=…) or its list ID (PL…, a channel's uploads UU…, an album OLAK5uy_…,
+    YouTube Music's RDCLAK5uy_…). At most 2048 characters. Example:
+    https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI
+    """
+
+
+class YouTubePlaylistParams(_YouTubePlaylistParamsRequired, total=False):
+    """youtube.playlist's params, as a job item sends them."""
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+
+
+class _YouTubePlaylistJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["youtube.playlist"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: YouTubePlaylistParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class YouTubePlaylistJobRequest(_YouTubePlaylistJobRequestRequired, total=False):
+    """A job item that requests youtube.playlist."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _YouTubePlaylistsParamsRequired(TypedDict):
+    handle: str
+    """A YouTube channel: a handle (NASA, @NASA, in any case), a channel link on any tab
+    (youtube.com/@NASA/playlists, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music. hosts), a
+    UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A merged channel's old ID lists the channel it
+    became. At most 2048 characters. Example: @NASA
+    """
+
+
+class YouTubePlaylistsParams(_YouTubePlaylistsParamsRequired, total=False):
+    """youtube.playlists's params, as a job item sends them."""
+    sort: Literal["newest", "recent_activity"]
+    """Order of the results. newest: the playlists the channel created or added most recently first. recent_activity:
+    the playlists a video was most recently added to first. One of: newest, recent_activity. Default: newest.
+    """
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 30. Default: 30.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _YouTubePlaylistsJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["youtube.playlists"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: YouTubePlaylistsParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class YouTubePlaylistsJobRequest(_YouTubePlaylistsJobRequestRequired, total=False):
+    """A job item that requests youtube.playlists."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
 class _YouTubePostParamsRequired(TypedDict):
     url: str
-    """A YouTube video, short or live link (youtube.com/watch?v=<id>, youtu.be/<id>, /shorts/<id>, /live/<id>,
-    /embed/<id>, /v/<id>, /e/<id>, an attribution_link; m., music., gaming. or youtube-nocookie.com hosts) or an
-    11-character video ID. At most 2048 characters. Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ
+    """A YouTube video, short or live link (youtube.com/watch?v=<id>, youtu.be/<id>, /shorts/, /live/, /embed/, /v/
+    or /e/<id>, an attribution_link; m., music., gaming. or youtube-nocookie.com hosts) or 11-character video ID;
+    or a community post link (/post/<id>, or a Posts tab's ?lb=<id>). At most 2048 characters. Example:
+    https://www.youtube.com/watch?v=dQw4w9WgXcQ
     """
 
 
@@ -34818,6 +35144,67 @@ class _YouTubePostJobRequestRequired(TypedDict):
 
 class YouTubePostJobRequest(_YouTubePostJobRequestRequired, total=False):
     """A job item that requests youtube.post."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _YouTubePostRelatedPostsParamsRequired(TypedDict):
+    url: str
+    """A YouTube video, short or live link (youtube.com/watch?v=<id>, youtu.be/<id>, /shorts/<id>, /live/<id>,
+    /embed/<id>; m., music. or youtube-nocookie.com hosts) or an 11-character video ID. At most 2048 characters.
+    Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ
+    """
+
+
+class YouTubePostRelatedPostsParams(_YouTubePostRelatedPostsParamsRequired, total=False):
+    """youtube.post_related_posts's params, as a job item sends them."""
+    since: str
+    """Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+    newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+    page. Only videos uploaded at or after this time; each page is filtered. YouTube dates videos by a relative
+    label ("2 years ago"), so videos up to one label unit older can come back. Example: 2026-10-01
+    """
+    until: str
+    """Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only videos uploaded before this
+    time (exclusive); each page is filtered. Example: 2026-10-08
+    """
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _YouTubePostRelatedPostsJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["youtube.post_related_posts"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: YouTubePostRelatedPostsParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class YouTubePostRelatedPostsJobRequest(_YouTubePostRelatedPostsJobRequestRequired, total=False):
+    """A job item that requests youtube.post_related_posts."""
     max_pages: Optional[int]
     """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
     page's price.
@@ -34934,6 +35321,132 @@ class _YouTubeProfileJobRequestRequired(TypedDict):
 
 class YouTubeProfileJobRequest(_YouTubeProfileJobRequestRequired, total=False):
     """A job item that requests youtube.profile."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _YouTubeRepliesParamsRequired(TypedDict):
+    url: str
+    """A YouTube comment link (youtube.com/watch?v=<id>&lc=<comment>, /shorts/<id>?lc=…, youtu.be/<id>?lc=…: what a
+    comment's time links to), or the video's link or 11-character ID with comment_id. At most 2048 characters.
+    Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=UgwPwTibxdgqCHZxktd4AaABAg
+    """
+
+
+class YouTubeRepliesParams(_YouTubeRepliesParamsRequired, total=False):
+    """youtube.replies's params, as a job item sends them."""
+    comment_id: str
+    """The ID of the top-level comment whose replies to list, as the YouTube Comments API returns it. A reply's ID
+    (<comment>.<reply>) lists the thread it is in. Required unless url has lc=. At most 160 characters. Example:
+    UgwPwTibxdgqCHZxktd4AaABAg
+    """
+    since: str
+    """Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+    newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+    page. YouTube dates replies by a relative label ("2 days ago"), so replies up to one label unit older can come
+    back. Example: 2026-10-01
+    """
+    until: str
+    """Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). The list is oldest first, so the
+    walk stops at the first reply at or after it. Example: 2026-10-08
+    """
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _YouTubeRepliesJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["youtube.replies"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: YouTubeRepliesParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class YouTubeRepliesJobRequest(_YouTubeRepliesJobRequestRequired, total=False):
+    """A job item that requests youtube.replies."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _YouTubeSearchPlaylistsParamsRequired(TypedDict):
+    query: str
+    """Words or a name, in any language, matched by YouTube's playlist search as on youtube.com against playlists'
+    titles, descriptions and channels; its operators ("exact phrase", -word) pass through. At most 500 characters.
+    Example: lofi hip hop
+    """
+
+
+class YouTubeSearchPlaylistsParams(_YouTubeSearchPlaylistsParamsRequired, total=False):
+    """youtube.search_playlists's params, as a job item sends them."""
+    sort: Literal["relevance", "popular"]
+    """Order of the results. relevance: YouTube's best match. popular: its Popularity ranking. One of: relevance,
+    popular. Default: relevance.
+    """
+    country: str
+    """Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The region YouTube ranks the
+    results for, by its country code: US, GB, BR, DE, JP, IN, MX and the other countries YouTube offers as a
+    region (a country it doesn't, such as CN, returns invalid_input listing them). Default: US. Example: BR
+    """
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 20. Default: 20.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _YouTubeSearchPlaylistsJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["youtube.search_playlists"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: YouTubeSearchPlaylistsParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class YouTubeSearchPlaylistsJobRequest(_YouTubeSearchPlaylistsJobRequestRequired, total=False):
+    """A job item that requests youtube.search_playlists."""
     max_pages: Optional[int]
     """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
     page's price.
@@ -35183,7 +35696,7 @@ class YouTubeTranscriptJobRequest(_YouTubeTranscriptJobRequestRequired, total=Fa
     """
 
 
-JobRequestParam = Union[AmazonDealProductsJobRequest, AmazonOffersJobRequest, AmazonProductJobRequest, AmazonReviewsJobRequest, AmazonSearchProductsJobRequest, AmazonSellerJobRequest, AmazonShopJobRequest, AmazonShopListsJobRequest, AmazonShopPostsJobRequest, AmazonTopProductsJobRequest, AppleMusicAlbumJobRequest, AppleMusicArtistJobRequest, AppleMusicSearchAlbumsJobRequest, AppleMusicSearchArtistsJobRequest, AppleMusicSearchPlaylistsJobRequest, AppleMusicSearchTracksJobRequest, AppleMusicTopAlbumsJobRequest, AppleMusicTopPlaylistsJobRequest, AppleMusicTopTracksJobRequest, AppleMusicTrackJobRequest, BlueskyCommentsJobRequest, BlueskyPostJobRequest, BlueskyPostsJobRequest, BlueskyProfileJobRequest, BlueskySearchPostsJobRequest, FacebookAdJobRequest, FacebookAdTranscriptJobRequest, FacebookAdsJobRequest, FacebookAdvertiserJobRequest, FacebookCommentsJobRequest, FacebookEngagementJobRequest, FacebookEventJobRequest, FacebookEventsJobRequest, FacebookGroupJobRequest, FacebookGroupPostsJobRequest, FacebookListingJobRequest, FacebookPhotosJobRequest, FacebookPlaceEventsJobRequest, FacebookPostJobRequest, FacebookPostsJobRequest, FacebookProfileJobRequest, FacebookReelsJobRequest, FacebookRepliesJobRequest, FacebookSearchAdsJobRequest, FacebookSearchAdvertisersJobRequest, FacebookSearchEventsJobRequest, FacebookSearchGroupsJobRequest, FacebookSearchListingsJobRequest, FacebookSearchPlacesJobRequest, FacebookSearchPostsJobRequest, FacebookSearchProfilesJobRequest, FacebookTranscriptJobRequest, GitHubActivityJobRequest, GitHubContributionsJobRequest, GitHubFollowersJobRequest, GitHubFollowingJobRequest, GitHubIssueJobRequest, GitHubIssueCommentsJobRequest, GitHubIssuesJobRequest, GitHubPinnedRepositoriesJobRequest, GitHubProfileJobRequest, GitHubProfilePullRequestsJobRequest, GitHubReadmeJobRequest, GitHubReleasesJobRequest, GitHubRepositoriesJobRequest, GitHubRepositoryJobRequest, GitHubRepositoryContributorsJobRequest, GitHubSearchIssuesJobRequest, GitHubSearchProfilesJobRequest, GitHubSearchRepositoriesJobRequest, GitHubTrendingProfilesJobRequest, GitHubTrendingRepositoriesJobRequest, GoogleAdJobRequest, GoogleAdsJobRequest, GoogleAdvertiserJobRequest, GoogleSearchAdsJobRequest, GoogleSearchAdvertisersJobRequest, GoogleSearchSuggestionsJobRequest, HackerNewsCommentJobRequest, HackerNewsCommentsJobRequest, HackerNewsFeedStoriesJobRequest, HackerNewsSearchCommentsJobRequest, HackerNewsSearchStoriesJobRequest, HackerNewsStoryJobRequest, HackerNewsUserJobRequest, HackerNewsUserCommentsJobRequest, HackerNewsUserFavoritesJobRequest, HackerNewsUserStoriesJobRequest, HackerNewsWhoishiringJobsJobRequest, InstagramCommentJobRequest, InstagramCommentsJobRequest, InstagramEmbedJobRequest, InstagramEngagementJobRequest, InstagramHashtagJobRequest, InstagramHashtagPostsJobRequest, InstagramHighlightsJobRequest, InstagramPlaceJobRequest, InstagramPlacePostsJobRequest, InstagramPlaylistStoriesJobRequest, InstagramPopularTrendsJobRequest, InstagramPostJobRequest, InstagramPostsJobRequest, InstagramProfileJobRequest, InstagramReelsJobRequest, InstagramSearchHashtagsJobRequest, InstagramSearchPlacesJobRequest, InstagramSearchPostsJobRequest, InstagramSearchProfilesJobRequest, InstagramSearchSoundsJobRequest, InstagramSearchSuggestionsJobRequest, InstagramSimilarProfilesJobRequest, InstagramSoundJobRequest, InstagramSoundPostsJobRequest, InstagramStoryJobRequest, InstagramTopicJobRequest, InstagramTranscriptJobRequest, InstagramTrendingPostsJobRequest, InstagramUsernameJobRequest, KickPostJobRequest, KickTranscriptJobRequest, KomiPageJobRequest, KwaiPostJobRequest, KwaiPostsJobRequest, KwaiProfileJobRequest, LnkBioProfileJobRequest, LinkedInAdJobRequest, LinkedInCommentsJobRequest, LinkedInEmployeesJobRequest, LinkedInEngagementJobRequest, LinkedInFollowingJobRequest, LinkedInJobJobRequest, LinkedInJobRelatedJobsJobRequest, LinkedInJobsJobRequest, LinkedInLikedPostsJobRequest, LinkedInPostJobRequest, LinkedInPostReactionsJobRequest, LinkedInPostRepostsJobRequest, LinkedInPostsJobRequest, LinkedInProfileJobRequest, LinkedInProfileCommentsJobRequest, LinkedInProfileGroupsJobRequest, LinkedInSearchAdsJobRequest, LinkedInSearchJobsJobRequest, LinkedInSearchPostsJobRequest, LinkedInSearchProfilesJobRequest, LinkedInTranscriptJobRequest, LinkmeProfileJobRequest, LinktreeProfileJobRequest, PillarPageJobRequest, PinterestBoardJobRequest, PinterestBoardPinsJobRequest, PinterestBoardsJobRequest, PinterestPinJobRequest, PinterestPinsJobRequest, PinterestProfileJobRequest, PinterestSearchPinsJobRequest, PinterestTopTrendsJobRequest, PinterestTopicJobRequest, PinterestWebPageJobRequest, RedditCommentsJobRequest, RedditEngagementJobRequest, RedditPostJobRequest, RedditPostsJobRequest, RedditProfileJobRequest, RedditProfileCommentsJobRequest, RedditSearchCommentsJobRequest, RedditSearchPostsJobRequest, RedditSearchProfilesJobRequest, RedditSearchSubredditsJobRequest, RedditSubredditJobRequest, RedditSubredditPostsJobRequest, RedditTranscriptJobRequest, RumbleCommentsJobRequest, RumbleEngagementJobRequest, RumblePostJobRequest, RumblePostsJobRequest, RumbleProfileJobRequest, RumbleSearchPostsJobRequest, RumbleTranscriptJobRequest, SnapchatCommentsJobRequest, SnapchatProfileJobRequest, SnapchatSpotlightJobRequest, SoundCloudArtistJobRequest, SoundCloudTrackJobRequest, SoundCloudTracksJobRequest, SpotifyAlbumJobRequest, SpotifyArtistJobRequest, SpotifyPlaylistJobRequest, SpotifyPlaylistTracksJobRequest, SpotifyPodcastJobRequest, SpotifyPodcastEpisodesJobRequest, SpotifySearchAlbumsJobRequest, SpotifySearchArtistsJobRequest, SpotifySearchPlaylistsJobRequest, SpotifySearchPodcastsJobRequest, SpotifySearchTracksJobRequest, SpotifyTrackJobRequest, TelegramChannelJobRequest, TelegramChannelPostsJobRequest, TelegramPostJobRequest, TelegramSearchChannelsJobRequest, ThreadsCommentsJobRequest, ThreadsPostJobRequest, ThreadsPostsJobRequest, ThreadsProfileJobRequest, ThreadsSearchPostsJobRequest, ThreadsSearchProfilesJobRequest, TikTokAdJobRequest, TikTokCommentJobRequest, TikTokCommentsJobRequest, TikTokDownloadJobRequest, TikTokEffectJobRequest, TikTokEffectPostsJobRequest, TikTokEngagementJobRequest, TikTokFollowersJobRequest, TikTokFollowingJobRequest, TikTokHashtagJobRequest, TikTokHashtagPostsJobRequest, TikTokLikedPostsJobRequest, TikTokLiveJobRequest, TikTokPlacePostsJobRequest, TikTokPlaylistPostsJobRequest, TikTokPlaylistsJobRequest, TikTokPostJobRequest, TikTokPostsJobRequest, TikTokProfileJobRequest, TikTokRepliesJobRequest, TikTokSearchAdsJobRequest, TikTokSearchHashtagsJobRequest, TikTokSearchPostsJobRequest, TikTokSearchProfilesJobRequest, TikTokSearchSoundsJobRequest, TikTokSearchSuggestionsJobRequest, TikTokSearchTopJobRequest, TikTokSoundJobRequest, TikTokSoundPostsJobRequest, TikTokTopAdsJobRequest, TikTokTopPostsJobRequest, TikTokTranscriptJobRequest, TikTokTrendingHashtagsJobRequest, TikTokTrendingPostsJobRequest, TikTokShopProductJobRequest, TikTokShopProductsJobRequest, TikTokShopReviewsJobRequest, TikTokShopSearchProductsJobRequest, TruthSocialPostJobRequest, TruthSocialPostsJobRequest, TruthSocialProfileJobRequest, TwitchProfileJobRequest, TwitchScheduleJobRequest, TwitchTranscriptJobRequest, TwitchVideoJobRequest, TwitchVideosJobRequest, XCommentsJobRequest, XCommunityJobRequest, XCommunityPostsJobRequest, XEngagementJobRequest, XFriendshipJobRequest, XListJobRequest, XListFollowersJobRequest, XPostJobRequest, XPostsJobRequest, XProfileJobRequest, XProfileMentionsJobRequest, XSearchCommunitiesJobRequest, XSearchHashtagsJobRequest, XSearchPostsJobRequest, XSearchProfilesJobRequest, XSpaceJobRequest, XTranscriptJobRequest, YouTubeCommentsJobRequest, YouTubeEngagementJobRequest, YouTubeHashtagPostsJobRequest, YouTubePostJobRequest, YouTubePostsJobRequest, YouTubeProfileJobRequest, YouTubeSearchPostsJobRequest, YouTubeSearchProfilesJobRequest, YouTubeSearchSuggestionsJobRequest, YouTubeTranscriptJobRequest]
+JobRequestParam = Union[AmazonDealProductsJobRequest, AmazonOffersJobRequest, AmazonProductJobRequest, AmazonReviewsJobRequest, AmazonSearchProductsJobRequest, AmazonSellerJobRequest, AmazonShopJobRequest, AmazonShopListsJobRequest, AmazonShopPostsJobRequest, AmazonTopProductsJobRequest, AppleMusicAlbumJobRequest, AppleMusicArtistJobRequest, AppleMusicSearchAlbumsJobRequest, AppleMusicSearchArtistsJobRequest, AppleMusicSearchPlaylistsJobRequest, AppleMusicSearchTracksJobRequest, AppleMusicTopAlbumsJobRequest, AppleMusicTopPlaylistsJobRequest, AppleMusicTopTracksJobRequest, AppleMusicTrackJobRequest, BlueskyCommentsJobRequest, BlueskyPostJobRequest, BlueskyPostsJobRequest, BlueskyProfileJobRequest, BlueskySearchPostsJobRequest, FacebookAdJobRequest, FacebookAdTranscriptJobRequest, FacebookAdsJobRequest, FacebookAdvertiserJobRequest, FacebookCommentsJobRequest, FacebookEngagementJobRequest, FacebookEventJobRequest, FacebookEventsJobRequest, FacebookGroupJobRequest, FacebookGroupPostsJobRequest, FacebookListingJobRequest, FacebookPhotosJobRequest, FacebookPlaceEventsJobRequest, FacebookPostJobRequest, FacebookPostsJobRequest, FacebookProfileJobRequest, FacebookReelsJobRequest, FacebookRepliesJobRequest, FacebookSearchAdsJobRequest, FacebookSearchAdvertisersJobRequest, FacebookSearchEventsJobRequest, FacebookSearchGroupsJobRequest, FacebookSearchListingsJobRequest, FacebookSearchPlacesJobRequest, FacebookSearchPostsJobRequest, FacebookSearchProfilesJobRequest, FacebookTranscriptJobRequest, GitHubActivityJobRequest, GitHubContributionsJobRequest, GitHubFollowersJobRequest, GitHubFollowingJobRequest, GitHubIssueJobRequest, GitHubIssueCommentsJobRequest, GitHubIssuesJobRequest, GitHubPinnedRepositoriesJobRequest, GitHubProfileJobRequest, GitHubProfilePullRequestsJobRequest, GitHubReadmeJobRequest, GitHubReleasesJobRequest, GitHubRepositoriesJobRequest, GitHubRepositoryJobRequest, GitHubRepositoryContributorsJobRequest, GitHubSearchIssuesJobRequest, GitHubSearchProfilesJobRequest, GitHubSearchRepositoriesJobRequest, GitHubTrendingProfilesJobRequest, GitHubTrendingRepositoriesJobRequest, GoogleAdJobRequest, GoogleAdsJobRequest, GoogleAdvertiserJobRequest, GoogleSearchAdsJobRequest, GoogleSearchAdvertisersJobRequest, GoogleSearchSuggestionsJobRequest, HackerNewsCommentJobRequest, HackerNewsCommentsJobRequest, HackerNewsFeedStoriesJobRequest, HackerNewsSearchCommentsJobRequest, HackerNewsSearchStoriesJobRequest, HackerNewsStoryJobRequest, HackerNewsUserJobRequest, HackerNewsUserCommentsJobRequest, HackerNewsUserFavoritesJobRequest, HackerNewsUserStoriesJobRequest, HackerNewsWhoishiringJobsJobRequest, InstagramCommentJobRequest, InstagramCommentsJobRequest, InstagramEmbedJobRequest, InstagramEngagementJobRequest, InstagramHashtagJobRequest, InstagramHashtagPostsJobRequest, InstagramHighlightsJobRequest, InstagramPlaceJobRequest, InstagramPlacePostsJobRequest, InstagramPlaylistStoriesJobRequest, InstagramPopularTrendsJobRequest, InstagramPostJobRequest, InstagramPostsJobRequest, InstagramProfileJobRequest, InstagramReelsJobRequest, InstagramSearchHashtagsJobRequest, InstagramSearchPlacesJobRequest, InstagramSearchPostsJobRequest, InstagramSearchProfilesJobRequest, InstagramSearchSoundsJobRequest, InstagramSearchSuggestionsJobRequest, InstagramSimilarProfilesJobRequest, InstagramSoundJobRequest, InstagramSoundPostsJobRequest, InstagramStoryJobRequest, InstagramTopicJobRequest, InstagramTranscriptJobRequest, InstagramTrendingPostsJobRequest, InstagramUsernameJobRequest, KickPostJobRequest, KickTranscriptJobRequest, KomiPageJobRequest, KwaiPostJobRequest, KwaiPostsJobRequest, KwaiProfileJobRequest, LnkBioProfileJobRequest, LinkedInAdJobRequest, LinkedInCommentsJobRequest, LinkedInEmployeesJobRequest, LinkedInEngagementJobRequest, LinkedInFollowingJobRequest, LinkedInJobJobRequest, LinkedInJobRelatedJobsJobRequest, LinkedInJobsJobRequest, LinkedInLikedPostsJobRequest, LinkedInPostJobRequest, LinkedInPostReactionsJobRequest, LinkedInPostRepostsJobRequest, LinkedInPostsJobRequest, LinkedInProfileJobRequest, LinkedInProfileCommentsJobRequest, LinkedInProfileGroupsJobRequest, LinkedInSearchAdsJobRequest, LinkedInSearchJobsJobRequest, LinkedInSearchPostsJobRequest, LinkedInSearchProfilesJobRequest, LinkedInTranscriptJobRequest, LinkmeProfileJobRequest, LinktreeProfileJobRequest, PillarPageJobRequest, PinterestBoardJobRequest, PinterestBoardPinsJobRequest, PinterestBoardsJobRequest, PinterestPinJobRequest, PinterestPinsJobRequest, PinterestProfileJobRequest, PinterestSearchPinsJobRequest, PinterestTopTrendsJobRequest, PinterestTopicJobRequest, PinterestWebPageJobRequest, RedditCommentsJobRequest, RedditEngagementJobRequest, RedditPostJobRequest, RedditPostsJobRequest, RedditProfileJobRequest, RedditProfileCommentsJobRequest, RedditSearchCommentsJobRequest, RedditSearchPostsJobRequest, RedditSearchProfilesJobRequest, RedditSearchSubredditsJobRequest, RedditSubredditJobRequest, RedditSubredditPostsJobRequest, RedditTranscriptJobRequest, RumbleCommentsJobRequest, RumbleEngagementJobRequest, RumblePostJobRequest, RumblePostsJobRequest, RumbleProfileJobRequest, RumbleSearchPostsJobRequest, RumbleTranscriptJobRequest, SnapchatCommentsJobRequest, SnapchatProfileJobRequest, SnapchatSpotlightJobRequest, SoundCloudArtistJobRequest, SoundCloudTrackJobRequest, SoundCloudTracksJobRequest, SpotifyAlbumJobRequest, SpotifyArtistJobRequest, SpotifyPlaylistJobRequest, SpotifyPlaylistTracksJobRequest, SpotifyPodcastJobRequest, SpotifyPodcastEpisodesJobRequest, SpotifySearchAlbumsJobRequest, SpotifySearchArtistsJobRequest, SpotifySearchPlaylistsJobRequest, SpotifySearchPodcastsJobRequest, SpotifySearchTracksJobRequest, SpotifyTrackJobRequest, TelegramChannelJobRequest, TelegramChannelPostsJobRequest, TelegramPostJobRequest, TelegramSearchChannelsJobRequest, ThreadsCommentsJobRequest, ThreadsPostJobRequest, ThreadsPostsJobRequest, ThreadsProfileJobRequest, ThreadsSearchPostsJobRequest, ThreadsSearchProfilesJobRequest, TikTokAdJobRequest, TikTokCommentJobRequest, TikTokCommentsJobRequest, TikTokDownloadJobRequest, TikTokEffectJobRequest, TikTokEffectPostsJobRequest, TikTokEngagementJobRequest, TikTokFollowersJobRequest, TikTokFollowingJobRequest, TikTokHashtagJobRequest, TikTokHashtagPostsJobRequest, TikTokLikedPostsJobRequest, TikTokLiveJobRequest, TikTokPlacePostsJobRequest, TikTokPlaylistPostsJobRequest, TikTokPlaylistsJobRequest, TikTokPostJobRequest, TikTokPostsJobRequest, TikTokProfileJobRequest, TikTokRepliesJobRequest, TikTokSearchAdsJobRequest, TikTokSearchHashtagsJobRequest, TikTokSearchPostsJobRequest, TikTokSearchProfilesJobRequest, TikTokSearchSoundsJobRequest, TikTokSearchSuggestionsJobRequest, TikTokSearchTopJobRequest, TikTokSoundJobRequest, TikTokSoundPostsJobRequest, TikTokTopAdsJobRequest, TikTokTopPostsJobRequest, TikTokTranscriptJobRequest, TikTokTrendingHashtagsJobRequest, TikTokTrendingPostsJobRequest, TikTokShopProductJobRequest, TikTokShopProductsJobRequest, TikTokShopReviewsJobRequest, TikTokShopSearchProductsJobRequest, TruthSocialPostJobRequest, TruthSocialPostsJobRequest, TruthSocialProfileJobRequest, TwitchProfileJobRequest, TwitchScheduleJobRequest, TwitchTranscriptJobRequest, TwitchVideoJobRequest, TwitchVideosJobRequest, XCommentsJobRequest, XCommunityJobRequest, XCommunityPostsJobRequest, XEngagementJobRequest, XFriendshipJobRequest, XListJobRequest, XListFollowersJobRequest, XPostJobRequest, XPostsJobRequest, XProfileJobRequest, XProfileMentionsJobRequest, XSearchCommunitiesJobRequest, XSearchHashtagsJobRequest, XSearchPostsJobRequest, XSearchProfilesJobRequest, XSpaceJobRequest, XTranscriptJobRequest, YouTubeChannelPostsJobRequest, YouTubeCommentsJobRequest, YouTubeEngagementJobRequest, YouTubeHashtagPostsJobRequest, YouTubePlaylistJobRequest, YouTubePlaylistsJobRequest, YouTubePostJobRequest, YouTubePostRelatedPostsJobRequest, YouTubePostsJobRequest, YouTubeProfileJobRequest, YouTubeRepliesJobRequest, YouTubeSearchPlaylistsJobRequest, YouTubeSearchPostsJobRequest, YouTubeSearchProfilesJobRequest, YouTubeSearchSuggestionsJobRequest, YouTubeTranscriptJobRequest]
 """JobRequest, in a request body: one TypedDict per endpoint, so the params are checked against the endpoint."""
 
 
@@ -35194,4 +35707,4 @@ EnvelopePage = PageInfo
 EnvelopeRouteMeta = RouteMeta
 """The meta object of the gateway's own routes (account, keys, jobs, webhook endpoints, events, …)."""
 
-__all__ = ["ProfileRef", "ActivityRepository", "ActivityTarget", "ActivityMetrics", "GitHubActivitySpecific", "ActivityPlatformSpecific", "Activity", "Media", "AdCreative", "Range", "MoneyRange", "TikTokAdReachSegment", "TikTokAdCountryTargeting", "TikTokAdTargeting", "TikTokAdSpecific", "GoogleAdServiceImpressions", "GoogleAdRegion", "GoogleAdLocation", "GoogleAdTargetingCriterion", "GoogleAdTargeting", "GoogleAdSpecific", "FacebookAdLocation", "FacebookAdAgeGenderReach", "FacebookAdCountryReach", "FacebookAdTargeting", "FacebookAdAgeGenderShare", "FacebookAdRegionShare", "FacebookAdImpressionShares", "FacebookAdSpecific", "LinkedInAdCountry", "LinkedInAdSegments", "LinkedInAdCriterion", "LinkedInAdTargeting", "LinkedInAdMessage", "LinkedInAdJob", "LinkedInAdEvent", "LinkedInAdDocument", "LinkedInAdCompany", "LinkedInAdSpecific", "AdPlatformSpecific", "Ad", "AlbumCopyright", "AlbumTrackMetrics", "AlbumTrack", "AlbumMetrics", "SoundcloudAlbumMetrics", "SoundcloudAlbumSpecific", "SpotifyAlbumSpecific", "ApplemusicItem", "ApplemusicAlbumSpecific", "AlbumPlatformSpecific", "Album", "CommentMetrics", "TikTokCommentSpecific", "RumbleCommentSpecific", "ThreadsCommentSpecific", "RedditSubredditRef", "RedditCommentPost", "RedditCommentSpecific", "InstagramCommentSpecific", "FacebookReaction", "FacebookCommentSpecific", "BlueskyLinkCard", "PostMetrics", "BlueskyEmbeddedPost", "BlueskyCommentSpecific", "SnapchatCommentSpecific", "GitHubReactions", "GitHubCommentSpecific", "LinkedInCommentPost", "LinkedInCommentSpecific", "HackernewsCommentStory", "HackernewsCommentSpecific", "Link", "XMediaVariant", "ProfileMetrics", "XEmbeddedPost", "XCard", "XPollChoice", "XPoll", "XCommentSpecific", "CommentPlatformSpecific", "Comment", "CommunityRule", "CommunityMetrics", "FacebookCommunitySpecific", "RedditCommunitySpecific", "XCommunitySpecific", "CommunityPlatformSpecific", "Community", "ContributionDayMetrics", "ContributionDay", "ContributionCalendarMetrics", "GitHubContributionCalendarSpecific", "ContributionCalendarPlatformSpecific", "ContributionCalendar", "DownloadFile", "TikTokDownloadSpecific", "DownloadPlatformSpecific", "Download", "EffectMetrics", "TikTokEffectSpecific", "EffectPlatformSpecific", "Effect", "EmbedPlatformSpecific", "Embed", "YouTubeProfileSpecific", "InstagramProfileSpecific", "RumbleProfileSpecific", "ThreadsProfileSpecific", "TikTokProfileSpecific", "RedditTrophy", "RedditProfileSpecific", "GoogleRegulatoryID", "GoogleElectionAdvertiser", "GoogleProfileSpecific", "FacebookBusinessPeriod", "FacebookBusinessDay", "FacebookAdminCountry", "FacebookNameChange", "FacebookProfileSpecific", "TruthsocialProfileSpecific", "PillarSocial", "PillarLink", "PillarProduct", "PillarVideo", "PillarChannel", "PillarProfileSpecific", "LinktreeLink", "LinktreeSocialLink", "LinktreeProfileSpecific", "LinkbioSocialLink", "LinkbioProfileSpecific", "LinkmeSocialLink", "LinkmeLinkPlatform", "LinkmeFeaturedLink", "LinkmeProfileSpecific", "XAffiliation", "XProfileSpecific", "LinkedInAddress", "LinkedInLocation", "LinkedInPageRef", "LinkedInPosition", "LinkedInEducation", "LinkedInVolunteering", "LinkedInProject", "LinkedInPublication", "LinkedInHonor", "LinkedInCertification", "LinkedInPatent", "LinkedInCourse", "LinkedInOrganization", "LinkedInLanguage", "LinkedInTestScore", "LinkedInRecommendation", "LinkedInMemberRef", "LinkedInProfileSpecific", "KomiSocialLink", "KomiItemLink", "KomiPageItem", "KomiProfileSpecific", "BlueskyVerification", "BlueskyProfileSpecific", "SoundcloudSocialLink", "SoundcloudProfileSpecific", "SnapchatSnap", "SnapchatStory", "SnapchatHighlight", "SnapchatSpotlightMetrics", "SnapchatSpotlightSummary", "SnapchatProfileSpecific", "KwaiProfileSpecific", "TwitchCategory", "TwitchStream", "TwitchBroadcast", "TwitchTeam", "TwitchProfileSpecific", "TelegramProfileSpecific", "SpotifyTopCity", "SpotifyArtistTrack", "SpotifyRelease", "SpotifyReleases", "SpotifyConcert", "SpotifyPlaylistRef", "SpotifyPinnedItem", "SpotifyProfileSpecific", "ApplemusicProfileSpecific", "PinterestProfileSpecific", "RatingDistribution", "AmazonSellerRatings", "AmazonSellerFeedback", "AmazonSellerBusiness", "AmazonCuration", "AmazonTrendingPick", "AmazonStorefront", "AmazonProfileSpecific", "GithubPopularRepository", "GithubProfileSpecific", "HackernewsProfileSpecific", "ProfilePlatformSpecific", "Profile", "TikTokPostLocation", "TikTokPostMusic", "TikTokPostBoard", "TikTokPostSpecific", "YouTubeChapter", "YouTubePostSpecific", "RumbleCaptionTrack", "RumbleFile", "RumblePostSpecific", "InstagramPostLocation", "InstagramLink", "InstagramPostSpecific", "FacebookSharedPost", "FacebookLink", "FacebookPostMusic", "FacebookPostGroup", "FacebookPostListing", "FacebookPostSpecific", "ThreadsQuotedPost", "ThreadsLink", "ThreadsPostSpecific", "RedditPostSpecific", "TruthsocialPostRef", "TruthsocialGroup", "TruthsocialLink", "TruthsocialPollOption", "TruthsocialPoll", "TruthsocialPostSpecific", "KickCategory", "KickVOD", "KickPostSpecific", "XArticle", "XPostCommunity", "XPostSpecific", "TelegramForward", "TelegramReply", "TelegramReaction", "TelegramLinkPreview", "TelegramPollOption", "TelegramPoll", "TelegramDocument", "TelegramButton", "TelegramPostSpecific", "LinkedInLink", "LinkedInDocument", "LinkedInResharedPost", "LinkedInPostComment", "LinkedInArticleCard", "LinkedInReaction", "LinkedInPostSpecific", "BlueskyPostSpecific", "SoundcloudTranscoding", "SoundcloudPostSpecific", "SnapchatSound", "SnapchatLensCredit", "SnapchatPlaceCredit", "SnapchatPostSpecific", "KwaiMusic", "KwaiTaggedAccount", "KwaiPlace", "KwaiDuetSource", "KwaiPostSpecific", "TwitchChapter", "TwitchSourceVideo", "TwitchRendition", "TwitchPostSpecific", "SpotifyCredit", "SpotifyPostSpecific", "ApplemusicPostSpecific", "PinterestBoardRef", "PinterestPostSpecific", "AmazonProductRef", "AmazonCaptionTrack", "AmazonPostSpecific", "HackernewsPollOption", "HackernewsPostSpecific", "PostPlatformSpecific", "Post", "EngagementPost", "EngagementFormat", "EngagementMetrics", "EngagementPlatformSpecific", "Engagement", "PlaceRef", "EventMetrics", "FacebookEventMetrics", "FacebookEventSpecific", "EventPlatformSpecific", "ScheduledEvent", "HashtagMetrics", "TikTokHashtagTrendPoint", "TikTokHashtagSpecific", "InstagramHashtagSpecific", "YouTubeHashtagSpecific", "ThreadsHashtagSpecific", "HashtagPlatformSpecific", "Hashtag", "RepositoryRef", "IssueMilestone", "IssueMetrics", "GitHubIssueSpecific", "IssuePlatformSpecific", "Issue", "JobPostingLocation", "JobPostingSalary", "JobPostingMetrics", "LinkedInJobPostingSpecific", "HackernewsJobThread", "HackernewsJobPostingSpecific", "JobPostingPlatformSpecific", "JobPosting", "LiveStream", "LiveMetrics", "TikTokLiveSpecific", "TwitchScheduleBreak", "TwitchLiveSpecific", "XLiveMetrics", "XLiveSpecific", "LivePlatformSpecific", "Live", "OfferShipping", "OfferMetrics", "AmazonOfferSpecific", "OfferPlatformSpecific", "Offer", "PlaceMetrics", "TikTokPlaceSpecific", "InstagramPlaceSpecific", "FacebookPlaceSpecific", "PlacePlatformSpecific", "Place", "PlaylistMetrics", "YouTubePlaylistSpecific", "SpotifyPlaylistSpecific", "ApplemusicPlaylistSpecific", "PinterestPlaylistSpecific", "AmazonPlaylistSpecific", "XPlaylistSpecific", "PlaylistPlatformSpecific", "Playlist", "PodcastMetrics", "PodcastPlatformSpecific", "Podcast", "ProductAttribute", "ProductShipping", "AmazonContributor", "AmazonProductMetrics", "AmazonCategory", "AmazonRank", "ProductVariantOption", "ProductVariant", "AmazonDeal", "AmazonProductSpecific", "FacebookProductSpecific", "TikTokShopProductMetrics", "TikTokShopShopMetrics", "TikTokShopShop", "TikTokShopProductSpecific", "ProductPlatformSpecific", "Product", "ReadmePlatformSpecific", "Readme", "XRelationshipSpecific", "RelationshipPlatformSpecific", "Relationship", "ReleaseAssetMetrics", "ReleaseAsset", "ReleaseMetrics", "GitHubReleaseSpecific", "ReleasePlatformSpecific", "Release", "RepositoryLicense", "RepositoryMetrics", "GitHubRepositorySpecific", "RepositoryPlatformSpecific", "Repository", "ReviewMetrics", "ReviewPlatformSpecific", "Review", "StreamingLink", "SoundMetrics", "TikTokMatchedSong", "TikTokSoundSpecific", "InstagramSoundSourcePost", "InstagramSoundSpecific", "SoundPlatformSpecific", "Sound", "HashtagRef", "TikTokSuggestionSpecific", "InstagramSuggestionSpecific", "GoogleSuggestionSpecific", "YouTubeSuggestionEntity", "YouTubeSuggestionSpecific", "SuggestionPlatformSpecific", "Suggestion", "InstagramTopicSpecific", "PinterestTopicRef", "PinterestRefinement", "PinterestTopicSpecific", "TopicPlatformSpecific", "Topic", "Segment", "RedditTranscriptSpecific", "RumbleTranscriptSpecific", "XTranscriptSpecific", "TranscriptPlatformSpecific", "Transcript", "GoogleTrendMetrics", "TrendPoint", "GoogleTrendSpecific", "PinterestTrendSpecific", "InstagramTrendMetrics", "InstagramTrendSpecific", "TrendPlatformSpecific", "Trend", "UsernamePlatformSpecific", "Username", "WebPageMetrics", "WebPagePlatformSpecific", "WebPage", "ProfileSummary", "PostSummary", "HashtagSummary", "SoundSummary", "PlaceSummary", "CommunitySummary", "WebResultDetails", "FacebookWebResultSpecific", "LinkedInWebResultSpecific", "WebResultPlatformSpecific", "WebResult", "InputRef", "Warning", "ResponseMeta", "PageInfo", "RouteMeta", "SpendLimitState", "APIKey", "Account", "UsageLatencyBucket", "UsageLatency", "UsageResult", "UsageBucket", "UsageRateBucket", "CreditTransaction", "CheckoutSession", "Subscription", "PaymentMethodSummary", "AutoTopupCharge", "AutoTopup", "Purchase", "PurchaseReceipt", "ResponseBodyState", "RequestLogError", "RequestLogEntry", "RequestResponse", "APIKeyCreated", "APIKeyRef", "APIKeyRevoked", "JobRequestCounts", "JobCredits", "Job", "ResultEnvelope", "ErrorDetail", "JobResult", "JobWaitResults", "WebhookEndpoint", "Deleted", "Event", "WebhookDelivery", "NotificationPreference", "NotificationPreferences", "JobEventData", "CreditsLowData", "CreditsDepletedData", "PlanEventData", "EventSpendLimit", "SpendLimitReachedData", "APIKeyEventData", "WebhookTestData", "SpendLimitParam", "NotificationPreferenceUpdateParam", "AmazonDealProductsParams", "AmazonDealProductsJobRequest", "AmazonOffersParams", "AmazonOffersJobRequest", "AmazonProductParams", "AmazonProductJobRequest", "AmazonReviewsParams", "AmazonReviewsJobRequest", "AmazonSearchProductsParams", "AmazonSearchProductsJobRequest", "AmazonSellerParams", "AmazonSellerJobRequest", "AmazonShopParams", "AmazonShopJobRequest", "AmazonShopListsParams", "AmazonShopListsJobRequest", "AmazonShopPostsParams", "AmazonShopPostsJobRequest", "AmazonTopProductsParams", "AmazonTopProductsJobRequest", "AppleMusicAlbumParams", "AppleMusicAlbumJobRequest", "AppleMusicArtistParams", "AppleMusicArtistJobRequest", "AppleMusicSearchAlbumsParams", "AppleMusicSearchAlbumsJobRequest", "AppleMusicSearchArtistsParams", "AppleMusicSearchArtistsJobRequest", "AppleMusicSearchPlaylistsParams", "AppleMusicSearchPlaylistsJobRequest", "AppleMusicSearchTracksParams", "AppleMusicSearchTracksJobRequest", "AppleMusicTopAlbumsParams", "AppleMusicTopAlbumsJobRequest", "AppleMusicTopPlaylistsParams", "AppleMusicTopPlaylistsJobRequest", "AppleMusicTopTracksParams", "AppleMusicTopTracksJobRequest", "AppleMusicTrackParams", "AppleMusicTrackJobRequest", "BlueskyCommentsParams", "BlueskyCommentsJobRequest", "BlueskyPostParams", "BlueskyPostJobRequest", "BlueskyPostsParams", "BlueskyPostsJobRequest", "BlueskyProfileParams", "BlueskyProfileJobRequest", "BlueskySearchPostsParams", "BlueskySearchPostsJobRequest", "FacebookAdParams", "FacebookAdJobRequest", "FacebookAdTranscriptParams", "FacebookAdTranscriptJobRequest", "FacebookAdsParams", "FacebookAdsJobRequest", "FacebookAdvertiserParams", "FacebookAdvertiserJobRequest", "FacebookCommentsParams", "FacebookCommentsJobRequest", "FacebookEngagementParams", "FacebookEngagementJobRequest", "FacebookEventParams", "FacebookEventJobRequest", "FacebookEventsParams", "FacebookEventsJobRequest", "FacebookGroupParams", "FacebookGroupJobRequest", "FacebookGroupPostsParams", "FacebookGroupPostsJobRequest", "FacebookListingParams", "FacebookListingJobRequest", "FacebookPhotosParams", "FacebookPhotosJobRequest", "FacebookPlaceEventsParams", "FacebookPlaceEventsJobRequest", "FacebookPostParams", "FacebookPostJobRequest", "FacebookPostsParams", "FacebookPostsJobRequest", "FacebookProfileParams", "FacebookProfileJobRequest", "FacebookReelsParams", "FacebookReelsJobRequest", "FacebookRepliesParams", "FacebookRepliesJobRequest", "FacebookSearchAdsParams", "FacebookSearchAdsJobRequest", "FacebookSearchAdvertisersParams", "FacebookSearchAdvertisersJobRequest", "FacebookSearchEventsParams", "FacebookSearchEventsJobRequest", "FacebookSearchGroupsParams", "FacebookSearchGroupsJobRequest", "FacebookSearchListingsParams", "FacebookSearchListingsJobRequest", "FacebookSearchPlacesParams", "FacebookSearchPlacesJobRequest", "FacebookSearchPostsParams", "FacebookSearchPostsJobRequest", "FacebookSearchProfilesParams", "FacebookSearchProfilesJobRequest", "FacebookTranscriptParams", "FacebookTranscriptJobRequest", "GitHubActivityParams", "GitHubActivityJobRequest", "GitHubContributionsParams", "GitHubContributionsJobRequest", "GitHubFollowersParams", "GitHubFollowersJobRequest", "GitHubFollowingParams", "GitHubFollowingJobRequest", "GitHubIssueParams", "GitHubIssueJobRequest", "GitHubIssueCommentsParams", "GitHubIssueCommentsJobRequest", "GitHubIssuesParams", "GitHubIssuesJobRequest", "GitHubPinnedRepositoriesParams", "GitHubPinnedRepositoriesJobRequest", "GitHubProfileParams", "GitHubProfileJobRequest", "GitHubProfilePullRequestsParams", "GitHubProfilePullRequestsJobRequest", "GitHubReadmeParams", "GitHubReadmeJobRequest", "GitHubReleasesParams", "GitHubReleasesJobRequest", "GitHubRepositoriesParams", "GitHubRepositoriesJobRequest", "GitHubRepositoryParams", "GitHubRepositoryJobRequest", "GitHubRepositoryContributorsParams", "GitHubRepositoryContributorsJobRequest", "GitHubSearchIssuesParams", "GitHubSearchIssuesJobRequest", "GitHubSearchProfilesParams", "GitHubSearchProfilesJobRequest", "GitHubSearchRepositoriesParams", "GitHubSearchRepositoriesJobRequest", "GitHubTrendingProfilesParams", "GitHubTrendingProfilesJobRequest", "GitHubTrendingRepositoriesParams", "GitHubTrendingRepositoriesJobRequest", "GoogleAdParams", "GoogleAdJobRequest", "GoogleAdsParams", "GoogleAdsJobRequest", "GoogleAdvertiserParams", "GoogleAdvertiserJobRequest", "GoogleSearchAdsParams", "GoogleSearchAdsJobRequest", "GoogleSearchAdvertisersParams", "GoogleSearchAdvertisersJobRequest", "GoogleSearchSuggestionsParams", "GoogleSearchSuggestionsJobRequest", "HackerNewsCommentParams", "HackerNewsCommentJobRequest", "HackerNewsCommentsParams", "HackerNewsCommentsJobRequest", "HackerNewsFeedStoriesParams", "HackerNewsFeedStoriesJobRequest", "HackerNewsSearchCommentsParams", "HackerNewsSearchCommentsJobRequest", "HackerNewsSearchStoriesParams", "HackerNewsSearchStoriesJobRequest", "HackerNewsStoryParams", "HackerNewsStoryJobRequest", "HackerNewsUserParams", "HackerNewsUserJobRequest", "HackerNewsUserCommentsParams", "HackerNewsUserCommentsJobRequest", "HackerNewsUserFavoritesParams", "HackerNewsUserFavoritesJobRequest", "HackerNewsUserStoriesParams", "HackerNewsUserStoriesJobRequest", "HackerNewsWhoishiringJobsParams", "HackerNewsWhoishiringJobsJobRequest", "InstagramCommentParams", "InstagramCommentJobRequest", "InstagramCommentsParams", "InstagramCommentsJobRequest", "InstagramEmbedParams", "InstagramEmbedJobRequest", "InstagramEngagementParams", "InstagramEngagementJobRequest", "InstagramHashtagParams", "InstagramHashtagJobRequest", "InstagramHashtagPostsParams", "InstagramHashtagPostsJobRequest", "InstagramHighlightsParams", "InstagramHighlightsJobRequest", "InstagramPlaceParams", "InstagramPlaceJobRequest", "InstagramPlacePostsParams", "InstagramPlacePostsJobRequest", "InstagramPlaylistStoriesParams", "InstagramPlaylistStoriesJobRequest", "InstagramPopularTrendsParams", "InstagramPopularTrendsJobRequest", "InstagramPostParams", "InstagramPostJobRequest", "InstagramPostsParams", "InstagramPostsJobRequest", "InstagramProfileParams", "InstagramProfileJobRequest", "InstagramReelsParams", "InstagramReelsJobRequest", "InstagramSearchHashtagsParams", "InstagramSearchHashtagsJobRequest", "InstagramSearchPlacesParams", "InstagramSearchPlacesJobRequest", "InstagramSearchPostsParams", "InstagramSearchPostsJobRequest", "InstagramSearchProfilesParams", "InstagramSearchProfilesJobRequest", "InstagramSearchSoundsParams", "InstagramSearchSoundsJobRequest", "InstagramSearchSuggestionsParams", "InstagramSearchSuggestionsJobRequest", "InstagramSimilarProfilesParams", "InstagramSimilarProfilesJobRequest", "InstagramSoundParams", "InstagramSoundJobRequest", "InstagramSoundPostsParams", "InstagramSoundPostsJobRequest", "InstagramStoryParams", "InstagramStoryJobRequest", "InstagramTopicParams", "InstagramTopicJobRequest", "InstagramTranscriptParams", "InstagramTranscriptJobRequest", "InstagramTrendingPostsParams", "InstagramTrendingPostsJobRequest", "InstagramUsernameParams", "InstagramUsernameJobRequest", "KickPostParams", "KickPostJobRequest", "KickTranscriptParams", "KickTranscriptJobRequest", "KomiPageParams", "KomiPageJobRequest", "KwaiPostParams", "KwaiPostJobRequest", "KwaiPostsParams", "KwaiPostsJobRequest", "KwaiProfileParams", "KwaiProfileJobRequest", "LnkBioProfileParams", "LnkBioProfileJobRequest", "LinkedInAdParams", "LinkedInAdJobRequest", "LinkedInCommentsParams", "LinkedInCommentsJobRequest", "LinkedInEmployeesParams", "LinkedInEmployeesJobRequest", "LinkedInEngagementParams", "LinkedInEngagementJobRequest", "LinkedInFollowingParams", "LinkedInFollowingJobRequest", "LinkedInJobParams", "LinkedInJobJobRequest", "LinkedInJobRelatedJobsParams", "LinkedInJobRelatedJobsJobRequest", "LinkedInJobsParams", "LinkedInJobsJobRequest", "LinkedInLikedPostsParams", "LinkedInLikedPostsJobRequest", "LinkedInPostParams", "LinkedInPostJobRequest", "LinkedInPostReactionsParams", "LinkedInPostReactionsJobRequest", "LinkedInPostRepostsParams", "LinkedInPostRepostsJobRequest", "LinkedInPostsParams", "LinkedInPostsJobRequest", "LinkedInProfileParams", "LinkedInProfileJobRequest", "LinkedInProfileCommentsParams", "LinkedInProfileCommentsJobRequest", "LinkedInProfileGroupsParams", "LinkedInProfileGroupsJobRequest", "LinkedInSearchAdsParams", "LinkedInSearchAdsJobRequest", "LinkedInSearchJobsParams", "LinkedInSearchJobsJobRequest", "LinkedInSearchPostsParams", "LinkedInSearchPostsJobRequest", "LinkedInSearchProfilesParams", "LinkedInSearchProfilesJobRequest", "LinkedInTranscriptParams", "LinkedInTranscriptJobRequest", "LinkmeProfileParams", "LinkmeProfileJobRequest", "LinktreeProfileParams", "LinktreeProfileJobRequest", "PillarPageParams", "PillarPageJobRequest", "PinterestBoardParams", "PinterestBoardJobRequest", "PinterestBoardPinsParams", "PinterestBoardPinsJobRequest", "PinterestBoardsParams", "PinterestBoardsJobRequest", "PinterestPinParams", "PinterestPinJobRequest", "PinterestPinsParams", "PinterestPinsJobRequest", "PinterestProfileParams", "PinterestProfileJobRequest", "PinterestSearchPinsParams", "PinterestSearchPinsJobRequest", "PinterestTopTrendsParams", "PinterestTopTrendsJobRequest", "PinterestTopicParams", "PinterestTopicJobRequest", "PinterestWebPageParams", "PinterestWebPageJobRequest", "RedditCommentsParams", "RedditCommentsJobRequest", "RedditEngagementParams", "RedditEngagementJobRequest", "RedditPostParams", "RedditPostJobRequest", "RedditPostsParams", "RedditPostsJobRequest", "RedditProfileParams", "RedditProfileJobRequest", "RedditProfileCommentsParams", "RedditProfileCommentsJobRequest", "RedditSearchCommentsParams", "RedditSearchCommentsJobRequest", "RedditSearchPostsParams", "RedditSearchPostsJobRequest", "RedditSearchProfilesParams", "RedditSearchProfilesJobRequest", "RedditSearchSubredditsParams", "RedditSearchSubredditsJobRequest", "RedditSubredditParams", "RedditSubredditJobRequest", "RedditSubredditPostsParams", "RedditSubredditPostsJobRequest", "RedditTranscriptParams", "RedditTranscriptJobRequest", "RumbleCommentsParams", "RumbleCommentsJobRequest", "RumbleEngagementParams", "RumbleEngagementJobRequest", "RumblePostParams", "RumblePostJobRequest", "RumblePostsParams", "RumblePostsJobRequest", "RumbleProfileParams", "RumbleProfileJobRequest", "RumbleSearchPostsParams", "RumbleSearchPostsJobRequest", "RumbleTranscriptParams", "RumbleTranscriptJobRequest", "SnapchatCommentsParams", "SnapchatCommentsJobRequest", "SnapchatProfileParams", "SnapchatProfileJobRequest", "SnapchatSpotlightParams", "SnapchatSpotlightJobRequest", "SoundCloudArtistParams", "SoundCloudArtistJobRequest", "SoundCloudTrackParams", "SoundCloudTrackJobRequest", "SoundCloudTracksParams", "SoundCloudTracksJobRequest", "SpotifyAlbumParams", "SpotifyAlbumJobRequest", "SpotifyArtistParams", "SpotifyArtistJobRequest", "SpotifyPlaylistParams", "SpotifyPlaylistJobRequest", "SpotifyPlaylistTracksParams", "SpotifyPlaylistTracksJobRequest", "SpotifyPodcastParams", "SpotifyPodcastJobRequest", "SpotifyPodcastEpisodesParams", "SpotifyPodcastEpisodesJobRequest", "SpotifySearchAlbumsParams", "SpotifySearchAlbumsJobRequest", "SpotifySearchArtistsParams", "SpotifySearchArtistsJobRequest", "SpotifySearchPlaylistsParams", "SpotifySearchPlaylistsJobRequest", "SpotifySearchPodcastsParams", "SpotifySearchPodcastsJobRequest", "SpotifySearchTracksParams", "SpotifySearchTracksJobRequest", "SpotifyTrackParams", "SpotifyTrackJobRequest", "TelegramChannelParams", "TelegramChannelJobRequest", "TelegramChannelPostsParams", "TelegramChannelPostsJobRequest", "TelegramPostParams", "TelegramPostJobRequest", "TelegramSearchChannelsParams", "TelegramSearchChannelsJobRequest", "ThreadsCommentsParams", "ThreadsCommentsJobRequest", "ThreadsPostParams", "ThreadsPostJobRequest", "ThreadsPostsParams", "ThreadsPostsJobRequest", "ThreadsProfileParams", "ThreadsProfileJobRequest", "ThreadsSearchPostsParams", "ThreadsSearchPostsJobRequest", "ThreadsSearchProfilesParams", "ThreadsSearchProfilesJobRequest", "TikTokAdParams", "TikTokAdJobRequest", "TikTokCommentParams", "TikTokCommentJobRequest", "TikTokCommentsParams", "TikTokCommentsJobRequest", "TikTokDownloadParams", "TikTokDownloadJobRequest", "TikTokEffectParams", "TikTokEffectJobRequest", "TikTokEffectPostsParams", "TikTokEffectPostsJobRequest", "TikTokEngagementParams", "TikTokEngagementJobRequest", "TikTokFollowersParams", "TikTokFollowersJobRequest", "TikTokFollowingParams", "TikTokFollowingJobRequest", "TikTokHashtagParams", "TikTokHashtagJobRequest", "TikTokHashtagPostsParams", "TikTokHashtagPostsJobRequest", "TikTokLikedPostsParams", "TikTokLikedPostsJobRequest", "TikTokLiveParams", "TikTokLiveJobRequest", "TikTokPlacePostsParams", "TikTokPlacePostsJobRequest", "TikTokPlaylistPostsParams", "TikTokPlaylistPostsJobRequest", "TikTokPlaylistsParams", "TikTokPlaylistsJobRequest", "TikTokPostParams", "TikTokPostJobRequest", "TikTokPostsParams", "TikTokPostsJobRequest", "TikTokProfileParams", "TikTokProfileJobRequest", "TikTokRepliesParams", "TikTokRepliesJobRequest", "TikTokSearchAdsParams", "TikTokSearchAdsJobRequest", "TikTokSearchHashtagsParams", "TikTokSearchHashtagsJobRequest", "TikTokSearchPostsParams", "TikTokSearchPostsJobRequest", "TikTokSearchProfilesParams", "TikTokSearchProfilesJobRequest", "TikTokSearchSoundsParams", "TikTokSearchSoundsJobRequest", "TikTokSearchSuggestionsParams", "TikTokSearchSuggestionsJobRequest", "TikTokSearchTopParams", "TikTokSearchTopJobRequest", "TikTokSoundParams", "TikTokSoundJobRequest", "TikTokSoundPostsParams", "TikTokSoundPostsJobRequest", "TikTokTopAdsParams", "TikTokTopAdsJobRequest", "TikTokTopPostsParams", "TikTokTopPostsJobRequest", "TikTokTranscriptParams", "TikTokTranscriptJobRequest", "TikTokTrendingHashtagsParams", "TikTokTrendingHashtagsJobRequest", "TikTokTrendingPostsParams", "TikTokTrendingPostsJobRequest", "TikTokShopProductParams", "TikTokShopProductJobRequest", "TikTokShopProductsParams", "TikTokShopProductsJobRequest", "TikTokShopReviewsParams", "TikTokShopReviewsJobRequest", "TikTokShopSearchProductsParams", "TikTokShopSearchProductsJobRequest", "TruthSocialPostParams", "TruthSocialPostJobRequest", "TruthSocialPostsParams", "TruthSocialPostsJobRequest", "TruthSocialProfileParams", "TruthSocialProfileJobRequest", "TwitchProfileParams", "TwitchProfileJobRequest", "TwitchScheduleParams", "TwitchScheduleJobRequest", "TwitchTranscriptParams", "TwitchTranscriptJobRequest", "TwitchVideoParams", "TwitchVideoJobRequest", "TwitchVideosParams", "TwitchVideosJobRequest", "XCommentsParams", "XCommentsJobRequest", "XCommunityParams", "XCommunityJobRequest", "XCommunityPostsParams", "XCommunityPostsJobRequest", "XEngagementParams", "XEngagementJobRequest", "XFriendshipParams", "XFriendshipJobRequest", "XListParams", "XListJobRequest", "XListFollowersParams", "XListFollowersJobRequest", "XPostParams", "XPostJobRequest", "XPostsParams", "XPostsJobRequest", "XProfileParams", "XProfileJobRequest", "XProfileMentionsParams", "XProfileMentionsJobRequest", "XSearchCommunitiesParams", "XSearchCommunitiesJobRequest", "XSearchHashtagsParams", "XSearchHashtagsJobRequest", "XSearchPostsParams", "XSearchPostsJobRequest", "XSearchProfilesParams", "XSearchProfilesJobRequest", "XSpaceParams", "XSpaceJobRequest", "XTranscriptParams", "XTranscriptJobRequest", "YouTubeCommentsParams", "YouTubeCommentsJobRequest", "YouTubeEngagementParams", "YouTubeEngagementJobRequest", "YouTubeHashtagPostsParams", "YouTubeHashtagPostsJobRequest", "YouTubePostParams", "YouTubePostJobRequest", "YouTubePostsParams", "YouTubePostsJobRequest", "YouTubeProfileParams", "YouTubeProfileJobRequest", "YouTubeSearchPostsParams", "YouTubeSearchPostsJobRequest", "YouTubeSearchProfilesParams", "YouTubeSearchProfilesJobRequest", "YouTubeSearchSuggestionsParams", "YouTubeSearchSuggestionsJobRequest", "YouTubeTranscriptParams", "YouTubeTranscriptJobRequest", "JobRequestParam", "EnvelopeMeta", "EnvelopePage", "EnvelopeRouteMeta"]
+__all__ = ["ProfileRef", "ActivityRepository", "ActivityTarget", "ActivityMetrics", "GitHubActivitySpecific", "ActivityPlatformSpecific", "Activity", "Media", "AdCreative", "Range", "MoneyRange", "TikTokAdReachSegment", "TikTokAdCountryTargeting", "TikTokAdTargeting", "TikTokAdSpecific", "GoogleAdServiceImpressions", "GoogleAdRegion", "GoogleAdLocation", "GoogleAdTargetingCriterion", "GoogleAdTargeting", "GoogleAdSpecific", "FacebookAdLocation", "FacebookAdAgeGenderReach", "FacebookAdCountryReach", "FacebookAdTargeting", "FacebookAdAgeGenderShare", "FacebookAdRegionShare", "FacebookAdImpressionShares", "FacebookAdSpecific", "LinkedInAdCountry", "LinkedInAdSegments", "LinkedInAdCriterion", "LinkedInAdTargeting", "LinkedInAdMessage", "LinkedInAdJob", "LinkedInAdEvent", "LinkedInAdDocument", "LinkedInAdCompany", "LinkedInAdSpecific", "AdPlatformSpecific", "Ad", "AlbumCopyright", "AlbumTrackMetrics", "AlbumTrack", "AlbumMetrics", "SoundcloudAlbumMetrics", "SoundcloudAlbumSpecific", "SpotifyAlbumSpecific", "ApplemusicItem", "ApplemusicAlbumSpecific", "AlbumPlatformSpecific", "Album", "CommentMetrics", "TikTokCommentSpecific", "RumbleCommentSpecific", "ThreadsCommentSpecific", "RedditSubredditRef", "RedditCommentPost", "RedditCommentSpecific", "InstagramCommentSpecific", "FacebookReaction", "FacebookCommentSpecific", "BlueskyLinkCard", "PostMetrics", "BlueskyEmbeddedPost", "BlueskyCommentSpecific", "SnapchatCommentSpecific", "GitHubReactions", "GitHubCommentSpecific", "LinkedInCommentPost", "LinkedInCommentSpecific", "HackernewsCommentStory", "HackernewsCommentSpecific", "Link", "XMediaVariant", "ProfileMetrics", "XEmbeddedPost", "XCard", "XPollChoice", "XPoll", "XCommentSpecific", "CommentPlatformSpecific", "Comment", "CommunityRule", "CommunityMetrics", "FacebookCommunitySpecific", "RedditCommunitySpecific", "XCommunitySpecific", "CommunityPlatformSpecific", "Community", "ContributionDayMetrics", "ContributionDay", "ContributionCalendarMetrics", "GitHubContributionCalendarSpecific", "ContributionCalendarPlatformSpecific", "ContributionCalendar", "DownloadFile", "TikTokDownloadSpecific", "DownloadPlatformSpecific", "Download", "EffectMetrics", "TikTokEffectSpecific", "EffectPlatformSpecific", "Effect", "EmbedPlatformSpecific", "Embed", "YouTubeProfileSpecific", "InstagramProfileSpecific", "RumbleProfileSpecific", "ThreadsProfileSpecific", "TikTokProfileSpecific", "RedditTrophy", "RedditProfileSpecific", "GoogleRegulatoryID", "GoogleElectionAdvertiser", "GoogleProfileSpecific", "FacebookBusinessPeriod", "FacebookBusinessDay", "FacebookAdminCountry", "FacebookNameChange", "FacebookProfileSpecific", "TruthsocialProfileSpecific", "PillarSocial", "PillarLink", "PillarProduct", "PillarVideo", "PillarChannel", "PillarProfileSpecific", "LinktreeLink", "LinktreeSocialLink", "LinktreeProfileSpecific", "LinkbioSocialLink", "LinkbioProfileSpecific", "LinkmeSocialLink", "LinkmeLinkPlatform", "LinkmeFeaturedLink", "LinkmeProfileSpecific", "XAffiliation", "XProfileSpecific", "LinkedInAddress", "LinkedInLocation", "LinkedInPageRef", "LinkedInPosition", "LinkedInEducation", "LinkedInVolunteering", "LinkedInProject", "LinkedInPublication", "LinkedInHonor", "LinkedInCertification", "LinkedInPatent", "LinkedInCourse", "LinkedInOrganization", "LinkedInLanguage", "LinkedInTestScore", "LinkedInRecommendation", "LinkedInMemberRef", "LinkedInProfileSpecific", "KomiSocialLink", "KomiItemLink", "KomiPageItem", "KomiProfileSpecific", "BlueskyVerification", "BlueskyProfileSpecific", "SoundcloudSocialLink", "SoundcloudProfileSpecific", "SnapchatSnap", "SnapchatStory", "SnapchatHighlight", "SnapchatSpotlightMetrics", "SnapchatSpotlightSummary", "SnapchatProfileSpecific", "KwaiProfileSpecific", "TwitchCategory", "TwitchStream", "TwitchBroadcast", "TwitchTeam", "TwitchProfileSpecific", "TelegramProfileSpecific", "SpotifyTopCity", "SpotifyArtistTrack", "SpotifyRelease", "SpotifyReleases", "SpotifyConcert", "SpotifyPlaylistRef", "SpotifyPinnedItem", "SpotifyProfileSpecific", "ApplemusicProfileSpecific", "PinterestProfileSpecific", "RatingDistribution", "AmazonSellerRatings", "AmazonSellerFeedback", "AmazonSellerBusiness", "AmazonCuration", "AmazonTrendingPick", "AmazonStorefront", "AmazonProfileSpecific", "GithubPopularRepository", "GithubProfileSpecific", "HackernewsProfileSpecific", "ProfilePlatformSpecific", "Profile", "TikTokPostLocation", "TikTokPostMusic", "TikTokPostBoard", "TikTokPostSpecific", "YouTubeChapter", "YouTubePollChoice", "YouTubePoll", "YouTubeEmbeddedPost", "YouTubePlaylistRef", "YouTubePostSpecific", "RumbleCaptionTrack", "RumbleFile", "RumblePostSpecific", "InstagramPostLocation", "InstagramLink", "InstagramPostSpecific", "FacebookSharedPost", "FacebookLink", "FacebookPostMusic", "FacebookPostGroup", "FacebookPostListing", "FacebookPostSpecific", "ThreadsQuotedPost", "ThreadsLink", "ThreadsPostSpecific", "RedditPostSpecific", "TruthsocialPostRef", "TruthsocialGroup", "TruthsocialLink", "TruthsocialPollOption", "TruthsocialPoll", "TruthsocialPostSpecific", "KickCategory", "KickVOD", "KickPostSpecific", "XArticle", "XPostCommunity", "XPostSpecific", "TelegramForward", "TelegramReply", "TelegramReaction", "TelegramLinkPreview", "TelegramPollOption", "TelegramPoll", "TelegramDocument", "TelegramButton", "TelegramPostSpecific", "LinkedInLink", "LinkedInDocument", "LinkedInResharedPost", "LinkedInPostComment", "LinkedInArticleCard", "LinkedInReaction", "LinkedInPostSpecific", "BlueskyPostSpecific", "SoundcloudTranscoding", "SoundcloudPostSpecific", "SnapchatSound", "SnapchatLensCredit", "SnapchatPlaceCredit", "SnapchatPostSpecific", "KwaiMusic", "KwaiTaggedAccount", "KwaiPlace", "KwaiDuetSource", "KwaiPostSpecific", "TwitchChapter", "TwitchSourceVideo", "TwitchRendition", "TwitchPostSpecific", "SpotifyCredit", "SpotifyPostSpecific", "ApplemusicPostSpecific", "PinterestBoardRef", "PinterestPostSpecific", "AmazonProductRef", "AmazonCaptionTrack", "AmazonPostSpecific", "HackernewsPollOption", "HackernewsPostSpecific", "PostPlatformSpecific", "Post", "EngagementPost", "EngagementFormat", "EngagementMetrics", "EngagementPlatformSpecific", "Engagement", "PlaceRef", "EventMetrics", "FacebookEventMetrics", "FacebookEventSpecific", "EventPlatformSpecific", "ScheduledEvent", "HashtagMetrics", "TikTokHashtagTrendPoint", "TikTokHashtagSpecific", "InstagramHashtagSpecific", "YouTubeHashtagSpecific", "ThreadsHashtagSpecific", "HashtagPlatformSpecific", "Hashtag", "RepositoryRef", "IssueMilestone", "IssueMetrics", "GitHubIssueSpecific", "IssuePlatformSpecific", "Issue", "JobPostingLocation", "JobPostingSalary", "JobPostingMetrics", "LinkedInJobPostingSpecific", "HackernewsJobThread", "HackernewsJobPostingSpecific", "JobPostingPlatformSpecific", "JobPosting", "LiveStream", "LiveMetrics", "TikTokLiveSpecific", "TwitchScheduleBreak", "TwitchLiveSpecific", "XLiveMetrics", "XLiveSpecific", "LivePlatformSpecific", "Live", "OfferShipping", "OfferMetrics", "AmazonOfferSpecific", "OfferPlatformSpecific", "Offer", "PlaceMetrics", "TikTokPlaceSpecific", "InstagramPlaceSpecific", "FacebookPlaceSpecific", "PlacePlatformSpecific", "Place", "PlaylistMetrics", "YouTubePlaylistSpecific", "SpotifyPlaylistSpecific", "ApplemusicPlaylistSpecific", "PinterestPlaylistSpecific", "AmazonPlaylistSpecific", "XPlaylistSpecific", "PlaylistPlatformSpecific", "Playlist", "PodcastMetrics", "PodcastPlatformSpecific", "Podcast", "ProductAttribute", "ProductShipping", "AmazonContributor", "AmazonProductMetrics", "AmazonCategory", "AmazonRank", "ProductVariantOption", "ProductVariant", "AmazonDeal", "AmazonProductSpecific", "FacebookProductSpecific", "TikTokShopProductMetrics", "TikTokShopShopMetrics", "TikTokShopShop", "TikTokShopProductSpecific", "ProductPlatformSpecific", "Product", "ReadmePlatformSpecific", "Readme", "XRelationshipSpecific", "RelationshipPlatformSpecific", "Relationship", "ReleaseAssetMetrics", "ReleaseAsset", "ReleaseMetrics", "GitHubReleaseSpecific", "ReleasePlatformSpecific", "Release", "RepositoryLicense", "RepositoryMetrics", "GitHubRepositorySpecific", "RepositoryPlatformSpecific", "Repository", "ReviewMetrics", "ReviewPlatformSpecific", "Review", "StreamingLink", "SoundMetrics", "TikTokMatchedSong", "TikTokSoundSpecific", "InstagramSoundSourcePost", "InstagramSoundSpecific", "SoundPlatformSpecific", "Sound", "HashtagRef", "TikTokSuggestionSpecific", "InstagramSuggestionSpecific", "GoogleSuggestionSpecific", "YouTubeSuggestionEntity", "YouTubeSuggestionSpecific", "SuggestionPlatformSpecific", "Suggestion", "InstagramTopicSpecific", "PinterestTopicRef", "PinterestRefinement", "PinterestTopicSpecific", "TopicPlatformSpecific", "Topic", "Segment", "RedditTranscriptSpecific", "RumbleTranscriptSpecific", "XTranscriptSpecific", "TranscriptPlatformSpecific", "Transcript", "GoogleTrendMetrics", "TrendPoint", "GoogleTrendSpecific", "PinterestTrendSpecific", "InstagramTrendMetrics", "InstagramTrendSpecific", "TrendPlatformSpecific", "Trend", "UsernamePlatformSpecific", "Username", "WebPageMetrics", "WebPagePlatformSpecific", "WebPage", "ProfileSummary", "PostSummary", "HashtagSummary", "SoundSummary", "PlaceSummary", "CommunitySummary", "WebResultDetails", "FacebookWebResultSpecific", "LinkedInWebResultSpecific", "WebResultPlatformSpecific", "WebResult", "InputRef", "Warning", "ResponseMeta", "PageInfo", "RouteMeta", "SpendLimitState", "APIKey", "Account", "UsageLatencyBucket", "UsageLatency", "UsageResult", "UsageBucket", "UsageRateBucket", "CreditTransaction", "CheckoutSession", "Subscription", "PaymentMethodSummary", "AutoTopupCharge", "AutoTopup", "Purchase", "PurchaseReceipt", "ResponseBodyState", "RequestLogError", "RequestLogEntry", "RequestResponse", "APIKeyCreated", "APIKeyRef", "APIKeyRevoked", "JobRequestCounts", "JobCredits", "Job", "ResultEnvelope", "ErrorDetail", "JobResult", "JobWaitResults", "WebhookEndpoint", "Deleted", "Event", "WebhookDelivery", "NotificationPreference", "NotificationPreferences", "JobEventData", "CreditsLowData", "CreditsDepletedData", "PlanEventData", "EventSpendLimit", "SpendLimitReachedData", "APIKeyEventData", "WebhookTestData", "SpendLimitParam", "NotificationPreferenceUpdateParam", "AmazonDealProductsParams", "AmazonDealProductsJobRequest", "AmazonOffersParams", "AmazonOffersJobRequest", "AmazonProductParams", "AmazonProductJobRequest", "AmazonReviewsParams", "AmazonReviewsJobRequest", "AmazonSearchProductsParams", "AmazonSearchProductsJobRequest", "AmazonSellerParams", "AmazonSellerJobRequest", "AmazonShopParams", "AmazonShopJobRequest", "AmazonShopListsParams", "AmazonShopListsJobRequest", "AmazonShopPostsParams", "AmazonShopPostsJobRequest", "AmazonTopProductsParams", "AmazonTopProductsJobRequest", "AppleMusicAlbumParams", "AppleMusicAlbumJobRequest", "AppleMusicArtistParams", "AppleMusicArtistJobRequest", "AppleMusicSearchAlbumsParams", "AppleMusicSearchAlbumsJobRequest", "AppleMusicSearchArtistsParams", "AppleMusicSearchArtistsJobRequest", "AppleMusicSearchPlaylistsParams", "AppleMusicSearchPlaylistsJobRequest", "AppleMusicSearchTracksParams", "AppleMusicSearchTracksJobRequest", "AppleMusicTopAlbumsParams", "AppleMusicTopAlbumsJobRequest", "AppleMusicTopPlaylistsParams", "AppleMusicTopPlaylistsJobRequest", "AppleMusicTopTracksParams", "AppleMusicTopTracksJobRequest", "AppleMusicTrackParams", "AppleMusicTrackJobRequest", "BlueskyCommentsParams", "BlueskyCommentsJobRequest", "BlueskyPostParams", "BlueskyPostJobRequest", "BlueskyPostsParams", "BlueskyPostsJobRequest", "BlueskyProfileParams", "BlueskyProfileJobRequest", "BlueskySearchPostsParams", "BlueskySearchPostsJobRequest", "FacebookAdParams", "FacebookAdJobRequest", "FacebookAdTranscriptParams", "FacebookAdTranscriptJobRequest", "FacebookAdsParams", "FacebookAdsJobRequest", "FacebookAdvertiserParams", "FacebookAdvertiserJobRequest", "FacebookCommentsParams", "FacebookCommentsJobRequest", "FacebookEngagementParams", "FacebookEngagementJobRequest", "FacebookEventParams", "FacebookEventJobRequest", "FacebookEventsParams", "FacebookEventsJobRequest", "FacebookGroupParams", "FacebookGroupJobRequest", "FacebookGroupPostsParams", "FacebookGroupPostsJobRequest", "FacebookListingParams", "FacebookListingJobRequest", "FacebookPhotosParams", "FacebookPhotosJobRequest", "FacebookPlaceEventsParams", "FacebookPlaceEventsJobRequest", "FacebookPostParams", "FacebookPostJobRequest", "FacebookPostsParams", "FacebookPostsJobRequest", "FacebookProfileParams", "FacebookProfileJobRequest", "FacebookReelsParams", "FacebookReelsJobRequest", "FacebookRepliesParams", "FacebookRepliesJobRequest", "FacebookSearchAdsParams", "FacebookSearchAdsJobRequest", "FacebookSearchAdvertisersParams", "FacebookSearchAdvertisersJobRequest", "FacebookSearchEventsParams", "FacebookSearchEventsJobRequest", "FacebookSearchGroupsParams", "FacebookSearchGroupsJobRequest", "FacebookSearchListingsParams", "FacebookSearchListingsJobRequest", "FacebookSearchPlacesParams", "FacebookSearchPlacesJobRequest", "FacebookSearchPostsParams", "FacebookSearchPostsJobRequest", "FacebookSearchProfilesParams", "FacebookSearchProfilesJobRequest", "FacebookTranscriptParams", "FacebookTranscriptJobRequest", "GitHubActivityParams", "GitHubActivityJobRequest", "GitHubContributionsParams", "GitHubContributionsJobRequest", "GitHubFollowersParams", "GitHubFollowersJobRequest", "GitHubFollowingParams", "GitHubFollowingJobRequest", "GitHubIssueParams", "GitHubIssueJobRequest", "GitHubIssueCommentsParams", "GitHubIssueCommentsJobRequest", "GitHubIssuesParams", "GitHubIssuesJobRequest", "GitHubPinnedRepositoriesParams", "GitHubPinnedRepositoriesJobRequest", "GitHubProfileParams", "GitHubProfileJobRequest", "GitHubProfilePullRequestsParams", "GitHubProfilePullRequestsJobRequest", "GitHubReadmeParams", "GitHubReadmeJobRequest", "GitHubReleasesParams", "GitHubReleasesJobRequest", "GitHubRepositoriesParams", "GitHubRepositoriesJobRequest", "GitHubRepositoryParams", "GitHubRepositoryJobRequest", "GitHubRepositoryContributorsParams", "GitHubRepositoryContributorsJobRequest", "GitHubSearchIssuesParams", "GitHubSearchIssuesJobRequest", "GitHubSearchProfilesParams", "GitHubSearchProfilesJobRequest", "GitHubSearchRepositoriesParams", "GitHubSearchRepositoriesJobRequest", "GitHubTrendingProfilesParams", "GitHubTrendingProfilesJobRequest", "GitHubTrendingRepositoriesParams", "GitHubTrendingRepositoriesJobRequest", "GoogleAdParams", "GoogleAdJobRequest", "GoogleAdsParams", "GoogleAdsJobRequest", "GoogleAdvertiserParams", "GoogleAdvertiserJobRequest", "GoogleSearchAdsParams", "GoogleSearchAdsJobRequest", "GoogleSearchAdvertisersParams", "GoogleSearchAdvertisersJobRequest", "GoogleSearchSuggestionsParams", "GoogleSearchSuggestionsJobRequest", "HackerNewsCommentParams", "HackerNewsCommentJobRequest", "HackerNewsCommentsParams", "HackerNewsCommentsJobRequest", "HackerNewsFeedStoriesParams", "HackerNewsFeedStoriesJobRequest", "HackerNewsSearchCommentsParams", "HackerNewsSearchCommentsJobRequest", "HackerNewsSearchStoriesParams", "HackerNewsSearchStoriesJobRequest", "HackerNewsStoryParams", "HackerNewsStoryJobRequest", "HackerNewsUserParams", "HackerNewsUserJobRequest", "HackerNewsUserCommentsParams", "HackerNewsUserCommentsJobRequest", "HackerNewsUserFavoritesParams", "HackerNewsUserFavoritesJobRequest", "HackerNewsUserStoriesParams", "HackerNewsUserStoriesJobRequest", "HackerNewsWhoishiringJobsParams", "HackerNewsWhoishiringJobsJobRequest", "InstagramCommentParams", "InstagramCommentJobRequest", "InstagramCommentsParams", "InstagramCommentsJobRequest", "InstagramEmbedParams", "InstagramEmbedJobRequest", "InstagramEngagementParams", "InstagramEngagementJobRequest", "InstagramHashtagParams", "InstagramHashtagJobRequest", "InstagramHashtagPostsParams", "InstagramHashtagPostsJobRequest", "InstagramHighlightsParams", "InstagramHighlightsJobRequest", "InstagramPlaceParams", "InstagramPlaceJobRequest", "InstagramPlacePostsParams", "InstagramPlacePostsJobRequest", "InstagramPlaylistStoriesParams", "InstagramPlaylistStoriesJobRequest", "InstagramPopularTrendsParams", "InstagramPopularTrendsJobRequest", "InstagramPostParams", "InstagramPostJobRequest", "InstagramPostsParams", "InstagramPostsJobRequest", "InstagramProfileParams", "InstagramProfileJobRequest", "InstagramReelsParams", "InstagramReelsJobRequest", "InstagramSearchHashtagsParams", "InstagramSearchHashtagsJobRequest", "InstagramSearchPlacesParams", "InstagramSearchPlacesJobRequest", "InstagramSearchPostsParams", "InstagramSearchPostsJobRequest", "InstagramSearchProfilesParams", "InstagramSearchProfilesJobRequest", "InstagramSearchSoundsParams", "InstagramSearchSoundsJobRequest", "InstagramSearchSuggestionsParams", "InstagramSearchSuggestionsJobRequest", "InstagramSimilarProfilesParams", "InstagramSimilarProfilesJobRequest", "InstagramSoundParams", "InstagramSoundJobRequest", "InstagramSoundPostsParams", "InstagramSoundPostsJobRequest", "InstagramStoryParams", "InstagramStoryJobRequest", "InstagramTopicParams", "InstagramTopicJobRequest", "InstagramTranscriptParams", "InstagramTranscriptJobRequest", "InstagramTrendingPostsParams", "InstagramTrendingPostsJobRequest", "InstagramUsernameParams", "InstagramUsernameJobRequest", "KickPostParams", "KickPostJobRequest", "KickTranscriptParams", "KickTranscriptJobRequest", "KomiPageParams", "KomiPageJobRequest", "KwaiPostParams", "KwaiPostJobRequest", "KwaiPostsParams", "KwaiPostsJobRequest", "KwaiProfileParams", "KwaiProfileJobRequest", "LnkBioProfileParams", "LnkBioProfileJobRequest", "LinkedInAdParams", "LinkedInAdJobRequest", "LinkedInCommentsParams", "LinkedInCommentsJobRequest", "LinkedInEmployeesParams", "LinkedInEmployeesJobRequest", "LinkedInEngagementParams", "LinkedInEngagementJobRequest", "LinkedInFollowingParams", "LinkedInFollowingJobRequest", "LinkedInJobParams", "LinkedInJobJobRequest", "LinkedInJobRelatedJobsParams", "LinkedInJobRelatedJobsJobRequest", "LinkedInJobsParams", "LinkedInJobsJobRequest", "LinkedInLikedPostsParams", "LinkedInLikedPostsJobRequest", "LinkedInPostParams", "LinkedInPostJobRequest", "LinkedInPostReactionsParams", "LinkedInPostReactionsJobRequest", "LinkedInPostRepostsParams", "LinkedInPostRepostsJobRequest", "LinkedInPostsParams", "LinkedInPostsJobRequest", "LinkedInProfileParams", "LinkedInProfileJobRequest", "LinkedInProfileCommentsParams", "LinkedInProfileCommentsJobRequest", "LinkedInProfileGroupsParams", "LinkedInProfileGroupsJobRequest", "LinkedInSearchAdsParams", "LinkedInSearchAdsJobRequest", "LinkedInSearchJobsParams", "LinkedInSearchJobsJobRequest", "LinkedInSearchPostsParams", "LinkedInSearchPostsJobRequest", "LinkedInSearchProfilesParams", "LinkedInSearchProfilesJobRequest", "LinkedInTranscriptParams", "LinkedInTranscriptJobRequest", "LinkmeProfileParams", "LinkmeProfileJobRequest", "LinktreeProfileParams", "LinktreeProfileJobRequest", "PillarPageParams", "PillarPageJobRequest", "PinterestBoardParams", "PinterestBoardJobRequest", "PinterestBoardPinsParams", "PinterestBoardPinsJobRequest", "PinterestBoardsParams", "PinterestBoardsJobRequest", "PinterestPinParams", "PinterestPinJobRequest", "PinterestPinsParams", "PinterestPinsJobRequest", "PinterestProfileParams", "PinterestProfileJobRequest", "PinterestSearchPinsParams", "PinterestSearchPinsJobRequest", "PinterestTopTrendsParams", "PinterestTopTrendsJobRequest", "PinterestTopicParams", "PinterestTopicJobRequest", "PinterestWebPageParams", "PinterestWebPageJobRequest", "RedditCommentsParams", "RedditCommentsJobRequest", "RedditEngagementParams", "RedditEngagementJobRequest", "RedditPostParams", "RedditPostJobRequest", "RedditPostsParams", "RedditPostsJobRequest", "RedditProfileParams", "RedditProfileJobRequest", "RedditProfileCommentsParams", "RedditProfileCommentsJobRequest", "RedditSearchCommentsParams", "RedditSearchCommentsJobRequest", "RedditSearchPostsParams", "RedditSearchPostsJobRequest", "RedditSearchProfilesParams", "RedditSearchProfilesJobRequest", "RedditSearchSubredditsParams", "RedditSearchSubredditsJobRequest", "RedditSubredditParams", "RedditSubredditJobRequest", "RedditSubredditPostsParams", "RedditSubredditPostsJobRequest", "RedditTranscriptParams", "RedditTranscriptJobRequest", "RumbleCommentsParams", "RumbleCommentsJobRequest", "RumbleEngagementParams", "RumbleEngagementJobRequest", "RumblePostParams", "RumblePostJobRequest", "RumblePostsParams", "RumblePostsJobRequest", "RumbleProfileParams", "RumbleProfileJobRequest", "RumbleSearchPostsParams", "RumbleSearchPostsJobRequest", "RumbleTranscriptParams", "RumbleTranscriptJobRequest", "SnapchatCommentsParams", "SnapchatCommentsJobRequest", "SnapchatProfileParams", "SnapchatProfileJobRequest", "SnapchatSpotlightParams", "SnapchatSpotlightJobRequest", "SoundCloudArtistParams", "SoundCloudArtistJobRequest", "SoundCloudTrackParams", "SoundCloudTrackJobRequest", "SoundCloudTracksParams", "SoundCloudTracksJobRequest", "SpotifyAlbumParams", "SpotifyAlbumJobRequest", "SpotifyArtistParams", "SpotifyArtistJobRequest", "SpotifyPlaylistParams", "SpotifyPlaylistJobRequest", "SpotifyPlaylistTracksParams", "SpotifyPlaylistTracksJobRequest", "SpotifyPodcastParams", "SpotifyPodcastJobRequest", "SpotifyPodcastEpisodesParams", "SpotifyPodcastEpisodesJobRequest", "SpotifySearchAlbumsParams", "SpotifySearchAlbumsJobRequest", "SpotifySearchArtistsParams", "SpotifySearchArtistsJobRequest", "SpotifySearchPlaylistsParams", "SpotifySearchPlaylistsJobRequest", "SpotifySearchPodcastsParams", "SpotifySearchPodcastsJobRequest", "SpotifySearchTracksParams", "SpotifySearchTracksJobRequest", "SpotifyTrackParams", "SpotifyTrackJobRequest", "TelegramChannelParams", "TelegramChannelJobRequest", "TelegramChannelPostsParams", "TelegramChannelPostsJobRequest", "TelegramPostParams", "TelegramPostJobRequest", "TelegramSearchChannelsParams", "TelegramSearchChannelsJobRequest", "ThreadsCommentsParams", "ThreadsCommentsJobRequest", "ThreadsPostParams", "ThreadsPostJobRequest", "ThreadsPostsParams", "ThreadsPostsJobRequest", "ThreadsProfileParams", "ThreadsProfileJobRequest", "ThreadsSearchPostsParams", "ThreadsSearchPostsJobRequest", "ThreadsSearchProfilesParams", "ThreadsSearchProfilesJobRequest", "TikTokAdParams", "TikTokAdJobRequest", "TikTokCommentParams", "TikTokCommentJobRequest", "TikTokCommentsParams", "TikTokCommentsJobRequest", "TikTokDownloadParams", "TikTokDownloadJobRequest", "TikTokEffectParams", "TikTokEffectJobRequest", "TikTokEffectPostsParams", "TikTokEffectPostsJobRequest", "TikTokEngagementParams", "TikTokEngagementJobRequest", "TikTokFollowersParams", "TikTokFollowersJobRequest", "TikTokFollowingParams", "TikTokFollowingJobRequest", "TikTokHashtagParams", "TikTokHashtagJobRequest", "TikTokHashtagPostsParams", "TikTokHashtagPostsJobRequest", "TikTokLikedPostsParams", "TikTokLikedPostsJobRequest", "TikTokLiveParams", "TikTokLiveJobRequest", "TikTokPlacePostsParams", "TikTokPlacePostsJobRequest", "TikTokPlaylistPostsParams", "TikTokPlaylistPostsJobRequest", "TikTokPlaylistsParams", "TikTokPlaylistsJobRequest", "TikTokPostParams", "TikTokPostJobRequest", "TikTokPostsParams", "TikTokPostsJobRequest", "TikTokProfileParams", "TikTokProfileJobRequest", "TikTokRepliesParams", "TikTokRepliesJobRequest", "TikTokSearchAdsParams", "TikTokSearchAdsJobRequest", "TikTokSearchHashtagsParams", "TikTokSearchHashtagsJobRequest", "TikTokSearchPostsParams", "TikTokSearchPostsJobRequest", "TikTokSearchProfilesParams", "TikTokSearchProfilesJobRequest", "TikTokSearchSoundsParams", "TikTokSearchSoundsJobRequest", "TikTokSearchSuggestionsParams", "TikTokSearchSuggestionsJobRequest", "TikTokSearchTopParams", "TikTokSearchTopJobRequest", "TikTokSoundParams", "TikTokSoundJobRequest", "TikTokSoundPostsParams", "TikTokSoundPostsJobRequest", "TikTokTopAdsParams", "TikTokTopAdsJobRequest", "TikTokTopPostsParams", "TikTokTopPostsJobRequest", "TikTokTranscriptParams", "TikTokTranscriptJobRequest", "TikTokTrendingHashtagsParams", "TikTokTrendingHashtagsJobRequest", "TikTokTrendingPostsParams", "TikTokTrendingPostsJobRequest", "TikTokShopProductParams", "TikTokShopProductJobRequest", "TikTokShopProductsParams", "TikTokShopProductsJobRequest", "TikTokShopReviewsParams", "TikTokShopReviewsJobRequest", "TikTokShopSearchProductsParams", "TikTokShopSearchProductsJobRequest", "TruthSocialPostParams", "TruthSocialPostJobRequest", "TruthSocialPostsParams", "TruthSocialPostsJobRequest", "TruthSocialProfileParams", "TruthSocialProfileJobRequest", "TwitchProfileParams", "TwitchProfileJobRequest", "TwitchScheduleParams", "TwitchScheduleJobRequest", "TwitchTranscriptParams", "TwitchTranscriptJobRequest", "TwitchVideoParams", "TwitchVideoJobRequest", "TwitchVideosParams", "TwitchVideosJobRequest", "XCommentsParams", "XCommentsJobRequest", "XCommunityParams", "XCommunityJobRequest", "XCommunityPostsParams", "XCommunityPostsJobRequest", "XEngagementParams", "XEngagementJobRequest", "XFriendshipParams", "XFriendshipJobRequest", "XListParams", "XListJobRequest", "XListFollowersParams", "XListFollowersJobRequest", "XPostParams", "XPostJobRequest", "XPostsParams", "XPostsJobRequest", "XProfileParams", "XProfileJobRequest", "XProfileMentionsParams", "XProfileMentionsJobRequest", "XSearchCommunitiesParams", "XSearchCommunitiesJobRequest", "XSearchHashtagsParams", "XSearchHashtagsJobRequest", "XSearchPostsParams", "XSearchPostsJobRequest", "XSearchProfilesParams", "XSearchProfilesJobRequest", "XSpaceParams", "XSpaceJobRequest", "XTranscriptParams", "XTranscriptJobRequest", "YouTubeChannelPostsParams", "YouTubeChannelPostsJobRequest", "YouTubeCommentsParams", "YouTubeCommentsJobRequest", "YouTubeEngagementParams", "YouTubeEngagementJobRequest", "YouTubeHashtagPostsParams", "YouTubeHashtagPostsJobRequest", "YouTubePlaylistParams", "YouTubePlaylistJobRequest", "YouTubePlaylistsParams", "YouTubePlaylistsJobRequest", "YouTubePostParams", "YouTubePostJobRequest", "YouTubePostRelatedPostsParams", "YouTubePostRelatedPostsJobRequest", "YouTubePostsParams", "YouTubePostsJobRequest", "YouTubeProfileParams", "YouTubeProfileJobRequest", "YouTubeRepliesParams", "YouTubeRepliesJobRequest", "YouTubeSearchPlaylistsParams", "YouTubeSearchPlaylistsJobRequest", "YouTubeSearchPostsParams", "YouTubeSearchPostsJobRequest", "YouTubeSearchProfilesParams", "YouTubeSearchProfilesJobRequest", "YouTubeSearchSuggestionsParams", "YouTubeSearchSuggestionsJobRequest", "YouTubeTranscriptParams", "YouTubeTranscriptJobRequest", "JobRequestParam", "EnvelopeMeta", "EnvelopePage", "EnvelopeRouteMeta"]
