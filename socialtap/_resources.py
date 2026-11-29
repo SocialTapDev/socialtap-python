@@ -39798,6 +39798,166 @@ class YouTubePlaylist:
         return self._core._get("/v1/youtube/playlist", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Playlist.from_dict, fields), timeout, max_retries)
 
 
+class YouTubePlaylistPosts:
+    """``youtube.playlist_posts``: Videos of any playlist with channel and views."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Videos of any playlist with channel and views.
+
+        Returns the videos of a public YouTube playlist in its own order, a page at a time, from its link or list ID.
+        Each video has its title, channel, views, upload date and length, and a collaboration's other channels. It
+        works for playlists people make, a channel's uploads and Shorts, podcasts, albums and YouTube Music's own
+        lists.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (the playlist's own order, as its owner arranged it); `page.next_cursor`
+        continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A YouTube playlist: its link (youtube.com/playlist?list=…, also on m. and music.youtube.com), its
+                embed (youtube.com/embed/videoseries?list=…) or its list ID (PL…, a channel's uploads UU…, an album
+                OLAK5uy_…, YouTube Music's RDCLAK5uy_…). At most 2048 characters. Example:
+                https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/youtube/playlist_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of youtube.playlist_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A YouTube playlist: its link (youtube.com/playlist?list=…, also on m. and music.youtube.com), its
+                embed (youtube.com/embed/videoseries?list=…) or its list ID (PL…, a channel's uploads UU…, an album
+                OLAK5uy_…, YouTube Music's RDCLAK5uy_…). At most 2048 characters. Example:
+                https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/youtube/playlist_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
 class YouTubePlaylists:
     """``youtube.playlists``: Playlists, podcasts and shows of a channel."""
 
@@ -41442,6 +41602,360 @@ class YouTubeSearchSuggestions:
         return self._core._iterate("/v1/youtube/search_suggestions", {"query": query, "lang": lang, "country": country, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Suggestion.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
 
 
+class YouTubeSoundPosts:
+    """``youtube.sound_posts``: Shorts that use a sound, with views and channels."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Shorts that use a sound, with views and channels.
+
+        Returns the YouTube Shorts that use a sound, a page at a time, in YouTube's order, from the sound's link or
+        ID. Each Short has its title, hashtags, channel ID and view count, and names the sound with its title and
+        page.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 24 items per page (YouTube's order for the sound (its sound page's), not by time);
+        `page.next_cursor` continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A YouTube sound link (youtube.com/source/<id>/shorts, the page a Short's sound opens, with or without
+                ?bp=) or the sound's ID: the 11-character ID of the video its audio comes from. Not a Short's link. At
+                most 2048 characters. Example: https://www.youtube.com/source/nmzVcXXOD2g/shorts
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 24. Default: 24.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/youtube/sound_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of youtube.sound_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A YouTube sound link (youtube.com/source/<id>/shorts, the page a Short's sound opens, with or without
+                ?bp=) or the sound's ID: the 11-character ID of the video its audio comes from. Not a Short's link. At
+                most 2048 characters. Example: https://www.youtube.com/source/nmzVcXXOD2g/shorts
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 24. Default: 24.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/youtube/sound_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class YouTubeTopPosts:
+    """``youtube.top_posts``: Trending and top music videos by country."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Trending and top music videos by country.
+
+        Returns a country's YouTube music charts, top first: Trending 20 and the daily and weekly top music videos.
+        Some countries also chart live performances, genres or languages. Each video has its rank, title, channel,
+        views, upload time and length, and the top 15 also have exact view and like counts and their description.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (the chart's rank (1 = top)); `page.next_cursor` continues the list. An empty
+        page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The country whose
+                charts to read, as YouTube Music's charts menu offers them (US, GB, BR, IN, JP, MX, DE, …), or ZZ for
+                the global charts. A country the menu doesn't offer returns invalid_input naming the ones it does.
+                Default: US. Example: BR
+            chart: The chart: trending (Trending 20, today's hottest songs), daily or weekly (top music videos), live
+                (top live performances, some countries), a US genre or an Indian language. A chart the country lacks
+                returns invalid_input. One of: trending, daily, weekly, live, hip_hop, pop, latin, country_americana,
+                rock, hard_rock_metal, dance_electronic, jazz, hindi, punjabi, tamil, telugu, bhojpuri, haryanvi,
+                international. Default: trending. Example: daily
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Here since and until filter by upload time: an upload time past a video's
+                first 15 is read from a relative label (approximate). Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/youtube/top_posts", {"country": country, "chart": chart, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of youtube.top_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The country whose
+                charts to read, as YouTube Music's charts menu offers them (US, GB, BR, IN, JP, MX, DE, …), or ZZ for
+                the global charts. A country the menu doesn't offer returns invalid_input naming the ones it does.
+                Default: US. Example: BR
+            chart: The chart: trending (Trending 20, today's hottest songs), daily or weekly (top music videos), live
+                (top live performances, some countries), a US genre or an Indian language. A chart the country lacks
+                returns invalid_input. One of: trending, daily, weekly, live, hip_hop, pop, latin, country_americana,
+                rock, hard_rock_metal, dance_electronic, jazz, hindi, punjabi, tamil, telugu, bhojpuri, haryanvi,
+                international. Default: trending. Example: daily
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Here since and until filter by upload time: an upload time past a video's
+                first 15 is read from a relative label (approximate). Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/youtube/top_posts", {"country": country, "chart": chart, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
 class YouTubeTranscript:
     """``youtube.transcript``: Timed transcript from captions or audio."""
 
@@ -41526,6 +42040,195 @@ class YouTubeTranscript:
         return self._core._get("/v1/youtube/transcript", {"url": url, "lang": lang, "transcribe_audio": transcribe_audio, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Transcript.from_dict, fields), self._core._long(timeout), max_retries)
 
 
+class YouTubeTrendingPosts:
+    """``youtube.trending_posts``: The Shorts feed a new visitor sees, by country."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """The Shorts feed a new visitor sees, by country.
+
+        Returns the Shorts YouTube's Shorts feed serves a new visitor in a country and language, a page at a time.
+        Each Short has its title, description, hashtags, exact publish time, duration, channel, sound, and exact view,
+        like and comment counts. Every page is a new batch from the feed.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 12 items per page (YouTube's Shorts feed order); `page.next_cursor` continues the list. An empty
+        page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The feed's
+                location, as YouTube's Location setting: a country it offers there (US, GB, IN, BR, JP, DE, …). Shorts
+                popular there come first. Default: US. Example: JP
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The feed's
+                language, as YouTube's Language setting: one it offers there (en, es, pt, ja, hi, de, fr, ko, zh-TW,
+                …). The feed follows the language most: ja serves mostly Japanese Shorts. Default: en. Example: ja
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 12. Default: 12.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/youtube/trending_posts", {"country": country, "lang": lang, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of youtube.trending_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The feed's
+                location, as YouTube's Location setting: a country it offers there (US, GB, IN, BR, JP, DE, …). Shorts
+                popular there come first. Default: US. Example: JP
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The feed's
+                language, as YouTube's Language setting: one it offers there (en, es, pt, ja, hi, de, fr, ko, zh-TW,
+                …). The feed follows the language most: ja serves mostly Japanese Shorts. Default: en. Example: ja
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 12. Default: 12.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/youtube/trending_posts", {"country": country, "lang": lang, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
 class YouTube:
     """YouTube endpoints.
 
@@ -41547,6 +42250,8 @@ class YouTube:
     """Videos and shorts under a hashtag with exact views."""
     playlist: YouTubePlaylist
     """Owner, video count and exact views of any playlist."""
+    playlist_posts: YouTubePlaylistPosts
+    """Videos of any playlist with channel and views."""
     playlists: YouTubePlaylists
     """Playlists, podcasts and shows of a channel."""
     post: YouTubePost
@@ -41567,8 +42272,14 @@ class YouTube:
     """Channels by keyword, with subscribers and handles."""
     search_suggestions: YouTubeSearchSuggestions
     """Search box autocomplete for a partial query."""
+    sound_posts: YouTubeSoundPosts
+    """Shorts that use a sound, with views and channels."""
+    top_posts: YouTubeTopPosts
+    """Trending and top music videos by country."""
     transcript: YouTubeTranscript
     """Timed transcript from captions or audio."""
+    trending_posts: YouTubeTrendingPosts
+    """The Shorts feed a new visitor sees, by country."""
 
     def __init__(self, core: SyncCore) -> None:
         self.channel_posts = YouTubeChannelPosts(core)
@@ -41576,6 +42287,7 @@ class YouTube:
         self.engagement = YouTubeEngagement(core)
         self.hashtag_posts = YouTubeHashtagPosts(core)
         self.playlist = YouTubePlaylist(core)
+        self.playlist_posts = YouTubePlaylistPosts(core)
         self.playlists = YouTubePlaylists(core)
         self.post = YouTubePost(core)
         self.post_related_posts = YouTubePostRelatedPosts(core)
@@ -41586,7 +42298,10 @@ class YouTube:
         self.search_posts = YouTubeSearchPosts(core)
         self.search_profiles = YouTubeSearchProfiles(core)
         self.search_suggestions = YouTubeSearchSuggestions(core)
+        self.sound_posts = YouTubeSoundPosts(core)
+        self.top_posts = YouTubeTopPosts(core)
         self.transcript = YouTubeTranscript(core)
+        self.trending_posts = YouTubeTrendingPosts(core)
 
 
 @dataclass(frozen=True)
@@ -82904,6 +83619,166 @@ class AsyncYouTubePlaylist:
         return await self._core._get("/v1/youtube/playlist", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Playlist.from_dict, fields), timeout, max_retries)
 
 
+class AsyncYouTubePlaylistPosts:
+    """``youtube.playlist_posts``: Videos of any playlist with channel and views."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Videos of any playlist with channel and views.
+
+        Returns the videos of a public YouTube playlist in its own order, a page at a time, from its link or list ID.
+        Each video has its title, channel, views, upload date and length, and a collaboration's other channels. It
+        works for playlists people make, a channel's uploads and Shorts, podcasts, albums and YouTube Music's own
+        lists.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (the playlist's own order, as its owner arranged it); `page.next_cursor`
+        continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A YouTube playlist: its link (youtube.com/playlist?list=…, also on m. and music.youtube.com), its
+                embed (youtube.com/embed/videoseries?list=…) or its list ID (PL…, a channel's uploads UU…, an album
+                OLAK5uy_…, YouTube Music's RDCLAK5uy_…). At most 2048 characters. Example:
+                https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/youtube/playlist_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of youtube.playlist_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A YouTube playlist: its link (youtube.com/playlist?list=…, also on m. and music.youtube.com), its
+                embed (youtube.com/embed/videoseries?list=…) or its list ID (PL…, a channel's uploads UU…, an album
+                OLAK5uy_…, YouTube Music's RDCLAK5uy_…). At most 2048 characters. Example:
+                https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/youtube/playlist_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
 class AsyncYouTubePlaylists:
     """``youtube.playlists``: Playlists, podcasts and shows of a channel."""
 
@@ -84548,6 +85423,360 @@ class AsyncYouTubeSearchSuggestions:
         return self._core._iterate("/v1/youtube/search_suggestions", {"query": query, "lang": lang, "country": country, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Suggestion.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
 
 
+class AsyncYouTubeSoundPosts:
+    """``youtube.sound_posts``: Shorts that use a sound, with views and channels."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Shorts that use a sound, with views and channels.
+
+        Returns the YouTube Shorts that use a sound, a page at a time, in YouTube's order, from the sound's link or
+        ID. Each Short has its title, hashtags, channel ID and view count, and names the sound with its title and
+        page.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 24 items per page (YouTube's order for the sound (its sound page's), not by time);
+        `page.next_cursor` continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A YouTube sound link (youtube.com/source/<id>/shorts, the page a Short's sound opens, with or without
+                ?bp=) or the sound's ID: the 11-character ID of the video its audio comes from. Not a Short's link. At
+                most 2048 characters. Example: https://www.youtube.com/source/nmzVcXXOD2g/shorts
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 24. Default: 24.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/youtube/sound_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of youtube.sound_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A YouTube sound link (youtube.com/source/<id>/shorts, the page a Short's sound opens, with or without
+                ?bp=) or the sound's ID: the 11-character ID of the video its audio comes from. Not a Short's link. At
+                most 2048 characters. Example: https://www.youtube.com/source/nmzVcXXOD2g/shorts
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 24. Default: 24.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/youtube/sound_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncYouTubeTopPosts:
+    """``youtube.top_posts``: Trending and top music videos by country."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Trending and top music videos by country.
+
+        Returns a country's YouTube music charts, top first: Trending 20 and the daily and weekly top music videos.
+        Some countries also chart live performances, genres or languages. Each video has its rank, title, channel,
+        views, upload time and length, and the top 15 also have exact view and like counts and their description.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (the chart's rank (1 = top)); `page.next_cursor` continues the list. An empty
+        page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The country whose
+                charts to read, as YouTube Music's charts menu offers them (US, GB, BR, IN, JP, MX, DE, …), or ZZ for
+                the global charts. A country the menu doesn't offer returns invalid_input naming the ones it does.
+                Default: US. Example: BR
+            chart: The chart: trending (Trending 20, today's hottest songs), daily or weekly (top music videos), live
+                (top live performances, some countries), a US genre or an Indian language. A chart the country lacks
+                returns invalid_input. One of: trending, daily, weekly, live, hip_hop, pop, latin, country_americana,
+                rock, hard_rock_metal, dance_electronic, jazz, hindi, punjabi, tamil, telugu, bhojpuri, haryanvi,
+                international. Default: trending. Example: daily
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Here since and until filter by upload time: an upload time past a video's
+                first 15 is read from a relative label (approximate). Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/youtube/top_posts", {"country": country, "chart": chart, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        chart: Optional[Literal["trending", "daily", "weekly", "live", "hip_hop", "pop", "latin", "country_americana", "rock", "hard_rock_metal", "dance_electronic", "jazz", "hindi", "punjabi", "tamil", "telugu", "bhojpuri", "haryanvi", "international"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of youtube.top_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The country whose
+                charts to read, as YouTube Music's charts menu offers them (US, GB, BR, IN, JP, MX, DE, …), or ZZ for
+                the global charts. A country the menu doesn't offer returns invalid_input naming the ones it does.
+                Default: US. Example: BR
+            chart: The chart: trending (Trending 20, today's hottest songs), daily or weekly (top music videos), live
+                (top live performances, some countries), a US genre or an Indian language. A chart the country lacks
+                returns invalid_input. One of: trending, daily, weekly, live, hip_hop, pop, latin, country_americana,
+                rock, hard_rock_metal, dance_electronic, jazz, hindi, punjabi, tamil, telugu, bhojpuri, haryanvi,
+                international. Default: trending. Example: daily
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Here since and until filter by upload time: an upload time past a video's
+                first 15 is read from a relative label (approximate). Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/youtube/top_posts", {"country": country, "chart": chart, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
 class AsyncYouTubeTranscript:
     """``youtube.transcript``: Timed transcript from captions or audio."""
 
@@ -84632,6 +85861,195 @@ class AsyncYouTubeTranscript:
         return await self._core._get("/v1/youtube/transcript", {"url": url, "lang": lang, "transcribe_audio": transcribe_audio, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Transcript.from_dict, fields), self._core._long(timeout), max_retries)
 
 
+class AsyncYouTubeTrendingPosts:
+    """``youtube.trending_posts``: The Shorts feed a new visitor sees, by country."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """The Shorts feed a new visitor sees, by country.
+
+        Returns the Shorts YouTube's Shorts feed serves a new visitor in a country and language, a page at a time.
+        Each Short has its title, description, hashtags, exact publish time, duration, channel, sound, and exact view,
+        like and comment counts. Every page is a new batch from the feed.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 12 items per page (YouTube's Shorts feed order); `page.next_cursor` continues the list. An empty
+        page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The feed's
+                location, as YouTube's Location setting: a country it offers there (US, GB, IN, BR, JP, DE, …). Shorts
+                popular there come first. Default: US. Example: JP
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The feed's
+                language, as YouTube's Language setting: one it offers there (en, es, pt, ja, hi, de, fr, ko, zh-TW,
+                …). The feed follows the language most: ja serves mostly Japanese Shorts. Default: en. Example: ja
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 12. Default: 12.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/youtube/trending_posts", {"country": country, "lang": lang, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        country: Optional[str] = None,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of youtube.trending_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The feed's
+                location, as YouTube's Location setting: a country it offers there (US, GB, IN, BR, JP, DE, …). Shorts
+                popular there come first. Default: US. Example: JP
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The feed's
+                language, as YouTube's Language setting: one it offers there (en, es, pt, ja, hi, de, fr, ko, zh-TW,
+                …). The feed follows the language most: ja serves mostly Japanese Shorts. Default: en. Example: ja
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 12. Default: 12.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/youtube/trending_posts", {"country": country, "lang": lang, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
 class AsyncYouTube:
     """YouTube endpoints.
 
@@ -84653,6 +86071,8 @@ class AsyncYouTube:
     """Videos and shorts under a hashtag with exact views."""
     playlist: AsyncYouTubePlaylist
     """Owner, video count and exact views of any playlist."""
+    playlist_posts: AsyncYouTubePlaylistPosts
+    """Videos of any playlist with channel and views."""
     playlists: AsyncYouTubePlaylists
     """Playlists, podcasts and shows of a channel."""
     post: AsyncYouTubePost
@@ -84673,8 +86093,14 @@ class AsyncYouTube:
     """Channels by keyword, with subscribers and handles."""
     search_suggestions: AsyncYouTubeSearchSuggestions
     """Search box autocomplete for a partial query."""
+    sound_posts: AsyncYouTubeSoundPosts
+    """Shorts that use a sound, with views and channels."""
+    top_posts: AsyncYouTubeTopPosts
+    """Trending and top music videos by country."""
     transcript: AsyncYouTubeTranscript
     """Timed transcript from captions or audio."""
+    trending_posts: AsyncYouTubeTrendingPosts
+    """The Shorts feed a new visitor sees, by country."""
 
     def __init__(self, core: AsyncCore) -> None:
         self.channel_posts = AsyncYouTubeChannelPosts(core)
@@ -84682,6 +86108,7 @@ class AsyncYouTube:
         self.engagement = AsyncYouTubeEngagement(core)
         self.hashtag_posts = AsyncYouTubeHashtagPosts(core)
         self.playlist = AsyncYouTubePlaylist(core)
+        self.playlist_posts = AsyncYouTubePlaylistPosts(core)
         self.playlists = AsyncYouTubePlaylists(core)
         self.post = AsyncYouTubePost(core)
         self.post_related_posts = AsyncYouTubePostRelatedPosts(core)
@@ -84692,7 +86119,10 @@ class AsyncYouTube:
         self.search_posts = AsyncYouTubeSearchPosts(core)
         self.search_profiles = AsyncYouTubeSearchProfiles(core)
         self.search_suggestions = AsyncYouTubeSearchSuggestions(core)
+        self.sound_posts = AsyncYouTubeSoundPosts(core)
+        self.top_posts = AsyncYouTubeTopPosts(core)
         self.transcript = AsyncYouTubeTranscript(core)
+        self.trending_posts = AsyncYouTubeTrendingPosts(core)
 
 
 class AsyncAccountResource:
@@ -86204,4 +87634,4 @@ class AsyncNotificationPreferencesResource:
         return await self._core._call("PATCH", "/v1/notification_preferences", {}, omit_not_given({"categories": categories}), NotificationPreferences.from_dict, timeout, max_retries)
 
 
-__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YouTubeChannelPosts", "YouTubeComments", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeTranscript", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeTranscript", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]
+__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YouTubeChannelPosts", "YouTubeComments", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]

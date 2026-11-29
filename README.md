@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.617.42). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.621.42). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
 
 ## Install
 
@@ -387,6 +387,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `youtube.engagement` | `client.youtube.engagement.get()` | 1 credit |
 | `youtube.hashtag_posts` | `client.youtube.hashtag_posts.list()` | 1 credit |
 | `youtube.playlist` | `client.youtube.playlist.get()` | 1 credit |
+| `youtube.playlist_posts` | `client.youtube.playlist_posts.list()` | 1 credit |
 | `youtube.playlists` | `client.youtube.playlists.list()` | 1 credit |
 | `youtube.post` | `client.youtube.post.get()` | 1 credit |
 | `youtube.post_related_posts` | `client.youtube.post_related_posts.list()` | 1 credit |
@@ -397,7 +398,10 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `youtube.search_posts` | `client.youtube.search_posts.list()` | 1 credit |
 | `youtube.search_profiles` | `client.youtube.search_profiles.list()` | 1 credit |
 | `youtube.search_suggestions` | `client.youtube.search_suggestions.list()` | 1 credit |
+| `youtube.sound_posts` | `client.youtube.sound_posts.list()` | 1 credit |
+| `youtube.top_posts` | `client.youtube.top_posts.list()` | 1 credit |
 | `youtube.transcript` | `client.youtube.transcript.get()` | 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
+| `youtube.trending_posts` | `client.youtube.trending_posts.list()` | 1 credit |
 
 ### Endpoints newer than this package
 
@@ -591,14 +595,14 @@ print(r.is_error, r.output)
 | `get_story` | Story by link |
 | `list_community_posts` | Community posts |
 | `list_hashtag_posts` | Hashtag posts |
-| `list_channel_posts` | Channel posts of a profile |
-| `list_liked_posts` | Liked posts of a profile |
-| `list_place_posts` | Place posts |
 | `list_playlist_posts` | Playlist posts |
-| `list_reels` | Reels of a profile |
 | `list_sound_posts` | Sound posts |
 | `list_top_posts` | Top posts |
 | `list_trending_posts` | Trending posts |
+| `list_channel_posts` | Channel posts of a profile |
+| `list_liked_posts` | Liked posts of a profile |
+| `list_place_posts` | Place posts |
+| `list_reels` | Reels of a profile |
 | `list_effect_posts` | Effect posts |
 | `list_feed_posts` | Feed posts |
 | `list_photos` | Photos of a profile |
