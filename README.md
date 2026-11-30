@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.639.45). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.640.45). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
 
 ## Install
 
@@ -399,6 +399,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `x.search_profiles` | `client.x.search_profiles.list()` | 1 credit + 1 per result filled in (with fill=true) |
 | `x.space` | `client.x.space.get()` | 1 credit |
 | `x.transcript` | `client.x.transcript.get()` | 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
+| `yelp.search_businesses` | `client.yelp.search_businesses.list()` | 1 credit |
 | `youtube.channel_posts` | `client.youtube.channel_posts.list()` | 1 credit |
 | `youtube.comments` | `client.youtube.comments.list()` | 1 credit |
 | `youtube.download` | `client.youtube.download.get()` | 1 credit |
