@@ -45647,7 +45647,7 @@ class CreditTransactionsResource:
     def list(
         self,
         *,
-        type: Optional[Literal["grant", "promo", "purchase", "plan", "usage", "adjustment"]] = None,
+        type: Optional[Literal["grant", "promo", "purchase", "plan", "usage", "adjustment", "affiliate"]] = None,
         since: Optional[str] = None,
         until: Optional[str] = None,
         limit: Optional[int] = None,
@@ -45665,7 +45665,7 @@ class CreditTransactionsResource:
         One page; `page.next_cursor` continues the list (or use iterate).
 
         Args:
-            type: Only this kind. Known values: grant, promo, purchase, plan, usage, adjustment.
+            type: Only this kind. Known values: grant, promo, purchase, plan, usage, adjustment, affiliate.
             since: Created at or after: RFC 3339 or a date (UTC).
             until: Created before: RFC 3339 or a date (UTC).
             limit: Transactions per page. Default 25.
@@ -45678,7 +45678,7 @@ class CreditTransactionsResource:
     def iterate(
         self,
         *,
-        type: Optional[Literal["grant", "promo", "purchase", "plan", "usage", "adjustment"]] = None,
+        type: Optional[Literal["grant", "promo", "purchase", "plan", "usage", "adjustment", "affiliate"]] = None,
         since: Optional[str] = None,
         until: Optional[str] = None,
         limit: Optional[int] = None,
@@ -45690,7 +45690,7 @@ class CreditTransactionsResource:
         """Every item of credit_transactions.list, page by page (starts at cursor when given). Guard: max_pages.
 
         Args:
-            type: Only this kind. Known values: grant, promo, purchase, plan, usage, adjustment.
+            type: Only this kind. Known values: grant, promo, purchase, plan, usage, adjustment, affiliate.
             since: Created at or after: RFC 3339 or a date (UTC).
             until: Created before: RFC 3339 or a date (UTC).
             limit: Transactions per page. Default 25.
@@ -92542,7 +92542,7 @@ class AsyncCreditTransactionsResource:
     async def list(
         self,
         *,
-        type: Optional[Literal["grant", "promo", "purchase", "plan", "usage", "adjustment"]] = None,
+        type: Optional[Literal["grant", "promo", "purchase", "plan", "usage", "adjustment", "affiliate"]] = None,
         since: Optional[str] = None,
         until: Optional[str] = None,
         limit: Optional[int] = None,
@@ -92560,7 +92560,7 @@ class AsyncCreditTransactionsResource:
         One page; `page.next_cursor` continues the list (or use iterate).
 
         Args:
-            type: Only this kind. Known values: grant, promo, purchase, plan, usage, adjustment.
+            type: Only this kind. Known values: grant, promo, purchase, plan, usage, adjustment, affiliate.
             since: Created at or after: RFC 3339 or a date (UTC).
             until: Created before: RFC 3339 or a date (UTC).
             limit: Transactions per page. Default 25.
@@ -92573,7 +92573,7 @@ class AsyncCreditTransactionsResource:
     def iterate(
         self,
         *,
-        type: Optional[Literal["grant", "promo", "purchase", "plan", "usage", "adjustment"]] = None,
+        type: Optional[Literal["grant", "promo", "purchase", "plan", "usage", "adjustment", "affiliate"]] = None,
         since: Optional[str] = None,
         until: Optional[str] = None,
         limit: Optional[int] = None,
@@ -92585,7 +92585,7 @@ class AsyncCreditTransactionsResource:
         """Every item of credit_transactions.list, page by page (starts at cursor when given). Guard: max_pages.
 
         Args:
-            type: Only this kind. Known values: grant, promo, purchase, plan, usage, adjustment.
+            type: Only this kind. Known values: grant, promo, purchase, plan, usage, adjustment, affiliate.
             since: Created at or after: RFC 3339 or a date (UTC).
             until: Created before: RFC 3339 or a date (UTC).
             limit: Transactions per page. Default 25.
