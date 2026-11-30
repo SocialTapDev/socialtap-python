@@ -3975,6 +3975,958 @@ class Bluesky:
         self.search_posts = BlueskySearchPosts(core)
 
 
+class CosmosCollection:
+    """``cosmos.collection``: Collection with exact elements and followers."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Playlist]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Playlist], Result[Dict[str, Any]]]:
+        """Collection with exact elements and followers.
+
+        Returns a public Cosmos collection from its link or ID, a collection inside another too. It has the exact
+        element and follower counts, the owner, cover and description, the collaborators who add to it, its
+        sub-collections' count and when it last changed. A collection Cosmos doesn't have is a not_found error, a
+        private one private_or_unavailable.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: The Cosmos collection: its link (cosmos.so/<username>/<collection>), a collection inside another
+                (cosmos.so/<username>/<collection>/<sub-collection>), either's canvas or search view, or its numeric
+                ID. At most 2048 characters. Example: https://www.cosmos.so/cosmos/the-blue-zones
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/cosmos/collection", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Playlist.from_dict, fields), timeout, max_retries)
+
+
+class CosmosCollectionPosts:
+    """``cosmos.collection_posts``: Elements in a collection with files and sources."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Elements in a collection with files and sources.
+
+        Returns the elements in a public Cosmos collection or sub-collection, from its link or ID, page by page in the
+        collection's own order. Each has every file, the page it came from and its creator, who saved it to Cosmos,
+        and who added it to this collection and when. A missing collection is not_found, a private one
+        private_or_unavailable.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (the collection's own order: the latest added first, unless its owner moved
+        them); `page.next_cursor` continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: The Cosmos collection: its link (cosmos.so/<username>/<collection>), a collection inside another
+                (cosmos.so/<username>/<collection>/<sub-collection>), either's canvas or search view, or its numeric
+                ID. At most 2048 characters. Example: https://www.cosmos.so/joris.kahl/teh-nerd-stuff
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/cosmos/collection_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of cosmos.collection_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: The Cosmos collection: its link (cosmos.so/<username>/<collection>), a collection inside another
+                (cosmos.so/<username>/<collection>/<sub-collection>), either's canvas or search view, or its numeric
+                ID. At most 2048 characters. Example: https://www.cosmos.so/joris.kahl/teh-nerd-stuff
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/cosmos/collection_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class CosmosCollections:
+    """``cosmos.collections``: Every public collection of an account."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Playlist]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Playlist], ListResult[Dict[str, Any]]]:
+        """Every public collection of an account.
+
+        Returns the public collections a Cosmos account owns or adds to, page by page, from its username, profile
+        link, brand page or ID. Each has its title, description, link, cover, owner, exact element and follower
+        counts, collaborators, sub-collection count and last change. An account Cosmos doesn't have is not_found; one
+        with no public collections is an empty page.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (the order the account's Collections tab shows: pinned collections first, then
+        Cosmos's own recent-activity ranking (mostly, not strictly, by last update)); `page.next_cursor` continues the
+        list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Cosmos account: its username, a link to its profile or a tab of it, a brand page
+                (cosmos.so/brand/<name>, or brand/<name>), or its numeric ID. A username of digits alone needs its @.
+                At most 2048 characters. Example: joris.kahl
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/cosmos/collections", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Playlist.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Playlist]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Playlist], Paginator[Dict[str, Any]]]:
+        """Every item of cosmos.collections, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Cosmos account: its username, a link to its profile or a tab of it, a brand page
+                (cosmos.so/brand/<name>, or brand/<name>), or its numeric ID. A username of digits alone needs its @.
+                At most 2048 characters. Example: joris.kahl
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/cosmos/collections", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Playlist.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class CosmosPost:
+    """``cosmos.post``: Saved element with every file, source and saves."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Post]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Post], Result[Dict[str, Any]]]:
+        """Saved element with every file, source and saves.
+
+        Returns a public Cosmos element (a saved picture, video, product, link or note) from its link or ID. It has
+        every file, the page it came from and its creator, the exact save count and who saved it. Shop products add
+        brand, price and stock; an element Cosmos hides is a not_found error.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Cosmos element's link (cosmos.so/e/<id>, its /canvas view, or a shop product's
+                cosmos.so/product/<brand>/<id>) or its numeric ID. At most 2048 characters. Example:
+                https://www.cosmos.so/e/547956585
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/cosmos/post", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+
+class CosmosPosts:
+    """``cosmos.posts``: Every saved image, video and link of an account."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Every saved image, video and link of an account.
+
+        Returns the public elements of a Cosmos account, page by page, from its username, profile link, brand page or
+        ID. Each has its full-size images or video, the page it was saved from and its creator there, and a product's
+        price and stock. A verified brand returns the products and pictures of its brand page.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (the order the account's profile shows, not by time); `page.next_cursor`
+        continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Cosmos account: its username, a link to its profile or a tab of it, a brand page
+                (cosmos.so/brand/<name>, or brand/<name>), or its numeric ID. A username of digits alone needs its @.
+                At most 2048 characters. Example: joris.kahl
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Compared with published_at, when each element was first saved to Cosmos. The
+                list is not in time order, so since and until filter each page and never end the walk. Example:
+                2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/cosmos/posts", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of cosmos.posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Cosmos account: its username, a link to its profile or a tab of it, a brand page
+                (cosmos.so/brand/<name>, or brand/<name>), or its numeric ID. A username of digits alone needs its @.
+                At most 2048 characters. Example: joris.kahl
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Compared with published_at, when each element was first saved to Cosmos. The
+                list is not in time order, so since and until filter each page and never end the walk. Example:
+                2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/cosmos/posts", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class CosmosProfile:
+    """``cosmos.profile``: Exact followers, elements and collections."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Profile]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Profile], Result[Dict[str, Any]]]:
+        """Exact followers, elements and collections.
+
+        Returns a public Cosmos account from its username, profile link, brand page or ID. It has exact follower,
+        following, element and collection counts, the bio, picture, website and linked accounts, and whether it is a
+        verified brand or a Premium member. An account Cosmos doesn't have is a not_found error.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Cosmos account: its username, a link to its profile or a tab of it, a brand page
+                (cosmos.so/brand/<name>, or brand/<name>), or its numeric ID. A username of digits alone needs its @.
+                At most 2048 characters. Example: joris.kahl
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/cosmos/profile", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Profile.from_dict, fields), timeout, max_retries)
+
+
+class CosmosSearchPosts:
+    """``cosmos.search_posts``: Saved pictures, videos and products by keyword."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Saved pictures, videos and products by keyword.
+
+        Searches Cosmos's public elements by keyword, a page at a time, by best match, newest, oldest or popular.
+        Filter by kind (pictures, videos, links, notes or shop products) and colour. Each element has its files, when
+        it was saved and by whom, the page it came from and its creator there, and a product's price and stock.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 50 items per page (Cosmos's relevance order (its search ranking)); `page.next_cursor` continues
+        the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to search Cosmos's elements for, matched by meaning, so related posts match too; case doesn't
+                matter. Or a Cosmos search link (cosmos.so/search/elements/<words>, /search/products/<words>), with
+                its filters. At most 300 characters. Example: architecture
+            kind: image: pictures. video: videos and gifs. link: saved web pages and their pictures. text: notes.
+                product: Cosmos's shop products, each with its price and stock. One of: all, image, video, link, text,
+                product. Default: all.
+            color: Only elements in this colour: a hex colour such as #c0392b, ff8800 or #f80. Not with kind text:
+                notes have no colour. At most 7 characters. Example: #c0392b
+            sort: Order of the results. relevance: Cosmos's best match. popular: Cosmos's Popular order. newest,
+                oldest and popular sort Cosmos's best matches, a few hundred, so their walk ends sooner. One of:
+                relevance, newest, oldest, popular. Default: relevance.
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/cosmos/search_posts", {"query": query, "kind": kind, "color": color, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of cosmos.search_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to search Cosmos's elements for, matched by meaning, so related posts match too; case doesn't
+                matter. Or a Cosmos search link (cosmos.so/search/elements/<words>, /search/products/<words>), with
+                its filters. At most 300 characters. Example: architecture
+            kind: image: pictures. video: videos and gifs. link: saved web pages and their pictures. text: notes.
+                product: Cosmos's shop products, each with its price and stock. One of: all, image, video, link, text,
+                product. Default: all.
+            color: Only elements in this colour: a hex colour such as #c0392b, ff8800 or #f80. Not with kind text:
+                notes have no colour. At most 7 characters. Example: #c0392b
+            sort: Order of the results. relevance: Cosmos's best match. popular: Cosmos's Popular order. newest,
+                oldest and popular sort Cosmos's best matches, a few hundred, so their walk ends sooner. One of:
+                relevance, newest, oldest, popular. Default: relevance.
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/cosmos/search_posts", {"query": query, "kind": kind, "color": color, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class Cosmos:
+    """Cosmos endpoints.
+
+    Cosmos profiles with their exact follower, following, element and collection counts, bio, links and brand
+    page. Send a username, a profile link, a brand page or an account's ID. Elements (posts): the pictures,
+    videos, products, links and notes people save, with every file, the source and its creator, the save count and
+    who saved it. Collections, sub-collections too, with their owner, collaborators and exact element and follower
+    counts, from a link or ID.
+    """
+
+    collection: CosmosCollection
+    """Collection with exact elements and followers."""
+    collection_posts: CosmosCollectionPosts
+    """Elements in a collection with files and sources."""
+    collections: CosmosCollections
+    """Every public collection of an account."""
+    post: CosmosPost
+    """Saved element with every file, source and saves."""
+    posts: CosmosPosts
+    """Every saved image, video and link of an account."""
+    profile: CosmosProfile
+    """Exact followers, elements and collections."""
+    search_posts: CosmosSearchPosts
+    """Saved pictures, videos and products by keyword."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self.collection = CosmosCollection(core)
+        self.collection_posts = CosmosCollectionPosts(core)
+        self.collections = CosmosCollections(core)
+        self.post = CosmosPost(core)
+        self.posts = CosmosPosts(core)
+        self.profile = CosmosProfile(core)
+        self.search_posts = CosmosSearchPosts(core)
+
+
 class FacebookAd:
     """``facebook.ad``: Creatives, run dates, placements and EU reach."""
 
@@ -47905,6 +48857,958 @@ class AsyncBluesky:
         self.search_posts = AsyncBlueskySearchPosts(core)
 
 
+class AsyncCosmosCollection:
+    """``cosmos.collection``: Collection with exact elements and followers."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Playlist]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Playlist], Result[Dict[str, Any]]]:
+        """Collection with exact elements and followers.
+
+        Returns a public Cosmos collection from its link or ID, a collection inside another too. It has the exact
+        element and follower counts, the owner, cover and description, the collaborators who add to it, its
+        sub-collections' count and when it last changed. A collection Cosmos doesn't have is a not_found error, a
+        private one private_or_unavailable.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: The Cosmos collection: its link (cosmos.so/<username>/<collection>), a collection inside another
+                (cosmos.so/<username>/<collection>/<sub-collection>), either's canvas or search view, or its numeric
+                ID. At most 2048 characters. Example: https://www.cosmos.so/cosmos/the-blue-zones
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/cosmos/collection", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Playlist.from_dict, fields), timeout, max_retries)
+
+
+class AsyncCosmosCollectionPosts:
+    """``cosmos.collection_posts``: Elements in a collection with files and sources."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Elements in a collection with files and sources.
+
+        Returns the elements in a public Cosmos collection or sub-collection, from its link or ID, page by page in the
+        collection's own order. Each has every file, the page it came from and its creator, who saved it to Cosmos,
+        and who added it to this collection and when. A missing collection is not_found, a private one
+        private_or_unavailable.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (the collection's own order: the latest added first, unless its owner moved
+        them); `page.next_cursor` continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: The Cosmos collection: its link (cosmos.so/<username>/<collection>), a collection inside another
+                (cosmos.so/<username>/<collection>/<sub-collection>), either's canvas or search view, or its numeric
+                ID. At most 2048 characters. Example: https://www.cosmos.so/joris.kahl/teh-nerd-stuff
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/cosmos/collection_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of cosmos.collection_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: The Cosmos collection: its link (cosmos.so/<username>/<collection>), a collection inside another
+                (cosmos.so/<username>/<collection>/<sub-collection>), either's canvas or search view, or its numeric
+                ID. At most 2048 characters. Example: https://www.cosmos.so/joris.kahl/teh-nerd-stuff
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/cosmos/collection_posts", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncCosmosCollections:
+    """``cosmos.collections``: Every public collection of an account."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Playlist]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Playlist], ListResult[Dict[str, Any]]]:
+        """Every public collection of an account.
+
+        Returns the public collections a Cosmos account owns or adds to, page by page, from its username, profile
+        link, brand page or ID. Each has its title, description, link, cover, owner, exact element and follower
+        counts, collaborators, sub-collection count and last change. An account Cosmos doesn't have is not_found; one
+        with no public collections is an empty page.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (the order the account's Collections tab shows: pinned collections first, then
+        Cosmos's own recent-activity ranking (mostly, not strictly, by last update)); `page.next_cursor` continues the
+        list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Cosmos account: its username, a link to its profile or a tab of it, a brand page
+                (cosmos.so/brand/<name>, or brand/<name>), or its numeric ID. A username of digits alone needs its @.
+                At most 2048 characters. Example: joris.kahl
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/cosmos/collections", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Playlist.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Playlist]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Playlist], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of cosmos.collections, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Cosmos account: its username, a link to its profile or a tab of it, a brand page
+                (cosmos.so/brand/<name>, or brand/<name>), or its numeric ID. A username of digits alone needs its @.
+                At most 2048 characters. Example: joris.kahl
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/cosmos/collections", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Playlist.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncCosmosPost:
+    """``cosmos.post``: Saved element with every file, source and saves."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Post]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Post], Result[Dict[str, Any]]]:
+        """Saved element with every file, source and saves.
+
+        Returns a public Cosmos element (a saved picture, video, product, link or note) from its link or ID. It has
+        every file, the page it came from and its creator, the exact save count and who saved it. Shop products add
+        brand, price and stock; an element Cosmos hides is a not_found error.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Cosmos element's link (cosmos.so/e/<id>, its /canvas view, or a shop product's
+                cosmos.so/product/<brand>/<id>) or its numeric ID. At most 2048 characters. Example:
+                https://www.cosmos.so/e/547956585
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/cosmos/post", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+
+class AsyncCosmosPosts:
+    """``cosmos.posts``: Every saved image, video and link of an account."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Every saved image, video and link of an account.
+
+        Returns the public elements of a Cosmos account, page by page, from its username, profile link, brand page or
+        ID. Each has its full-size images or video, the page it was saved from and its creator there, and a product's
+        price and stock. A verified brand returns the products and pictures of its brand page.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (the order the account's profile shows, not by time); `page.next_cursor`
+        continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Cosmos account: its username, a link to its profile or a tab of it, a brand page
+                (cosmos.so/brand/<name>, or brand/<name>), or its numeric ID. A username of digits alone needs its @.
+                At most 2048 characters. Example: joris.kahl
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Compared with published_at, when each element was first saved to Cosmos. The
+                list is not in time order, so since and until filter each page and never end the walk. Example:
+                2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/cosmos/posts", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of cosmos.posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Cosmos account: its username, a link to its profile or a tab of it, a brand page
+                (cosmos.so/brand/<name>, or brand/<name>), or its numeric ID. A username of digits alone needs its @.
+                At most 2048 characters. Example: joris.kahl
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Compared with published_at, when each element was first saved to Cosmos. The
+                list is not in time order, so since and until filter each page and never end the walk. Example:
+                2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/cosmos/posts", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncCosmosProfile:
+    """``cosmos.profile``: Exact followers, elements and collections."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Profile]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Profile], Result[Dict[str, Any]]]:
+        """Exact followers, elements and collections.
+
+        Returns a public Cosmos account from its username, profile link, brand page or ID. It has exact follower,
+        following, element and collection counts, the bio, picture, website and linked accounts, and whether it is a
+        verified brand or a Premium member. An account Cosmos doesn't have is a not_found error.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Cosmos account: its username, a link to its profile or a tab of it, a brand page
+                (cosmos.so/brand/<name>, or brand/<name>), or its numeric ID. A username of digits alone needs its @.
+                At most 2048 characters. Example: joris.kahl
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/cosmos/profile", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Profile.from_dict, fields), timeout, max_retries)
+
+
+class AsyncCosmosSearchPosts:
+    """``cosmos.search_posts``: Saved pictures, videos and products by keyword."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Saved pictures, videos and products by keyword.
+
+        Searches Cosmos's public elements by keyword, a page at a time, by best match, newest, oldest or popular.
+        Filter by kind (pictures, videos, links, notes or shop products) and colour. Each element has its files, when
+        it was saved and by whom, the page it came from and its creator there, and a product's price and stock.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 50 items per page (Cosmos's relevance order (its search ranking)); `page.next_cursor` continues
+        the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to search Cosmos's elements for, matched by meaning, so related posts match too; case doesn't
+                matter. Or a Cosmos search link (cosmos.so/search/elements/<words>, /search/products/<words>), with
+                its filters. At most 300 characters. Example: architecture
+            kind: image: pictures. video: videos and gifs. link: saved web pages and their pictures. text: notes.
+                product: Cosmos's shop products, each with its price and stock. One of: all, image, video, link, text,
+                product. Default: all.
+            color: Only elements in this colour: a hex colour such as #c0392b, ff8800 or #f80. Not with kind text:
+                notes have no colour. At most 7 characters. Example: #c0392b
+            sort: Order of the results. relevance: Cosmos's best match. popular: Cosmos's Popular order. newest,
+                oldest and popular sort Cosmos's best matches, a few hundred, so their walk ends sooner. One of:
+                relevance, newest, oldest, popular. Default: relevance.
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/cosmos/search_posts", {"query": query, "kind": kind, "color": color, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        query: str,
+        kind: Optional[Literal["all", "image", "video", "link", "text", "product"]] = None,
+        color: Optional[str] = None,
+        sort: Optional[Literal["relevance", "newest", "oldest", "popular"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of cosmos.search_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to search Cosmos's elements for, matched by meaning, so related posts match too; case doesn't
+                matter. Or a Cosmos search link (cosmos.so/search/elements/<words>, /search/products/<words>), with
+                its filters. At most 300 characters. Example: architecture
+            kind: image: pictures. video: videos and gifs. link: saved web pages and their pictures. text: notes.
+                product: Cosmos's shop products, each with its price and stock. One of: all, image, video, link, text,
+                product. Default: all.
+            color: Only elements in this colour: a hex colour such as #c0392b, ff8800 or #f80. Not with kind text:
+                notes have no colour. At most 7 characters. Example: #c0392b
+            sort: Order of the results. relevance: Cosmos's best match. popular: Cosmos's Popular order. newest,
+                oldest and popular sort Cosmos's best matches, a few hundred, so their walk ends sooner. One of:
+                relevance, newest, oldest, popular. Default: relevance.
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/cosmos/search_posts", {"query": query, "kind": kind, "color": color, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncCosmos:
+    """Cosmos endpoints.
+
+    Cosmos profiles with their exact follower, following, element and collection counts, bio, links and brand
+    page. Send a username, a profile link, a brand page or an account's ID. Elements (posts): the pictures,
+    videos, products, links and notes people save, with every file, the source and its creator, the save count and
+    who saved it. Collections, sub-collections too, with their owner, collaborators and exact element and follower
+    counts, from a link or ID.
+    """
+
+    collection: AsyncCosmosCollection
+    """Collection with exact elements and followers."""
+    collection_posts: AsyncCosmosCollectionPosts
+    """Elements in a collection with files and sources."""
+    collections: AsyncCosmosCollections
+    """Every public collection of an account."""
+    post: AsyncCosmosPost
+    """Saved element with every file, source and saves."""
+    posts: AsyncCosmosPosts
+    """Every saved image, video and link of an account."""
+    profile: AsyncCosmosProfile
+    """Exact followers, elements and collections."""
+    search_posts: AsyncCosmosSearchPosts
+    """Saved pictures, videos and products by keyword."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self.collection = AsyncCosmosCollection(core)
+        self.collection_posts = AsyncCosmosCollectionPosts(core)
+        self.collections = AsyncCosmosCollections(core)
+        self.post = AsyncCosmosPost(core)
+        self.posts = AsyncCosmosPosts(core)
+        self.profile = AsyncCosmosProfile(core)
+        self.search_posts = AsyncCosmosSearchPosts(core)
+
+
 class AsyncFacebookAd:
     """``facebook.ad``: Creatives, run dates, placements and EU reach."""
 
@@ -87852,4 +89756,4 @@ class AsyncNotificationPreferencesResource:
         return await self._core._call("PATCH", "/v1/notification_preferences", {}, omit_not_given({"categories": categories}), NotificationPreferences.from_dict, timeout, max_retries)
 
 
-__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YouTubeChannelPosts", "YouTubeComments", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]
+__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchPosts", "Cosmos", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YouTubeChannelPosts", "YouTubeComments", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]
