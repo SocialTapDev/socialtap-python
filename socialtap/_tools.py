@@ -4968,6 +4968,59 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
+        "name": "get_audience",
+        "title": "Audience by handle",
+        "description": "Where an account's followers are: the countries of a sample of its followers, ranked, with each country's share, and the sample itself. Pass handle: a profile link, @handle, username or ID. Price per successful call: 5 credits.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+                    "enum": [
+                        "tiktok",
+                    ],
+                    "type": "string",
+                },
+                "handle": {
+                    "description": "A TikTok username, with or without the @, a profile link (tiktok.com/@<username>, tiktok.com/share/user/<id>), a numeric user ID or a secUid (MS4wLjABAAAA…).",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without sample and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "handle",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
         "name": "get_contributions",
         "title": "Contributions by handle",
         "description": "Get a contributions. An account's contributions on each day of a year or the last twelve months: per-day counts, the platform's shade for each day, and the total. Pass handle: a profile link, @handle, username or ID. Price per successful call: 1 credit.",
@@ -8338,6 +8391,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                                     "threads.search_posts",
                                     "threads.search_profiles",
                                     "tiktok.ad",
+                                    "tiktok.audience",
                                     "tiktok.comment",
                                     "tiktok.comments",
                                     "tiktok.download",
