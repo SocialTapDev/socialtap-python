@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.622.43). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.623.44). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
 
 ## Install
 
@@ -384,14 +384,15 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `x.transcript` | `client.x.transcript.get()` | 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
 | `youtube.channel_posts` | `client.youtube.channel_posts.list()` | 1 credit |
 | `youtube.comments` | `client.youtube.comments.list()` | 1 credit |
+| `youtube.download` | `client.youtube.download.get()` | 1 credit |
 | `youtube.engagement` | `client.youtube.engagement.get()` | 1 credit |
 | `youtube.hashtag_posts` | `client.youtube.hashtag_posts.list()` | 1 credit |
 | `youtube.playlist` | `client.youtube.playlist.get()` | 1 credit |
 | `youtube.playlist_posts` | `client.youtube.playlist_posts.list()` | 1 credit |
 | `youtube.playlists` | `client.youtube.playlists.list()` | 1 credit |
 | `youtube.post` | `client.youtube.post.get()` | 1 credit |
-| `youtube.post_related_posts` | `client.youtube.post_related_posts.list()` | 1 credit |
-| `youtube.posts` | `client.youtube.posts.list()` | 1 credit |
+| `youtube.post_related_posts` | `client.youtube.post_related_posts.list()` | 1 credit + 1 per started group of 15 videos filled in (with fill=true) |
+| `youtube.posts` | `client.youtube.posts.list()` | 1 credit + 1 per started group of 15 videos filled in (with fill=true) |
 | `youtube.profile` | `client.youtube.profile.get()` | 1 credit |
 | `youtube.replies` | `client.youtube.replies.list()` | 1 credit |
 | `youtube.search_playlists` | `client.youtube.search_playlists.list()` | 1 credit |
@@ -643,10 +644,10 @@ print(r.is_error, r.output)
 | `get_community` | Community by link |
 | `get_product` | Product by link |
 | `get_album` | Album by link |
+| `get_download` | Download by link |
 | `get_sound` | Sound by link |
 | `get_topic` | Topic by link |
 | `get_contributions` | Contributions by handle |
-| `get_download` | Download by link |
 | `get_effect` | Effect by link |
 | `get_embed` | Embed by link |
 | `get_event` | Event by link |

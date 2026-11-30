@@ -125,7 +125,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "lang": {
-                    "description": "Only on Apple Music. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "description": "Only on Apple Music or YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
                     "type": "string",
                 },
                 "detail": {
@@ -165,7 +165,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "list_posts",
         "title": "Posts of a profile",
-        "description": "The posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: Bluesky, Facebook, Instagram, Kwai, Reddit, Rumble, Threads, TikTok, Truth Social, X, YouTube: 1 credit. LinkedIn: 1 credit (public page) or 10 credits (data partner). Follow next_cursor while it is set; a short page is not the end.",
+        "description": "The posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: Bluesky, Facebook, Instagram, Kwai, Reddit, Rumble, Threads, TikTok, Truth Social, X: 1 credit. LinkedIn: 1 credit (public page) or 10 credits (data partner). YouTube: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -241,6 +241,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "long",
                     ],
                     "type": "string",
+                },
+                "fill": {
+                    "description": "Only on YouTube. true reads each video on the page for its exact published_at, views, likes, comments, description, length, category and tags, at a higher price.",
+                    "type": "boolean",
                 },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
@@ -2297,7 +2301,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "list_post_related_posts",
         "title": "Post related posts",
-        "description": "The post related posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "description": "The post related posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -2320,6 +2324,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 "until": {
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
+                },
+                "fill": {
+                    "description": "true reads each video on the page for its exact published_at, views, likes, comments, description, length, category and tags, at a higher price.",
+                    "type": "boolean",
                 },
                 "limit": {
                     "default": 50,
@@ -4608,6 +4616,60 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
+        "name": "get_download",
+        "title": "Download by link",
+        "description": "Direct download links for public video and photo posts, watermark-free first, with format, size, resolution and when each link expires. Pass url: its link or ID. Price per successful call: 1 credit.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "tiktok",
+                        "youtube",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform_type, text, published_at, thumbnail_url and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
         "name": "get_sound",
         "title": "Sound by link",
         "description": "Sounds posts use (catalog tracks or creators' original audio) with their artist, length, audio link and how many posts use them. Pass url: its link or ID. Price per successful call: 1 credit.",
@@ -4765,59 +4827,6 @@ TOOL_DATA: List[Dict[str, Any]] = [
             },
             "required": [
                 "handle",
-            ],
-            "additionalProperties": False,
-        },
-        "read_only": True,
-        "destructive": False,
-        "idempotent": True,
-        "open_world": True,
-    },
-    {
-        "name": "get_download",
-        "title": "Download by link",
-        "description": "Direct download links for public video and photo posts, watermark-free first, with format, size, resolution and when each link expires. Pass url: its link or ID. Price per successful call: 1 credit.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "platform": {
-                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
-                    "enum": [
-                        "tiktok",
-                    ],
-                    "type": "string",
-                },
-                "url": {
-                    "description": "A TikTok video or photo post link (tiktok.com/@user/video/<id>, /@user/photo/<id>, m.tiktok.com/v/<id>.html, an embed or player link…",
-                    "maxLength": 2048,
-                    "type": "string",
-                },
-                "detail": {
-                    "default": "concise",
-                    "description": "concise (default) returns the fields that answer most questions, without platform_type, text, published_at, thumbnail_url and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-                    "enum": [
-                        "concise",
-                        "full",
-                    ],
-                    "type": "string",
-                },
-                "max_age": {
-                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-                    "minimum": 0,
-                    "type": "integer",
-                },
-                "max_credits": {
-                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-                    "minimum": 1,
-                    "type": "integer",
-                },
-                "cursor": {
-                    "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
-                    "type": "string",
-                },
-            },
-            "required": [
-                "url",
             ],
             "additionalProperties": False,
         },
@@ -7874,6 +7883,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                                     "x.transcript",
                                     "youtube.channel_posts",
                                     "youtube.comments",
+                                    "youtube.download",
                                     "youtube.engagement",
                                     "youtube.hashtag_posts",
                                     "youtube.playlist",

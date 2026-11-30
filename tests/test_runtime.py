@@ -271,6 +271,12 @@ class RuntimeTest(unittest.TestCase):
         self.assertEqual((it.pages_fetched, it.credits_charged, it.stop_reason), (1, 5, "max_credits"))
         it = self.client._iterate("/v1/test/list", {}, ident, 5, None, 4, None, None)
         self.assertEqual((it.to_list(), it.stop_reason), ([], "max_credits"))
+        # A page whose price an opt-in param raises (fill=true) counts at its base without it, at its ceiling with it.
+        self.mock.reply(page(end))
+        it = self.client._iterate("/v1/test/list", {"fill": None}, ident, (1, {"fill": 5}), None, 4, None, None)
+        self.assertEqual((len(it.to_list()), it.stop_reason), (2, "end"))
+        it = self.client._iterate("/v1/test/list", {"fill": "true"}, ident, (1, {"fill": 5}), None, 4, None, None)
+        self.assertEqual((it.to_list(), it.stop_reason), ([], "max_credits"))
 
 
 class AsyncRuntimeTest(unittest.TestCase):

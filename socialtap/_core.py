@@ -50,6 +50,26 @@ M = TypeVar("M")
 X = TypeVar("X")
 QueryValue = Union[str, int, float, bool, None]
 Query = Mapping[str, QueryValue]
+PagePrice = Union[int, Tuple[int, Mapping[str, int]]]
+"""A list page's price ceiling: credits, or (the ceiling without an opt-in param, {param: the ceiling with it set})
+for a price whose part is charged only with it (fill=true)."""
+
+_OFF = frozenset({"", "false", "0", "no"})
+"""The values an opt-in param is off at (the API's own: anything else asks for it)."""
+
+
+def _page_price(query: Query, price: PagePrice) -> int:
+    """The most one page can cost for this query: an opt-in param left out or off doesn't count."""
+    if isinstance(price, int):
+        return price
+    most, opt_in = price
+    for name, credits in opt_in.items():
+        v = query.get(name)
+        if v is None or v is False:
+            continue
+        if v is True or str(v).strip().lower() not in _OFF:
+            most = max(most, credits)
+    return most
 
 MAX_RETRY_AFTER_S = 60.0
 """The longest retry-after (seconds) the SDK sleeps before a retry; a longer one raises RetryAfterExceededError."""
@@ -588,7 +608,7 @@ class SyncCore(_Base):
         path: str,
         query: Query,
         parse: Callable[[Any], T],
-        page_price: int,
+        page_price: PagePrice,
         max_pages: Optional[int],
         max_credits: Optional[int],
         timeout: Optional[float],
@@ -598,7 +618,7 @@ class SyncCore(_Base):
             return self._list(path, {**query, "cursor": cursor}, parse, timeout, max_retries)
 
         start = query.get("cursor")
-        return Paginator(fetch, start if isinstance(start, str) else None, page_price, max_pages, max_credits)
+        return Paginator(fetch, start if isinstance(start, str) else None, _page_price(query, page_price), max_pages, max_credits)
 
 
 class AsyncCore(_Base):
@@ -752,7 +772,7 @@ class AsyncCore(_Base):
         path: str,
         query: Query,
         parse: Callable[[Any], T],
-        page_price: int,
+        page_price: PagePrice,
         max_pages: Optional[int],
         max_credits: Optional[int],
         timeout: Optional[float],
@@ -762,7 +782,7 @@ class AsyncCore(_Base):
             return await self._list(path, {**query, "cursor": cursor}, parse, timeout, max_retries)
 
         start = query.get("cursor")
-        return AsyncPaginator(fetch, start if isinstance(start, str) else None, page_price, max_pages, max_credits)
+        return AsyncPaginator(fetch, start if isinstance(start, str) else None, _page_price(query, page_price), max_pages, max_credits)
 
 
 
@@ -826,7 +846,7 @@ class Paginator(_Pager, Generic[T]):
         self,
         fetch: Callable[[Optional[str]], ListEnvelope[T, Any]],
         start: Optional[str],
-        page_price: int,
+        page_price: PagePrice,
         max_pages: Optional[int],
         max_credits: Optional[int],
     ) -> None:
@@ -857,7 +877,7 @@ class AsyncPaginator(_Pager, Generic[T]):
         self,
         fetch: Callable[[Optional[str]], Awaitable[ListEnvelope[T, Any]]],
         start: Optional[str],
-        page_price: int,
+        page_price: PagePrice,
         max_pages: Optional[int],
         max_credits: Optional[int],
     ) -> None:
