@@ -147,10 +147,90 @@ class GitHubActivitySpecific:
 
 
 @dataclass(frozen=True)
+class FandomActivitySpecific:
+
+    rc_id: Optional[int]
+    """MediaWiki's ID of the change in the wiki's recent changes, unique on this edition of the wiki."""
+
+    revision_id: Optional[int]
+    """The page revision the change made; null for a log entry that made none (a deletion, a block)."""
+
+    old_revision_id: Optional[int]
+    """The revision before it; null for a new page and a log entry."""
+
+    old_size: Optional[int]
+    """The page's size in bytes before the edit; null for a new page and a log entry."""
+
+    new_size: Optional[int]
+    """The page's size in bytes after the edit or creation; null for a log entry."""
+
+    size_delta: Optional[int]
+    """Bytes the change added, negative when it removed some (new_size minus old_size; a new page's whole size); null
+    for a log entry.
+    """
+
+    is_minor: Optional[bool]
+    """True when the editor marked the edit as minor."""
+
+    is_bot: Optional[bool]
+    """True when an account in the wiki's bot group made it."""
+
+    is_anonymous: Optional[bool]
+    """True when someone made it without an account (Fandom shows them as "A Fandom user")."""
+
+    namespace: Optional[int]
+    """The page's namespace number: 0 articles, 2 user pages, 6 files, 14 categories, Fandom's own above 100 (500
+    blogs, 1200 message walls).
+    """
+
+    log_type: Optional[str]
+    """For a log entry, its log as MediaWiki names it (upload, delete, move, protect, block, rights, newusers); null
+    for an edit or a new page.
+    """
+
+    log_action: Optional[str]
+    """For a log entry, what was done in that log (upload, overwrite, delete, restore, move, block, create); null for
+    an edit or a new page.
+    """
+
+    move_target_title: Optional[str]
+    """For a page move, the title the page was moved to (target.title is the old one); null for anything else."""
+
+    tags: List[str]
+    """The change's tags as MediaWiki names them: the editor used (visualeditor, mobile edit) and what MediaWiki
+    detected (mw-reverted, mw-undo, mw-rollback, mw-blank). [] when it has none.
+    """
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomActivitySpecific:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            rc_id=_p.field(d, "rc_id", lambda v: _p.opt(v, _p.as_int)),
+            revision_id=_p.field(d, "revision_id", lambda v: _p.opt(v, _p.as_int)),
+            old_revision_id=_p.field(d, "old_revision_id", lambda v: _p.opt(v, _p.as_int)),
+            old_size=_p.field(d, "old_size", lambda v: _p.opt(v, _p.as_int)),
+            new_size=_p.field(d, "new_size", lambda v: _p.opt(v, _p.as_int)),
+            size_delta=_p.field(d, "size_delta", lambda v: _p.opt(v, _p.as_int)),
+            is_minor=_p.field(d, "is_minor", lambda v: _p.opt(v, _p.as_bool)),
+            is_bot=_p.field(d, "is_bot", lambda v: _p.opt(v, _p.as_bool)),
+            is_anonymous=_p.field(d, "is_anonymous", lambda v: _p.opt(v, _p.as_bool)),
+            namespace=_p.field(d, "namespace", lambda v: _p.opt(v, _p.as_int)),
+            log_type=_p.field(d, "log_type", lambda v: _p.opt(v, _p.as_str)),
+            log_action=_p.field(d, "log_action", lambda v: _p.opt(v, _p.as_str)),
+            move_target_title=_p.field(d, "move_target_title", lambda v: _p.opt(v, _p.as_str)),
+            tags=_p.field(d, "tags", lambda v: _p.array(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
 class ActivityPlatformSpecific:
 
     github: Optional[GitHubActivitySpecific]
     """GitHub's own fields."""
+
+    fandom: Optional[FandomActivitySpecific]
+    """A Fandom wiki's own fields: revisions, sizes, flags and log entries."""
 
     @classmethod
     def from_dict(cls, data: Any) -> ActivityPlatformSpecific:
@@ -158,13 +238,14 @@ class ActivityPlatformSpecific:
         d = _p.obj(data)
         return cls(
             github=_p.field(d, "github", lambda v: _p.opt(v, GitHubActivitySpecific.from_dict)),
+            fandom=_p.field(d, "fandom", lambda v: _p.opt(v, FandomActivitySpecific.from_dict)),
         )
 
 
 @dataclass(frozen=True)
 class Activity:
-    """An account's public activity (pushes, pull requests, issues, comments, reviews, releases, stars and forks)
-    with the repository, what it touched and when.
+    """An account's public activity (pushes, pull requests, issues, comments, reviews, releases, stars and forks) or
+    a wiki's edits, with what it touched and when.
     """
 
     platform: str
@@ -2976,6 +3057,39 @@ class XCommentSpecific:
 
 
 @dataclass(frozen=True)
+class FandomCommentSpecific:
+
+    thread_id: Optional[str]
+    """The Discussions thread the comment is in: the thread a reply answers, or the thread an article comment starts
+    with its replies.
+    """
+
+    position: Optional[int]
+    """The comment's place in its thread, the thread's first post being 1; null where Fandom does not say."""
+
+    media: List[Media]
+    """The images the comment carries; [] when none."""
+
+    mentions: List[str]
+    """The accounts the comment mentions, by username; [] when none."""
+
+    links: List[str]
+    """The links in the comment, in text order, each once; [] when none."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomCommentSpecific:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            thread_id=_p.field(d, "thread_id", lambda v: _p.opt(v, _p.as_str)),
+            position=_p.field(d, "position", lambda v: _p.opt(v, _p.as_int)),
+            media=_p.field(d, "media", lambda v: _p.array(v, Media.from_dict)),
+            mentions=_p.field(d, "mentions", lambda v: _p.array(v, _p.as_str)),
+            links=_p.field(d, "links", lambda v: _p.array(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
 class CommentPlatformSpecific:
 
     tiktok: Optional[TikTokCommentSpecific]
@@ -3014,6 +3128,9 @@ class CommentPlatformSpecific:
     x: Optional[XCommentSpecific]
     """X's own reply fields."""
 
+    fandom: Optional[FandomCommentSpecific]
+    """Fandom's own comment fields."""
+
     @classmethod
     def from_dict(cls, data: Any) -> CommentPlatformSpecific:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -3031,6 +3148,7 @@ class CommentPlatformSpecific:
             linkedin=_p.field(d, "linkedin", lambda v: _p.opt(v, LinkedInCommentSpecific.from_dict)),
             hackernews=_p.field(d, "hackernews", lambda v: _p.opt(v, HackernewsCommentSpecific.from_dict)),
             x=_p.field(d, "x", lambda v: _p.opt(v, XCommentSpecific.from_dict)),
+            fandom=_p.field(d, "fandom", lambda v: _p.opt(v, FandomCommentSpecific.from_dict)),
         )
 
 
@@ -3214,6 +3332,114 @@ class FacebookCommunitySpecific:
 
 
 @dataclass(frozen=True)
+class FandomForum:
+
+    id: str
+    """The category's ID, as a Discussions list's forum param takes it."""
+
+    name: str
+    """The category's name."""
+
+    thread_count: Optional[int]
+    """Threads in the category."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomForum:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            id=_p.field(d, "id", _p.as_str),
+            name=_p.field(d, "name", _p.as_str),
+            thread_count=_p.field(d, "thread_count", lambda v: _p.opt(v, _p.as_int)),
+        )
+
+
+@dataclass(frozen=True)
+class FandomCommunitySpecific:
+
+    language: Optional[str]
+    """The language of this edition of the wiki, as Fandom writes it (en, de, pt-br)."""
+
+    main_page_title: Optional[str]
+    """The title of the wiki's main page."""
+
+    main_page_url: Optional[str]
+    """The link to the wiki's main page. Format: uri."""
+
+    mediawiki_version: Optional[str]
+    """The MediaWiki version the wiki runs (1.43.10)."""
+
+    license: Optional[str]
+    """The license of the wiki's text as Fandom names it (CC-BY-SA)."""
+
+    license_url: Optional[str]
+    """The page that explains the license. Format: uri."""
+
+    page_count: Optional[int]
+    """Pages in every namespace: articles, redirects, talk, user, file and template pages."""
+
+    article_count: Optional[int]
+    """Content pages: articles, as MediaWiki counts them (no redirects)."""
+
+    edit_count: Optional[int]
+    """Edits made to the wiki since it was created."""
+
+    file_count: Optional[int]
+    """Uploaded files (images, mostly)."""
+
+    active_user_count: Optional[int]
+    """Accounts that did something on the wiki in the last 30 days."""
+
+    admin_count: Optional[int]
+    """Accounts with administrator rights on the wiki."""
+
+    discussion_thread_count: Optional[int]
+    """Threads in the wiki's Discussions forums; null when the wiki has no Discussions."""
+
+    discussion_post_count: Optional[int]
+    """Posts in the wiki's Discussions forums, threads and replies; null when the wiki has no Discussions."""
+
+    forums: List[FandomForum]
+    """The wiki's Discussions categories with their thread counts; [] when it has no Discussions (or unknown: see
+    unknown_fields).
+    """
+
+    is_discussions_enabled: Optional[bool]
+    """True when the wiki has Discussions, its forums."""
+
+    is_article_comments_enabled: Optional[bool]
+    """True when readers can comment under the wiki's articles."""
+
+    is_portable_infobox_enabled: Optional[bool]
+    """True when the wiki's pages can carry Fandom's portable infoboxes."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomCommunitySpecific:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            language=_p.field(d, "language", lambda v: _p.opt(v, _p.as_str)),
+            main_page_title=_p.field(d, "main_page_title", lambda v: _p.opt(v, _p.as_str)),
+            main_page_url=_p.field(d, "main_page_url", lambda v: _p.opt(v, _p.as_str)),
+            mediawiki_version=_p.field(d, "mediawiki_version", lambda v: _p.opt(v, _p.as_str)),
+            license=_p.field(d, "license", lambda v: _p.opt(v, _p.as_str)),
+            license_url=_p.field(d, "license_url", lambda v: _p.opt(v, _p.as_str)),
+            page_count=_p.field(d, "page_count", lambda v: _p.opt(v, _p.as_int)),
+            article_count=_p.field(d, "article_count", lambda v: _p.opt(v, _p.as_int)),
+            edit_count=_p.field(d, "edit_count", lambda v: _p.opt(v, _p.as_int)),
+            file_count=_p.field(d, "file_count", lambda v: _p.opt(v, _p.as_int)),
+            active_user_count=_p.field(d, "active_user_count", lambda v: _p.opt(v, _p.as_int)),
+            admin_count=_p.field(d, "admin_count", lambda v: _p.opt(v, _p.as_int)),
+            discussion_thread_count=_p.field(d, "discussion_thread_count", lambda v: _p.opt(v, _p.as_int)),
+            discussion_post_count=_p.field(d, "discussion_post_count", lambda v: _p.opt(v, _p.as_int)),
+            forums=_p.field(d, "forums", lambda v: _p.array(v, FandomForum.from_dict)),
+            is_discussions_enabled=_p.field(d, "is_discussions_enabled", lambda v: _p.opt(v, _p.as_bool)),
+            is_article_comments_enabled=_p.field(d, "is_article_comments_enabled", lambda v: _p.opt(v, _p.as_bool)),
+            is_portable_infobox_enabled=_p.field(d, "is_portable_infobox_enabled", lambda v: _p.opt(v, _p.as_bool)),
+        )
+
+
+@dataclass(frozen=True)
 class RedditCommunitySpecific:
 
     weekly_visitor_count: Optional[int]
@@ -3289,6 +3515,9 @@ class CommunityPlatformSpecific:
     facebook: Optional[FacebookCommunitySpecific]
     """A Facebook group's own fields."""
 
+    fandom: Optional[FandomCommunitySpecific]
+    """A Fandom wiki's own fields."""
+
     reddit: Optional[RedditCommunitySpecific]
     """A subreddit's own fields."""
 
@@ -3301,6 +3530,7 @@ class CommunityPlatformSpecific:
         d = _p.obj(data)
         return cls(
             facebook=_p.field(d, "facebook", lambda v: _p.opt(v, FacebookCommunitySpecific.from_dict)),
+            fandom=_p.field(d, "fandom", lambda v: _p.opt(v, FandomCommunitySpecific.from_dict)),
             reddit=_p.field(d, "reddit", lambda v: _p.opt(v, RedditCommunitySpecific.from_dict)),
             x=_p.field(d, "x", lambda v: _p.opt(v, XCommunitySpecific.from_dict)),
         )
@@ -3319,8 +3549,9 @@ class Community:
     """Platform-native community ID (string): Reddit's subreddit ID with its t5_ prefix, Facebook's numeric group ID."""
 
     name: Optional[str]
-    """The name its links use, without a prefix (golang for r/golang; a Facebook group's vanity name); null when it
-    has none (a Facebook group known only by its number).
+    """The name its links use, without a prefix (golang for r/golang; a Facebook group's vanity name; a Fandom wiki's
+    subdomain, with a language edition's language: fortnite/de); null when it has none (a Facebook group known
+    only by its number).
     """
 
     title: Optional[str]
@@ -11390,6 +11621,169 @@ class CosmosPostSpecific:
 
 
 @dataclass(frozen=True)
+class FandomForumRef:
+
+    id: Optional[str]
+    """The category's ID, as the forum param takes it."""
+
+    name: Optional[str]
+    """The category's name (General, Battle Royale)."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomForumRef:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            id=_p.field(d, "id", lambda v: _p.opt(v, _p.as_str)),
+            name=_p.field(d, "name", lambda v: _p.opt(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
+class FandomPageRef:
+
+    id: Optional[str]
+    """The page's ID: the wiki's name, a colon and the page's ID on that wiki (fortnite:4651)."""
+
+    title: Optional[str]
+    """The page's title."""
+
+    url: Optional[str]
+    """The page's link. Format: uri."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomPageRef:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            id=_p.field(d, "id", lambda v: _p.opt(v, _p.as_str)),
+            title=_p.field(d, "title", lambda v: _p.opt(v, _p.as_str)),
+            url=_p.field(d, "url", lambda v: _p.opt(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
+class FandomPollAnswer:
+
+    text: Optional[str]
+    """The answer's text."""
+
+    vote_count: Optional[int]
+    """Votes for it."""
+
+    image_url: Optional[str]
+    """The answer's image; null when it has none. Format: uri."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomPollAnswer:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            text=_p.field(d, "text", lambda v: _p.opt(v, _p.as_str)),
+            vote_count=_p.field(d, "vote_count", lambda v: _p.opt(v, _p.as_int)),
+            image_url=_p.field(d, "image_url", lambda v: _p.opt(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
+class FandomPoll:
+
+    question: Optional[str]
+    """The question."""
+
+    total_votes: Optional[int]
+    """Votes across every answer."""
+
+    answers: List[FandomPollAnswer]
+    """The answers, in the poll's order."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomPoll:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            question=_p.field(d, "question", lambda v: _p.opt(v, _p.as_str)),
+            total_votes=_p.field(d, "total_votes", lambda v: _p.opt(v, _p.as_int)),
+            answers=_p.field(d, "answers", lambda v: _p.array(v, FandomPollAnswer.from_dict)),
+        )
+
+
+@dataclass(frozen=True)
+class FandomPostSpecific:
+
+    container_type: Optional[str]
+    """Where it was posted: forum (the wiki's Discussions), article_comment (a comment on a wiki page) or wall (a
+    user's Message Wall). New values may be added. Known values: forum, article_comment, wall.
+    """
+
+    forum: Optional[FandomForumRef]
+    """The Discussions category the thread is in; null for article comments and Message Walls."""
+
+    thread_id: Optional[str]
+    """The thread the post is in: the post's own id for a thread, the thread's for a reply."""
+
+    thread_title: Optional[str]
+    """The title of the thread a reply is in; null for a thread, whose title is title, and for a thread with none."""
+
+    is_reply: Optional[bool]
+    """True for a reply in a thread, false for a thread's first post."""
+
+    position: Optional[int]
+    """The post's place in its thread, the thread's first post being 1; null where Fandom does not say."""
+
+    edited_at: Optional[str]
+    """When the post's text was last edited, RFC 3339 UTC; null when it never was or Fandom does not say. Format:
+    date-time.
+    """
+
+    last_activity_at: Optional[str]
+    """When the thread last changed: its latest reply, or an edit, RFC 3339 UTC. Format: date-time."""
+
+    is_locked: Optional[bool]
+    """Locked by the wiki's moderators: no new replies."""
+
+    trending_score: Optional[float]
+    """The score Fandom ranks threads by in its trending order: newer and busier threads score higher."""
+
+    articles: List[FandomPageRef]
+    """The wiki pages the thread is tagged with, in Fandom's order; [] when none."""
+
+    article: Optional[FandomPageRef]
+    """The wiki page an article comment is on; null for other posts."""
+
+    wall_owner: Optional[ProfileRef]
+    """The account whose Message Wall the post is on; null for other posts."""
+
+    poll: Optional[FandomPoll]
+    """The poll the post carries, with its vote counts; null when it has none."""
+
+    links: List[str]
+    """The links in the post, in text order, each once; [] when none."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomPostSpecific:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            container_type=_p.field(d, "container_type", lambda v: _p.opt(v, _p.as_str)),
+            forum=_p.field(d, "forum", lambda v: _p.opt(v, FandomForumRef.from_dict)),
+            thread_id=_p.field(d, "thread_id", lambda v: _p.opt(v, _p.as_str)),
+            thread_title=_p.field(d, "thread_title", lambda v: _p.opt(v, _p.as_str)),
+            is_reply=_p.field(d, "is_reply", lambda v: _p.opt(v, _p.as_bool)),
+            position=_p.field(d, "position", lambda v: _p.opt(v, _p.as_int)),
+            edited_at=_p.field(d, "edited_at", lambda v: _p.opt(v, _p.as_str)),
+            last_activity_at=_p.field(d, "last_activity_at", lambda v: _p.opt(v, _p.as_str)),
+            is_locked=_p.field(d, "is_locked", lambda v: _p.opt(v, _p.as_bool)),
+            trending_score=_p.field(d, "trending_score", lambda v: _p.opt(v, _p.as_float)),
+            articles=_p.field(d, "articles", lambda v: _p.array(v, FandomPageRef.from_dict)),
+            article=_p.field(d, "article", lambda v: _p.opt(v, FandomPageRef.from_dict)),
+            wall_owner=_p.field(d, "wall_owner", lambda v: _p.opt(v, ProfileRef.from_dict)),
+            poll=_p.field(d, "poll", lambda v: _p.opt(v, FandomPoll.from_dict)),
+            links=_p.field(d, "links", lambda v: _p.array(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
 class PostPlatformSpecific:
 
     tiktok: Optional[TikTokPostSpecific]
@@ -11461,6 +11855,9 @@ class PostPlatformSpecific:
     cosmos: Optional[CosmosPostSpecific]
     """A Cosmos element's own fields."""
 
+    fandom: Optional[FandomPostSpecific]
+    """A Fandom Discussions post's own fields."""
+
     @classmethod
     def from_dict(cls, data: Any) -> PostPlatformSpecific:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -11489,6 +11886,7 @@ class PostPlatformSpecific:
             amazon=_p.field(d, "amazon", lambda v: _p.opt(v, AmazonPostSpecific.from_dict)),
             hackernews=_p.field(d, "hackernews", lambda v: _p.opt(v, HackernewsPostSpecific.from_dict)),
             cosmos=_p.field(d, "cosmos", lambda v: _p.opt(v, CosmosPostSpecific.from_dict)),
+            fandom=_p.field(d, "fandom", lambda v: _p.opt(v, FandomPostSpecific.from_dict)),
         )
 
 
@@ -17796,6 +18194,474 @@ class WebResult:
 
 
 @dataclass(frozen=True)
+class WikiRef:
+
+    id: Optional[str]
+    """The wiki's ID, as the platform's endpoint for the wiki answers it (community.id: Fandom's numeric wiki ID);
+    null when the answer does not carry it.
+    """
+
+    name: str
+    """The wiki's link key as its links write it (community.name): fortnite for fortnite.fandom.com, fortnite/de for
+    its German edition at fortnite.fandom.com/de.
+    """
+
+    title: Optional[str]
+    """The wiki's name as it shows it (community.title: Fortnite Wiki); null when the answer does not carry it."""
+
+    url: str
+    """The wiki's link, where its pages' links start (https://fortnite.fandom.com, or https://fortnite.fandom.com/de
+    for its German edition). Format: uri.
+    """
+
+    @classmethod
+    def from_dict(cls, data: Any) -> WikiRef:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            id=_p.field(d, "id", lambda v: _p.opt(v, _p.as_str)),
+            name=_p.field(d, "name", _p.as_str),
+            title=_p.field(d, "title", lambda v: _p.opt(v, _p.as_str)),
+            url=_p.field(d, "url", _p.as_str),
+        )
+
+
+@dataclass(frozen=True)
+class WikiSection:
+
+    title: str
+    """The heading's text, as plain text."""
+
+    level: int
+    """Heading level, as the HTML heading it renders (1–6: MediaWiki's == Heading == is 2, Markdown's # is 1)."""
+
+    anchor: str
+    """The heading's anchor: the page's url followed by # and the anchor links to it."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> WikiSection:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            title=_p.field(d, "title", _p.as_str),
+            level=_p.field(d, "level", _p.as_int),
+            anchor=_p.field(d, "anchor", _p.as_str),
+        )
+
+
+@dataclass(frozen=True)
+class FandomLanguageLink:
+
+    language: str
+    """BCP-47 language of the edition."""
+
+    title: str
+    """The page's title there."""
+
+    url: Optional[str]
+    """The page's link there; null when the wiki does not give one. Format: uri."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomLanguageLink:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            language=_p.field(d, "language", _p.as_str),
+            title=_p.field(d, "title", _p.as_str),
+            url=_p.field(d, "url", lambda v: _p.opt(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
+class FandomInfoboxImage:
+
+    type: str
+    """Kind of file. New values may be added; treat unknown values as other. Known values: image, video, audio, gif."""
+
+    url: Optional[str]
+    """Direct file URL; null when the platform withholds it, or when the link would only work from SocialTap's
+    network or with a login. Often signed and expiring: see expires_at. Format: uri.
+    """
+
+    expires_at: Optional[str]
+    """When url stops working, RFC 3339 UTC, read from the platform's signed URL; null when unknown or when it does
+    not expire. Format: date-time.
+    """
+
+    thumbnail_url: Optional[str]
+    """Poster or preview image URL. Format: uri."""
+
+    width: Optional[int]
+    """Width in pixels."""
+
+    height: Optional[int]
+    """Height in pixels."""
+
+    duration_ms: Optional[int]
+    """Duration in milliseconds (video and audio only)."""
+
+    alt_text: Optional[str]
+    """Accessibility text provided by the author or platform."""
+
+    file_name: Optional[str]
+    """Its file's name on the wiki, without the File: prefix; null when not given."""
+
+    caption: Optional[str]
+    """Its caption or tab label; null when none."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomInfoboxImage:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            type=_p.field(d, "type", _p.as_str),
+            url=_p.field(d, "url", lambda v: _p.opt(v, _p.as_str)),
+            expires_at=_p.field(d, "expires_at", lambda v: _p.opt(v, _p.as_str)),
+            thumbnail_url=_p.field(d, "thumbnail_url", lambda v: _p.opt(v, _p.as_str)),
+            width=_p.field(d, "width", lambda v: _p.opt(v, _p.as_int)),
+            height=_p.field(d, "height", lambda v: _p.opt(v, _p.as_int)),
+            duration_ms=_p.field(d, "duration_ms", lambda v: _p.opt(v, _p.as_int)),
+            alt_text=_p.field(d, "alt_text", lambda v: _p.opt(v, _p.as_str)),
+            file_name=_p.field(d, "file_name", lambda v: _p.opt(v, _p.as_str)),
+            caption=_p.field(d, "caption", lambda v: _p.opt(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
+class FandomInfoboxField:
+
+    tab: Optional[str]
+    """The tab of a tabbed infobox it sits in; null when the infobox has no tabs."""
+
+    group: Optional[str]
+    """The header it sits under; null when none."""
+
+    key: Optional[str]
+    """The template parameter behind the row (rarity): the same on every page of the wiki that uses the infobox; null
+    when it has none.
+    """
+
+    label: Optional[str]
+    """The row's label as plain text; null when it has none."""
+
+    value: str
+    """The row's value as plain text (a list's items separated by commas)."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomInfoboxField:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            tab=_p.field(d, "tab", lambda v: _p.opt(v, _p.as_str)),
+            group=_p.field(d, "group", lambda v: _p.opt(v, _p.as_str)),
+            key=_p.field(d, "key", lambda v: _p.opt(v, _p.as_str)),
+            label=_p.field(d, "label", lambda v: _p.opt(v, _p.as_str)),
+            value=_p.field(d, "value", _p.as_str),
+        )
+
+
+@dataclass(frozen=True)
+class FandomInfobox:
+
+    title: Optional[str]
+    """The infobox's heading, usually the subject's name; null when it has none."""
+
+    images: List[FandomInfoboxImage]
+    """Pictures the infobox shows, in its order (a gallery's tabs: Icon, Featured); [] when none."""
+
+    fields: List[FandomInfoboxField]
+    """Its rows, in display order; [] when none."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomInfobox:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            title=_p.field(d, "title", lambda v: _p.opt(v, _p.as_str)),
+            images=_p.field(d, "images", lambda v: _p.array(v, FandomInfoboxImage.from_dict)),
+            fields=_p.field(d, "fields", lambda v: _p.array(v, FandomInfoboxField.from_dict)),
+        )
+
+
+@dataclass(frozen=True)
+class FandomWikiFile:
+
+    url: str
+    """The file's URL on Fandom's image host. Format: uri."""
+
+    mime_type: Optional[str]
+    """Its MIME type (image/png); null when not given."""
+
+    size_bytes: Optional[int]
+    """Its size in bytes."""
+
+    width: Optional[int]
+    """Width in pixels; null for a file without one (audio, a document)."""
+
+    height: Optional[int]
+    """Height in pixels; null for a file without one."""
+
+    uploaded_at: Optional[str]
+    """When its current version was uploaded, RFC 3339 UTC. Format: date-time."""
+
+    uploader: Optional[ProfileRef]
+    """The account that uploaded its current version; null when not named."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomWikiFile:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            url=_p.field(d, "url", _p.as_str),
+            mime_type=_p.field(d, "mime_type", lambda v: _p.opt(v, _p.as_str)),
+            size_bytes=_p.field(d, "size_bytes", lambda v: _p.opt(v, _p.as_int)),
+            width=_p.field(d, "width", lambda v: _p.opt(v, _p.as_int)),
+            height=_p.field(d, "height", lambda v: _p.opt(v, _p.as_int)),
+            uploaded_at=_p.field(d, "uploaded_at", lambda v: _p.opt(v, _p.as_str)),
+            uploader=_p.field(d, "uploader", lambda v: _p.opt(v, ProfileRef.from_dict)),
+        )
+
+
+@dataclass(frozen=True)
+class FandomWikiPageSpecific:
+
+    page_id: Optional[str]
+    """The page's number on its wiki (MediaWiki's page ID: what api.php's pageids and index.php?curid take); numbered
+    per wiki, so the same number names other pages on other wikis.
+    """
+
+    language: Optional[str]
+    """BCP-47 language the page is written in, as its wiki states it (MediaWiki's page language: de on a German
+    edition); null when not given.
+    """
+
+    namespace: Optional[int]
+    """MediaWiki namespace number: 0 articles, 2 user pages, 6 files, 10 templates, 14 categories, odd numbers talk
+    pages, 100 and up the wiki's own.
+    """
+
+    display_title: Optional[str]
+    """The title as the page displays it, as plain text (it may differ from title in case or styling); null when not
+    shown.
+    """
+
+    description: Optional[str]
+    """Fandom's short summary of the page (what search results and link previews show); null when it has none."""
+
+    image_url: Optional[str]
+    """The page's lead image, as Fandom picks it for previews; null when it has none. Format: uri."""
+
+    is_redirect: Optional[bool]
+    """True when the page only redirects to another (on a list that includes redirects)."""
+
+    redirected_from: Optional[str]
+    """The title asked for, when it redirected to this page; null when it did not."""
+
+    size_bytes: Optional[int]
+    """Length of the page's wikitext in bytes, as MediaWiki counts it."""
+
+    word_count: Optional[int]
+    """Words on the page, as the wiki's search counts them; null outside a search."""
+
+    categorized_at: Optional[str]
+    """On a category's member list, when the page was added to that category, RFC 3339 UTC; null elsewhere. Format:
+    date-time.
+    """
+
+    categories: List[str]
+    """The categories the page shows readers, without the Category: prefix (Outfits); [] when none (or unknown: see
+    unknown_fields).
+    """
+
+    hidden_categories: List[str]
+    """Maintenance categories the page is in but hides from readers, without the Category: prefix; [] when none (or
+    unknown: see unknown_fields).
+    """
+
+    templates: List[str]
+    """Titles of the templates and modules the page uses (Template:Infobox Cosmetics); [] when none (or unknown: see
+    unknown_fields).
+    """
+
+    linked_titles: List[str]
+    """Titles of the wiki's pages this page links to, prefix included; [] when none (or unknown: see unknown_fields)."""
+
+    external_links: List[str]
+    """Links from the page to other websites; [] when none (or unknown: see unknown_fields)."""
+
+    file_names: List[str]
+    """Names of the files (images, videos) the page shows, without the File: prefix; [] when none (or unknown: see
+    unknown_fields).
+    """
+
+    language_links: List[FandomLanguageLink]
+    """The same page on the wiki's other language editions; [] when none (or unknown: see unknown_fields)."""
+
+    infoboxes: List[FandomInfobox]
+    """The page's infoboxes (the fact boxes beside an article), structured, in the page's order; [] when none (or
+    unknown: see unknown_fields).
+    """
+
+    file: Optional[FandomWikiFile]
+    """On a file's page, the file itself; null on other pages."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> FandomWikiPageSpecific:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            page_id=_p.field(d, "page_id", lambda v: _p.opt(v, _p.as_str)),
+            language=_p.field(d, "language", lambda v: _p.opt(v, _p.as_str)),
+            namespace=_p.field(d, "namespace", lambda v: _p.opt(v, _p.as_int)),
+            display_title=_p.field(d, "display_title", lambda v: _p.opt(v, _p.as_str)),
+            description=_p.field(d, "description", lambda v: _p.opt(v, _p.as_str)),
+            image_url=_p.field(d, "image_url", lambda v: _p.opt(v, _p.as_str)),
+            is_redirect=_p.field(d, "is_redirect", lambda v: _p.opt(v, _p.as_bool)),
+            redirected_from=_p.field(d, "redirected_from", lambda v: _p.opt(v, _p.as_str)),
+            size_bytes=_p.field(d, "size_bytes", lambda v: _p.opt(v, _p.as_int)),
+            word_count=_p.field(d, "word_count", lambda v: _p.opt(v, _p.as_int)),
+            categorized_at=_p.field(d, "categorized_at", lambda v: _p.opt(v, _p.as_str)),
+            categories=_p.field(d, "categories", lambda v: _p.array(v, _p.as_str)),
+            hidden_categories=_p.field(d, "hidden_categories", lambda v: _p.array(v, _p.as_str)),
+            templates=_p.field(d, "templates", lambda v: _p.array(v, _p.as_str)),
+            linked_titles=_p.field(d, "linked_titles", lambda v: _p.array(v, _p.as_str)),
+            external_links=_p.field(d, "external_links", lambda v: _p.array(v, _p.as_str)),
+            file_names=_p.field(d, "file_names", lambda v: _p.array(v, _p.as_str)),
+            language_links=_p.field(d, "language_links", lambda v: _p.array(v, FandomLanguageLink.from_dict)),
+            infoboxes=_p.field(d, "infoboxes", lambda v: _p.array(v, FandomInfobox.from_dict)),
+            file=_p.field(d, "file", lambda v: _p.opt(v, FandomWikiFile.from_dict)),
+        )
+
+
+@dataclass(frozen=True)
+class WikiPagePlatformSpecific:
+
+    fandom: Optional[FandomWikiPageSpecific]
+    """A Fandom wiki page's own fields."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> WikiPagePlatformSpecific:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            fandom=_p.field(d, "fandom", lambda v: _p.opt(v, FandomWikiPageSpecific.from_dict)),
+        )
+
+
+@dataclass(frozen=True)
+class WikiPage:
+    """Wiki pages (Fandom articles, categories, files) with their readable text, source markup, sections, infoboxes
+    and last edit.
+    """
+
+    platform: str
+    """Platform that hosts the wiki."""
+
+    id: str
+    """Platform-native page ID (string), unique on the platform: the wiki's link key (wiki.name) and the page's
+    number on that wiki, joined by a colon (fortnite:11594; fortnite/de:2536 on the German edition). Stays the
+    same when the page is renamed, where the platform keeps its number; an endpoint that reads a page takes it
+    back as its input.
+    """
+
+    title: str
+    """The page's title as its wiki names it, with spaces (not the underscores of its link) and its namespace prefix
+    (Category:Outfits).
+    """
+
+    url: str
+    """Canonical page URL. Format: uri."""
+
+    type: str
+    """page: an article or any other page; category: a category's page, which lists its members; file: an uploaded
+    file's page (an image, a video). New values may be added; treat unknown values as page. Known values: page,
+    category, file.
+    """
+
+    wiki: WikiRef
+    """The wiki the page belongs to: its link key and link, and its ID and title when the answer carries them."""
+
+    text: Optional[str]
+    """The page's readable text as plain text: its body as rendered (templates expanded, tables kept), without
+    navigation, infoboxes or edit links. Not the source (that is markup; a readme's text is its source). Null when
+    the page renders no text, and on lists that don't carry it.
+    """
+
+    markup: Optional[str]
+    """The page's source as its editors wrote it, in its markup (MediaWiki wikitext, Markdown), not rendered: what a
+    readme's text is to a README, with markup_format as its format. Null when the page is empty, on lists, and
+    when the request leaves it out.
+    """
+
+    markup_format: Optional[str]
+    """The markup markup is written in (wikitext: MediaWiki's; rst: reStructuredText; text: plain); null when markup
+    is. New values may be added. Known values: wikitext, markdown, rst, asciidoc, org, text, other.
+    """
+
+    html: Optional[str]
+    """The page's body as the wiki renders it, in HTML; links in it are as the wiki wrote them (a relative one
+    resolves against url). Null unless the request asks for it, and when the page renders nothing.
+    """
+
+    sections: List[WikiSection]
+    """The page's headings in order, its table of contents; [] when it has none (or unknown: see unknown_fields)."""
+
+    edited_at: Optional[str]
+    """When the page's current revision was saved, RFC 3339 UTC; null when the answer does not carry it. Format:
+    date-time.
+    """
+
+    editor: Optional[ProfileRef]
+    """The account that saved the current revision; null when the platform names none (an edit made logged out, or a
+    hidden user).
+    """
+
+    revision_id: Optional[str]
+    """ID of the page's current revision (it changes with every edit); null when the answer does not carry it."""
+
+    edit_summary: Optional[str]
+    """What the editor wrote about the current revision (its edit summary), as written; null when they wrote nothing
+    or the answer does not carry it.
+    """
+
+    platform_specific: WikiPagePlatformSpecific
+    """Fields only this platform has, under its ID (platform_specific.<platform>); each null when unknown."""
+
+    approximate_fields: List[str]
+    """JSON paths of values the platform rounds or states as display text. [] when all exact."""
+
+    unknown_fields: List[str]
+    """JSON paths of lists whose [] means unknown, not none (sections on a list of pages). [] when every list is
+    known.
+    """
+
+    @classmethod
+    def from_dict(cls, data: Any) -> WikiPage:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            platform=_p.field(d, "platform", _p.as_str),
+            id=_p.field(d, "id", _p.as_str),
+            title=_p.field(d, "title", _p.as_str),
+            url=_p.field(d, "url", _p.as_str),
+            type=_p.field(d, "type", _p.as_str),
+            wiki=_p.field(d, "wiki", WikiRef.from_dict),
+            text=_p.field(d, "text", lambda v: _p.opt(v, _p.as_str)),
+            markup=_p.field(d, "markup", lambda v: _p.opt(v, _p.as_str)),
+            markup_format=_p.field(d, "markup_format", lambda v: _p.opt(v, _p.as_str)),
+            html=_p.field(d, "html", lambda v: _p.opt(v, _p.as_str)),
+            sections=_p.field(d, "sections", lambda v: _p.array(v, WikiSection.from_dict)),
+            edited_at=_p.field(d, "edited_at", lambda v: _p.opt(v, _p.as_str)),
+            editor=_p.field(d, "editor", lambda v: _p.opt(v, ProfileRef.from_dict)),
+            revision_id=_p.field(d, "revision_id", lambda v: _p.opt(v, _p.as_str)),
+            edit_summary=_p.field(d, "edit_summary", lambda v: _p.opt(v, _p.as_str)),
+            platform_specific=_p.field(d, "platform_specific", WikiPagePlatformSpecific.from_dict),
+            approximate_fields=_p.field(d, "approximate_fields", lambda v: _p.array(v, _p.as_str)),
+            unknown_fields=_p.field(d, "unknown_fields", lambda v: _p.array(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
 class InputRef:
 
     kind: str
@@ -23391,6 +24257,608 @@ class _FacebookTranscriptJobRequestRequired(TypedDict):
 
 class FacebookTranscriptJobRequest(_FacebookTranscriptJobRequestRequired, total=False):
     """A job item that requests facebook.transcript."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _FandomCommentsParamsRequired(TypedDict):
+    url: str
+    """A Fandom Discussions thread's link (<wiki>.fandom.com/f/p/<thread ID>, /<lang>/f/p/<thread ID> on a language
+    edition, a reply's /f/p/<thread ID>/r/<reply ID>, the older /d/p/<thread ID>, <wiki>.wikia.com). At most 2048
+    characters. Example: https://fortnite.fandom.com/f/p/4400000000000172871
+    """
+
+
+class FandomCommentsParams(_FandomCommentsParamsRequired, total=False):
+    """fandom.comments's params, as a job item sends them."""
+    lang: str
+    """Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en"""
+    sort: Literal["newest", "oldest"]
+    """Order of the results. One of: newest, oldest. Default: newest."""
+    since: str
+    """Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+    newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+    page. Example: 2026-10-01
+    """
+    until: str
+    """Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08"""
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _FandomCommentsJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["fandom.comments"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: FandomCommentsParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class FandomCommentsJobRequest(_FandomCommentsJobRequestRequired, total=False):
+    """A job item that requests fandom.comments."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _FandomPostParamsRequired(TypedDict):
+    url: str
+    """A Fandom Discussions thread link (<wiki>.fandom.com/f/p/<thread ID>, with a language edition's /de, the older
+    /d/p/<thread ID>, a legacy wikia.com host) or a reply's link (/f/p/<thread ID>/r/<reply ID>), which returns
+    its thread. At most 2048 characters. Example: https://fortnite.fandom.com/f/p/4400000000000172871
+    """
+
+
+class FandomPostParams(_FandomPostParamsRequired, total=False):
+    """fandom.post's params, as a job item sends them."""
+    lang: str
+    """Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en"""
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+
+
+class _FandomPostJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["fandom.post"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: FandomPostParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class FandomPostJobRequest(_FandomPostJobRequestRequired, total=False):
+    """A job item that requests fandom.post."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _FandomSearchWikiPagesParamsRequired(TypedDict):
+    query: str
+    """Words to find in the wiki's page titles and text, or the wiki's own search link
+    (fortnite.fandom.com/wiki/Special:Search?query=peely), which names the wiki too. A * ends a word's prefix
+    (pee*). At most 500 characters. Example: peely
+    """
+    wiki: str
+    """The wiki to search: its name (fortnite, or fortnite/de for a language edition), its host, or its link, its
+    search page's too. Legacy wikia.com and gamepedia.com links work too. When query is the wiki's search link,
+    wiki must name the same wiki. At most 2048 characters. Example: fortnite
+    """
+
+
+class FandomSearchWikiPagesParams(_FandomSearchWikiPagesParamsRequired, total=False):
+    """fandom.search_wiki_pages's params, as a job item sends them."""
+    lang: str
+    """Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en"""
+    namespace: str
+    """Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 14 categories. Default: 0.
+    Example: 0
+    """
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 99. Default: 99.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _FandomSearchWikiPagesJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["fandom.search_wiki_pages"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: FandomSearchWikiPagesParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class FandomSearchWikiPagesJobRequest(_FandomSearchWikiPagesJobRequestRequired, total=False):
+    """A job item that requests fandom.search_wiki_pages."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _FandomWikiParamsRequired(TypedDict):
+    url: str
+    """A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its root, a
+    language edition (fortnite.fandom.com/de) or its Special:Statistics page. Legacy wikia.com and gamepedia.com
+    links work too. At most 2048 characters. Example: https://fortnite.fandom.com
+    """
+
+
+class FandomWikiParams(_FandomWikiParamsRequired, total=False):
+    """fandom.wiki's params, as a job item sends them."""
+    lang: str
+    """Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en"""
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+
+
+class _FandomWikiJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["fandom.wiki"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: FandomWikiParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class FandomWikiJobRequest(_FandomWikiJobRequestRequired, total=False):
+    """A job item that requests fandom.wiki."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _FandomWikiActivityParamsRequired(TypedDict):
+    url: str
+    """A Fandom wiki: its name (fortnite, fortnite/de for a language edition), its host, a link to it
+    (fortnite.fandom.com/de) or to its Special:RecentChanges page, in any language. Legacy wikia.com and
+    gamepedia.com links too. At most 2048 characters. Example: https://fortnite.fandom.com
+    """
+
+
+class FandomWikiActivityParams(_FandomWikiActivityParamsRequired, total=False):
+    """fandom.wiki_activity's params, as a job item sends them."""
+    lang: str
+    """Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en"""
+    since: str
+    """Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+    newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+    page. Fandom keeps a wiki's changes for a limited time (90 days on most wikis): an older since returns all it
+    keeps. Example: 2026-10-01
+    """
+    until: str
+    """Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08"""
+    type: Literal["all", "edit", "new", "log"]
+    """all: every change. edit: edits to existing pages. new: pages created. log: log entries (uploads, deletions,
+    moves, protections, blocks, rights changes). One of: all, edit, new, log. Default: all. Example: edit
+    """
+    namespace: str
+    """Only changes to pages in these namespaces, by number, comma-separated: 0 articles, 1 talk, 2 user pages, 6
+    files, 10 templates, 14 categories, 500 blogs. Omit for every namespace. Example: 0
+    """
+    bots: Literal["include", "exclude", "only"]
+    """include: changes by bot accounts too. exclude: none by bots. only: only bots' changes. One of: include,
+    exclude, only. Default: include.
+    """
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _FandomWikiActivityJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["fandom.wiki_activity"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: FandomWikiActivityParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class FandomWikiActivityJobRequest(_FandomWikiActivityJobRequestRequired, total=False):
+    """A job item that requests fandom.wiki_activity."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _FandomWikiPageParamsRequired(TypedDict):
+    url: str
+    """A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition
+    (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, its index.php?title= or ?curid= link, or its id
+    (fortnite:11594). At most 2048 characters. Example: https://fortnite.fandom.com/wiki/Peely
+    """
+
+
+class FandomWikiPageParams(_FandomWikiPageParamsRequired, total=False):
+    """fandom.wiki_page's params, as a job item sends them."""
+    lang: str
+    """Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en"""
+    include_html: bool
+    """Also return the page's rendered HTML in html, at the same price. Without it, html is null. Example: false"""
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+
+
+class _FandomWikiPageJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["fandom.wiki_page"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: FandomWikiPageParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class FandomWikiPageJobRequest(_FandomWikiPageJobRequestRequired, total=False):
+    """A job item that requests fandom.wiki_page."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _FandomWikiPageCommentsParamsRequired(TypedDict):
+    url: str
+    """A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition
+    (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, a comment's link (…/wiki/Peely?commentId=…), its
+    index.php?title= or ?curid= link, or its id (fortnite:11594). At most 2048 characters. Example:
+    https://blox-fruits.fandom.com/wiki/Swords
+    """
+
+
+class FandomWikiPageCommentsParams(_FandomWikiPageCommentsParamsRequired, total=False):
+    """fandom.wiki_page_comments's params, as a job item sends them."""
+    lang: str
+    """Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en"""
+    since: str
+    """Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+    newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+    page. Example: 2026-10-01
+    """
+    until: str
+    """Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08"""
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 200. Default: 200.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _FandomWikiPageCommentsJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["fandom.wiki_page_comments"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: FandomWikiPageCommentsParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class FandomWikiPageCommentsJobRequest(_FandomWikiPageCommentsJobRequestRequired, total=False):
+    """A job item that requests fandom.wiki_page_comments."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _FandomWikiPagesParamsRequired(TypedDict):
+    url: str
+    """A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its root or
+    a language edition (fortnite.fandom.com/de). Legacy wikia.com and gamepedia.com links work too. At most 2048
+    characters. Example: https://fortnite.fandom.com
+    """
+
+
+class FandomWikiPagesParams(_FandomWikiPagesParamsRequired, total=False):
+    """fandom.wiki_pages's params, as a job item sends them."""
+    lang: str
+    """Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en"""
+    category: str
+    """List this category's members instead of every page: its name (Outfits or Category:Outfits; Kategorie:Outfits
+    on the German edition), or its page's link. At most 1024 characters.
+    """
+    type: Literal["all", "page", "category", "file"]
+    """With category, only its members of one kind. page: every page but categories and files. category: its
+    subcategories. file: its files. all: every member. One of: all, page, category, file. Default: all. Example:
+    page
+    """
+    namespace: str
+    """Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 10 templates, 14 categories.
+    Default: 0, or every namespace with category. Example: 0
+    """
+    prefix: str
+    """Only pages whose title starts with this text (Peel). Not with category. At most 255 characters."""
+    include_redirects: bool
+    """Also list redirects. Not with category, whose list has every member. Example: false"""
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _FandomWikiPagesJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["fandom.wiki_pages"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: FandomWikiPagesParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class FandomWikiPagesJobRequest(_FandomWikiPagesJobRequestRequired, total=False):
+    """A job item that requests fandom.wiki_pages."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _FandomWikiPostsParamsRequired(TypedDict):
+    url: str
+    """A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, or its Discussions link
+    (fortnite.fandom.com/f). A category's link (/f?catId=…) lists that category, in the link's sort unless sort is
+    hot or oldest. At most 2048 characters. Example: https://fortnite.fandom.com
+    """
+
+
+class FandomWikiPostsParams(_FandomWikiPostsParamsRequired, total=False):
+    """fandom.wiki_posts's params, as a job item sends them."""
+    lang: str
+    """Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en"""
+    sort: Literal["newest", "oldest", "hot"]
+    """Order of the results. newest: Fandom's Latest. hot: Fandom's Trending, recent threads with the most replies
+    and upvotes first. One of: newest, oldest, hot. Default: newest.
+    """
+    forum: str
+    """Only the threads of one Discussions category, by its ID: any post's platform_specific.fandom.forum.id. Omit
+    for every category. At most 20 characters. Example: 3100000000000000016
+    """
+    since: str
+    """Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+    newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+    page. Example: 2026-10-01
+    """
+    until: str
+    """Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08"""
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _FandomWikiPostsJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["fandom.wiki_posts"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: FandomWikiPostsParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class FandomWikiPostsJobRequest(_FandomWikiPostsJobRequestRequired, total=False):
+    """A job item that requests fandom.wiki_posts."""
+    max_pages: Optional[int]
+    """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
+    page's price.
+    """
+
+
+class _FandomWikiRecentPostsParamsRequired(TypedDict):
+    url: str
+    """A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, its Discussions link or
+    its Special:SocialActivity page. At most 2048 characters. Example: https://fortnite.fandom.com
+    """
+
+
+class FandomWikiRecentPostsParams(_FandomWikiRecentPostsParamsRequired, total=False):
+    """fandom.wiki_recent_posts's params, as a job item sends them."""
+    lang: str
+    """Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en"""
+    type: Literal["all", "forum", "article_comment", "wall"]
+    """all: every new post. forum: Discussions threads and replies. article_comment: comments on wiki pages and their
+    replies. wall: Message Wall posts. One of: all, forum, article_comment, wall. Default: all. Example: forum
+    """
+    since: str
+    """Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+    newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+    page. Example: 2026-10-01
+    """
+    until: str
+    """Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08"""
+    max_age: int
+    """Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+    the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+    """
+    max_credits: int
+    """The most this request may be charged, in credits. One that would cost more stops first, free, with
+    insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+    1.
+    """
+    fields: str
+    """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+    parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+    meta are always whole.
+    """
+    limit: int
+    """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+    """
+    cursor: str
+    """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+
+
+class _FandomWikiRecentPostsJobRequestRequired(TypedDict):
+    custom_id: str
+    """Your ID for the item (letters, digits, _ and -), echoed on its results."""
+    endpoint: Literal["fandom.wiki_recent_posts"]
+    """The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not
+    its operationId or path).
+    """
+    params: FandomWikiRecentPostsParams
+    """The endpoint's query params, as you would send them to it (strings, numbers or booleans)."""
+
+
+class FandomWikiRecentPostsJobRequest(_FandomWikiRecentPostsJobRequestRequired, total=False):
+    """A job item that requests fandom.wiki_recent_posts."""
     max_pages: Optional[int]
     """List endpoints only: walk up to this many pages with the cursor (default 1). Each page is a result and costs a
     page's price.
@@ -36527,7 +37995,7 @@ class YouTubeTrendingPostsJobRequest(_YouTubeTrendingPostsJobRequestRequired, to
     """
 
 
-JobRequestParam = Union[AmazonDealProductsJobRequest, AmazonOffersJobRequest, AmazonProductJobRequest, AmazonReviewsJobRequest, AmazonSearchProductsJobRequest, AmazonSellerJobRequest, AmazonShopJobRequest, AmazonShopListsJobRequest, AmazonShopPostsJobRequest, AmazonTopProductsJobRequest, AppleMusicAlbumJobRequest, AppleMusicArtistJobRequest, AppleMusicSearchAlbumsJobRequest, AppleMusicSearchArtistsJobRequest, AppleMusicSearchPlaylistsJobRequest, AppleMusicSearchTracksJobRequest, AppleMusicTopAlbumsJobRequest, AppleMusicTopPlaylistsJobRequest, AppleMusicTopTracksJobRequest, AppleMusicTrackJobRequest, BlueskyCommentsJobRequest, BlueskyPostJobRequest, BlueskyPostsJobRequest, BlueskyProfileJobRequest, BlueskySearchPostsJobRequest, CosmosCollectionJobRequest, CosmosCollectionPostsJobRequest, CosmosCollectionsJobRequest, CosmosPostJobRequest, CosmosPostsJobRequest, CosmosProfileJobRequest, CosmosSearchPostsJobRequest, FacebookAdJobRequest, FacebookAdTranscriptJobRequest, FacebookAdsJobRequest, FacebookAdvertiserJobRequest, FacebookCommentsJobRequest, FacebookEngagementJobRequest, FacebookEventJobRequest, FacebookEventsJobRequest, FacebookGroupJobRequest, FacebookGroupPostsJobRequest, FacebookListingJobRequest, FacebookPhotosJobRequest, FacebookPlaceEventsJobRequest, FacebookPostJobRequest, FacebookPostsJobRequest, FacebookProfileJobRequest, FacebookReelsJobRequest, FacebookRepliesJobRequest, FacebookSearchAdsJobRequest, FacebookSearchAdvertisersJobRequest, FacebookSearchEventsJobRequest, FacebookSearchGroupsJobRequest, FacebookSearchListingsJobRequest, FacebookSearchPlacesJobRequest, FacebookSearchPostsJobRequest, FacebookSearchProfilesJobRequest, FacebookTranscriptJobRequest, GitHubActivityJobRequest, GitHubContributionsJobRequest, GitHubFollowersJobRequest, GitHubFollowingJobRequest, GitHubIssueJobRequest, GitHubIssueCommentsJobRequest, GitHubIssuesJobRequest, GitHubPinnedRepositoriesJobRequest, GitHubProfileJobRequest, GitHubProfilePullRequestsJobRequest, GitHubReadmeJobRequest, GitHubReleasesJobRequest, GitHubRepositoriesJobRequest, GitHubRepositoryJobRequest, GitHubRepositoryContributorsJobRequest, GitHubSearchIssuesJobRequest, GitHubSearchProfilesJobRequest, GitHubSearchRepositoriesJobRequest, GitHubTrendingProfilesJobRequest, GitHubTrendingRepositoriesJobRequest, GoogleAdJobRequest, GoogleAdsJobRequest, GoogleAdvertiserJobRequest, GoogleSearchAdsJobRequest, GoogleSearchAdvertisersJobRequest, GoogleSearchSuggestionsJobRequest, HackerNewsCommentJobRequest, HackerNewsCommentsJobRequest, HackerNewsFeedStoriesJobRequest, HackerNewsSearchCommentsJobRequest, HackerNewsSearchStoriesJobRequest, HackerNewsStoryJobRequest, HackerNewsUserJobRequest, HackerNewsUserCommentsJobRequest, HackerNewsUserFavoritesJobRequest, HackerNewsUserStoriesJobRequest, HackerNewsWhoishiringJobsJobRequest, InstagramCommentJobRequest, InstagramCommentsJobRequest, InstagramEmbedJobRequest, InstagramEngagementJobRequest, InstagramHashtagJobRequest, InstagramHashtagPostsJobRequest, InstagramHighlightsJobRequest, InstagramPlaceJobRequest, InstagramPlacePostsJobRequest, InstagramPlaylistStoriesJobRequest, InstagramPopularTrendsJobRequest, InstagramPostJobRequest, InstagramPostsJobRequest, InstagramProfileJobRequest, InstagramReelsJobRequest, InstagramSearchHashtagsJobRequest, InstagramSearchPlacesJobRequest, InstagramSearchPostsJobRequest, InstagramSearchProfilesJobRequest, InstagramSearchSoundsJobRequest, InstagramSearchSuggestionsJobRequest, InstagramSimilarProfilesJobRequest, InstagramSoundJobRequest, InstagramSoundPostsJobRequest, InstagramStoryJobRequest, InstagramTopicJobRequest, InstagramTranscriptJobRequest, InstagramTrendingPostsJobRequest, InstagramUsernameJobRequest, KickPostJobRequest, KickTranscriptJobRequest, KomiPageJobRequest, KwaiPostJobRequest, KwaiPostsJobRequest, KwaiProfileJobRequest, LnkBioProfileJobRequest, LinkedInAdJobRequest, LinkedInCommentsJobRequest, LinkedInEmployeesJobRequest, LinkedInEngagementJobRequest, LinkedInFollowingJobRequest, LinkedInJobJobRequest, LinkedInJobRelatedJobsJobRequest, LinkedInJobsJobRequest, LinkedInLikedPostsJobRequest, LinkedInPostJobRequest, LinkedInPostReactionsJobRequest, LinkedInPostRepostsJobRequest, LinkedInPostsJobRequest, LinkedInProfileJobRequest, LinkedInProfileCommentsJobRequest, LinkedInProfileGroupsJobRequest, LinkedInSearchAdsJobRequest, LinkedInSearchJobsJobRequest, LinkedInSearchPostsJobRequest, LinkedInSearchProfilesJobRequest, LinkedInTranscriptJobRequest, LinkmeProfileJobRequest, LinktreeProfileJobRequest, PillarPageJobRequest, PinterestBoardJobRequest, PinterestBoardPinsJobRequest, PinterestBoardsJobRequest, PinterestPinJobRequest, PinterestPinsJobRequest, PinterestProfileJobRequest, PinterestSearchPinsJobRequest, PinterestTopTrendsJobRequest, PinterestTopicJobRequest, PinterestWebPageJobRequest, RedditCommentsJobRequest, RedditEngagementJobRequest, RedditPostJobRequest, RedditPostsJobRequest, RedditProfileJobRequest, RedditProfileCommentsJobRequest, RedditSearchCommentsJobRequest, RedditSearchPostsJobRequest, RedditSearchProfilesJobRequest, RedditSearchSubredditsJobRequest, RedditSubredditJobRequest, RedditSubredditPostsJobRequest, RedditTranscriptJobRequest, RumbleCommentsJobRequest, RumbleEngagementJobRequest, RumblePostJobRequest, RumblePostsJobRequest, RumbleProfileJobRequest, RumbleSearchPostsJobRequest, RumbleTranscriptJobRequest, SnapchatCommentsJobRequest, SnapchatProfileJobRequest, SnapchatSpotlightJobRequest, SoundCloudArtistJobRequest, SoundCloudTrackJobRequest, SoundCloudTracksJobRequest, SpotifyAlbumJobRequest, SpotifyArtistJobRequest, SpotifyPlaylistJobRequest, SpotifyPlaylistTracksJobRequest, SpotifyPodcastJobRequest, SpotifyPodcastEpisodesJobRequest, SpotifySearchAlbumsJobRequest, SpotifySearchArtistsJobRequest, SpotifySearchPlaylistsJobRequest, SpotifySearchPodcastsJobRequest, SpotifySearchTracksJobRequest, SpotifyTrackJobRequest, TelegramChannelJobRequest, TelegramChannelPostsJobRequest, TelegramPostJobRequest, TelegramSearchChannelsJobRequest, ThreadsCommentsJobRequest, ThreadsPostJobRequest, ThreadsPostsJobRequest, ThreadsProfileJobRequest, ThreadsSearchPostsJobRequest, ThreadsSearchProfilesJobRequest, TikTokAdJobRequest, TikTokCommentJobRequest, TikTokCommentsJobRequest, TikTokDownloadJobRequest, TikTokEffectJobRequest, TikTokEffectPostsJobRequest, TikTokEngagementJobRequest, TikTokFollowersJobRequest, TikTokFollowingJobRequest, TikTokHashtagJobRequest, TikTokHashtagPostsJobRequest, TikTokLikedPostsJobRequest, TikTokLiveJobRequest, TikTokPlacePostsJobRequest, TikTokPlaylistPostsJobRequest, TikTokPlaylistsJobRequest, TikTokPostJobRequest, TikTokPostsJobRequest, TikTokProfileJobRequest, TikTokRepliesJobRequest, TikTokSearchAdsJobRequest, TikTokSearchHashtagsJobRequest, TikTokSearchPostsJobRequest, TikTokSearchProfilesJobRequest, TikTokSearchSoundsJobRequest, TikTokSearchSuggestionsJobRequest, TikTokSearchTopJobRequest, TikTokSoundJobRequest, TikTokSoundPostsJobRequest, TikTokTopAdsJobRequest, TikTokTopPostsJobRequest, TikTokTranscriptJobRequest, TikTokTrendingHashtagsJobRequest, TikTokTrendingPostsJobRequest, TikTokShopProductJobRequest, TikTokShopProductsJobRequest, TikTokShopReviewsJobRequest, TikTokShopSearchProductsJobRequest, TruthSocialPostJobRequest, TruthSocialPostsJobRequest, TruthSocialProfileJobRequest, TwitchProfileJobRequest, TwitchScheduleJobRequest, TwitchTranscriptJobRequest, TwitchVideoJobRequest, TwitchVideosJobRequest, XCommentsJobRequest, XCommunityJobRequest, XCommunityPostsJobRequest, XEngagementJobRequest, XFriendshipJobRequest, XListJobRequest, XListFollowersJobRequest, XPostJobRequest, XPostsJobRequest, XProfileJobRequest, XProfileMentionsJobRequest, XSearchCommunitiesJobRequest, XSearchHashtagsJobRequest, XSearchPostsJobRequest, XSearchProfilesJobRequest, XSpaceJobRequest, XTranscriptJobRequest, YouTubeChannelPostsJobRequest, YouTubeCommentsJobRequest, YouTubeDownloadJobRequest, YouTubeEngagementJobRequest, YouTubeHashtagPostsJobRequest, YouTubePlaylistJobRequest, YouTubePlaylistPostsJobRequest, YouTubePlaylistsJobRequest, YouTubePostJobRequest, YouTubePostRelatedPostsJobRequest, YouTubePostsJobRequest, YouTubeProfileJobRequest, YouTubeRepliesJobRequest, YouTubeSearchPlaylistsJobRequest, YouTubeSearchPostsJobRequest, YouTubeSearchProfilesJobRequest, YouTubeSearchSuggestionsJobRequest, YouTubeSoundPostsJobRequest, YouTubeTopPostsJobRequest, YouTubeTranscriptJobRequest, YouTubeTrendingPostsJobRequest]
+JobRequestParam = Union[AmazonDealProductsJobRequest, AmazonOffersJobRequest, AmazonProductJobRequest, AmazonReviewsJobRequest, AmazonSearchProductsJobRequest, AmazonSellerJobRequest, AmazonShopJobRequest, AmazonShopListsJobRequest, AmazonShopPostsJobRequest, AmazonTopProductsJobRequest, AppleMusicAlbumJobRequest, AppleMusicArtistJobRequest, AppleMusicSearchAlbumsJobRequest, AppleMusicSearchArtistsJobRequest, AppleMusicSearchPlaylistsJobRequest, AppleMusicSearchTracksJobRequest, AppleMusicTopAlbumsJobRequest, AppleMusicTopPlaylistsJobRequest, AppleMusicTopTracksJobRequest, AppleMusicTrackJobRequest, BlueskyCommentsJobRequest, BlueskyPostJobRequest, BlueskyPostsJobRequest, BlueskyProfileJobRequest, BlueskySearchPostsJobRequest, CosmosCollectionJobRequest, CosmosCollectionPostsJobRequest, CosmosCollectionsJobRequest, CosmosPostJobRequest, CosmosPostsJobRequest, CosmosProfileJobRequest, CosmosSearchPostsJobRequest, FacebookAdJobRequest, FacebookAdTranscriptJobRequest, FacebookAdsJobRequest, FacebookAdvertiserJobRequest, FacebookCommentsJobRequest, FacebookEngagementJobRequest, FacebookEventJobRequest, FacebookEventsJobRequest, FacebookGroupJobRequest, FacebookGroupPostsJobRequest, FacebookListingJobRequest, FacebookPhotosJobRequest, FacebookPlaceEventsJobRequest, FacebookPostJobRequest, FacebookPostsJobRequest, FacebookProfileJobRequest, FacebookReelsJobRequest, FacebookRepliesJobRequest, FacebookSearchAdsJobRequest, FacebookSearchAdvertisersJobRequest, FacebookSearchEventsJobRequest, FacebookSearchGroupsJobRequest, FacebookSearchListingsJobRequest, FacebookSearchPlacesJobRequest, FacebookSearchPostsJobRequest, FacebookSearchProfilesJobRequest, FacebookTranscriptJobRequest, FandomCommentsJobRequest, FandomPostJobRequest, FandomSearchWikiPagesJobRequest, FandomWikiJobRequest, FandomWikiActivityJobRequest, FandomWikiPageJobRequest, FandomWikiPageCommentsJobRequest, FandomWikiPagesJobRequest, FandomWikiPostsJobRequest, FandomWikiRecentPostsJobRequest, GitHubActivityJobRequest, GitHubContributionsJobRequest, GitHubFollowersJobRequest, GitHubFollowingJobRequest, GitHubIssueJobRequest, GitHubIssueCommentsJobRequest, GitHubIssuesJobRequest, GitHubPinnedRepositoriesJobRequest, GitHubProfileJobRequest, GitHubProfilePullRequestsJobRequest, GitHubReadmeJobRequest, GitHubReleasesJobRequest, GitHubRepositoriesJobRequest, GitHubRepositoryJobRequest, GitHubRepositoryContributorsJobRequest, GitHubSearchIssuesJobRequest, GitHubSearchProfilesJobRequest, GitHubSearchRepositoriesJobRequest, GitHubTrendingProfilesJobRequest, GitHubTrendingRepositoriesJobRequest, GoogleAdJobRequest, GoogleAdsJobRequest, GoogleAdvertiserJobRequest, GoogleSearchAdsJobRequest, GoogleSearchAdvertisersJobRequest, GoogleSearchSuggestionsJobRequest, HackerNewsCommentJobRequest, HackerNewsCommentsJobRequest, HackerNewsFeedStoriesJobRequest, HackerNewsSearchCommentsJobRequest, HackerNewsSearchStoriesJobRequest, HackerNewsStoryJobRequest, HackerNewsUserJobRequest, HackerNewsUserCommentsJobRequest, HackerNewsUserFavoritesJobRequest, HackerNewsUserStoriesJobRequest, HackerNewsWhoishiringJobsJobRequest, InstagramCommentJobRequest, InstagramCommentsJobRequest, InstagramEmbedJobRequest, InstagramEngagementJobRequest, InstagramHashtagJobRequest, InstagramHashtagPostsJobRequest, InstagramHighlightsJobRequest, InstagramPlaceJobRequest, InstagramPlacePostsJobRequest, InstagramPlaylistStoriesJobRequest, InstagramPopularTrendsJobRequest, InstagramPostJobRequest, InstagramPostsJobRequest, InstagramProfileJobRequest, InstagramReelsJobRequest, InstagramSearchHashtagsJobRequest, InstagramSearchPlacesJobRequest, InstagramSearchPostsJobRequest, InstagramSearchProfilesJobRequest, InstagramSearchSoundsJobRequest, InstagramSearchSuggestionsJobRequest, InstagramSimilarProfilesJobRequest, InstagramSoundJobRequest, InstagramSoundPostsJobRequest, InstagramStoryJobRequest, InstagramTopicJobRequest, InstagramTranscriptJobRequest, InstagramTrendingPostsJobRequest, InstagramUsernameJobRequest, KickPostJobRequest, KickTranscriptJobRequest, KomiPageJobRequest, KwaiPostJobRequest, KwaiPostsJobRequest, KwaiProfileJobRequest, LnkBioProfileJobRequest, LinkedInAdJobRequest, LinkedInCommentsJobRequest, LinkedInEmployeesJobRequest, LinkedInEngagementJobRequest, LinkedInFollowingJobRequest, LinkedInJobJobRequest, LinkedInJobRelatedJobsJobRequest, LinkedInJobsJobRequest, LinkedInLikedPostsJobRequest, LinkedInPostJobRequest, LinkedInPostReactionsJobRequest, LinkedInPostRepostsJobRequest, LinkedInPostsJobRequest, LinkedInProfileJobRequest, LinkedInProfileCommentsJobRequest, LinkedInProfileGroupsJobRequest, LinkedInSearchAdsJobRequest, LinkedInSearchJobsJobRequest, LinkedInSearchPostsJobRequest, LinkedInSearchProfilesJobRequest, LinkedInTranscriptJobRequest, LinkmeProfileJobRequest, LinktreeProfileJobRequest, PillarPageJobRequest, PinterestBoardJobRequest, PinterestBoardPinsJobRequest, PinterestBoardsJobRequest, PinterestPinJobRequest, PinterestPinsJobRequest, PinterestProfileJobRequest, PinterestSearchPinsJobRequest, PinterestTopTrendsJobRequest, PinterestTopicJobRequest, PinterestWebPageJobRequest, RedditCommentsJobRequest, RedditEngagementJobRequest, RedditPostJobRequest, RedditPostsJobRequest, RedditProfileJobRequest, RedditProfileCommentsJobRequest, RedditSearchCommentsJobRequest, RedditSearchPostsJobRequest, RedditSearchProfilesJobRequest, RedditSearchSubredditsJobRequest, RedditSubredditJobRequest, RedditSubredditPostsJobRequest, RedditTranscriptJobRequest, RumbleCommentsJobRequest, RumbleEngagementJobRequest, RumblePostJobRequest, RumblePostsJobRequest, RumbleProfileJobRequest, RumbleSearchPostsJobRequest, RumbleTranscriptJobRequest, SnapchatCommentsJobRequest, SnapchatProfileJobRequest, SnapchatSpotlightJobRequest, SoundCloudArtistJobRequest, SoundCloudTrackJobRequest, SoundCloudTracksJobRequest, SpotifyAlbumJobRequest, SpotifyArtistJobRequest, SpotifyPlaylistJobRequest, SpotifyPlaylistTracksJobRequest, SpotifyPodcastJobRequest, SpotifyPodcastEpisodesJobRequest, SpotifySearchAlbumsJobRequest, SpotifySearchArtistsJobRequest, SpotifySearchPlaylistsJobRequest, SpotifySearchPodcastsJobRequest, SpotifySearchTracksJobRequest, SpotifyTrackJobRequest, TelegramChannelJobRequest, TelegramChannelPostsJobRequest, TelegramPostJobRequest, TelegramSearchChannelsJobRequest, ThreadsCommentsJobRequest, ThreadsPostJobRequest, ThreadsPostsJobRequest, ThreadsProfileJobRequest, ThreadsSearchPostsJobRequest, ThreadsSearchProfilesJobRequest, TikTokAdJobRequest, TikTokCommentJobRequest, TikTokCommentsJobRequest, TikTokDownloadJobRequest, TikTokEffectJobRequest, TikTokEffectPostsJobRequest, TikTokEngagementJobRequest, TikTokFollowersJobRequest, TikTokFollowingJobRequest, TikTokHashtagJobRequest, TikTokHashtagPostsJobRequest, TikTokLikedPostsJobRequest, TikTokLiveJobRequest, TikTokPlacePostsJobRequest, TikTokPlaylistPostsJobRequest, TikTokPlaylistsJobRequest, TikTokPostJobRequest, TikTokPostsJobRequest, TikTokProfileJobRequest, TikTokRepliesJobRequest, TikTokSearchAdsJobRequest, TikTokSearchHashtagsJobRequest, TikTokSearchPostsJobRequest, TikTokSearchProfilesJobRequest, TikTokSearchSoundsJobRequest, TikTokSearchSuggestionsJobRequest, TikTokSearchTopJobRequest, TikTokSoundJobRequest, TikTokSoundPostsJobRequest, TikTokTopAdsJobRequest, TikTokTopPostsJobRequest, TikTokTranscriptJobRequest, TikTokTrendingHashtagsJobRequest, TikTokTrendingPostsJobRequest, TikTokShopProductJobRequest, TikTokShopProductsJobRequest, TikTokShopReviewsJobRequest, TikTokShopSearchProductsJobRequest, TruthSocialPostJobRequest, TruthSocialPostsJobRequest, TruthSocialProfileJobRequest, TwitchProfileJobRequest, TwitchScheduleJobRequest, TwitchTranscriptJobRequest, TwitchVideoJobRequest, TwitchVideosJobRequest, XCommentsJobRequest, XCommunityJobRequest, XCommunityPostsJobRequest, XEngagementJobRequest, XFriendshipJobRequest, XListJobRequest, XListFollowersJobRequest, XPostJobRequest, XPostsJobRequest, XProfileJobRequest, XProfileMentionsJobRequest, XSearchCommunitiesJobRequest, XSearchHashtagsJobRequest, XSearchPostsJobRequest, XSearchProfilesJobRequest, XSpaceJobRequest, XTranscriptJobRequest, YouTubeChannelPostsJobRequest, YouTubeCommentsJobRequest, YouTubeDownloadJobRequest, YouTubeEngagementJobRequest, YouTubeHashtagPostsJobRequest, YouTubePlaylistJobRequest, YouTubePlaylistPostsJobRequest, YouTubePlaylistsJobRequest, YouTubePostJobRequest, YouTubePostRelatedPostsJobRequest, YouTubePostsJobRequest, YouTubeProfileJobRequest, YouTubeRepliesJobRequest, YouTubeSearchPlaylistsJobRequest, YouTubeSearchPostsJobRequest, YouTubeSearchProfilesJobRequest, YouTubeSearchSuggestionsJobRequest, YouTubeSoundPostsJobRequest, YouTubeTopPostsJobRequest, YouTubeTranscriptJobRequest, YouTubeTrendingPostsJobRequest]
 """JobRequest, in a request body: one TypedDict per endpoint, so the params are checked against the endpoint."""
 
 
@@ -36538,4 +38006,4 @@ EnvelopePage = PageInfo
 EnvelopeRouteMeta = RouteMeta
 """The meta object of the gateway's own routes (account, keys, jobs, webhook endpoints, events, …)."""
 
-__all__ = ["ProfileRef", "ActivityRepository", "ActivityTarget", "ActivityMetrics", "GitHubActivitySpecific", "ActivityPlatformSpecific", "Activity", "Media", "AdCreative", "Range", "MoneyRange", "TikTokAdReachSegment", "TikTokAdCountryTargeting", "TikTokAdTargeting", "TikTokAdSpecific", "GoogleAdServiceImpressions", "GoogleAdRegion", "GoogleAdLocation", "GoogleAdTargetingCriterion", "GoogleAdTargeting", "GoogleAdSpecific", "FacebookAdLocation", "FacebookAdAgeGenderReach", "FacebookAdCountryReach", "FacebookAdTargeting", "FacebookAdAgeGenderShare", "FacebookAdRegionShare", "FacebookAdImpressionShares", "FacebookAdSpecific", "LinkedInAdCountry", "LinkedInAdSegments", "LinkedInAdCriterion", "LinkedInAdTargeting", "LinkedInAdMessage", "LinkedInAdJob", "LinkedInAdEvent", "LinkedInAdDocument", "LinkedInAdCompany", "LinkedInAdSpecific", "AdPlatformSpecific", "Ad", "AlbumCopyright", "AlbumTrackMetrics", "AlbumTrack", "AlbumMetrics", "SoundcloudAlbumMetrics", "SoundcloudAlbumSpecific", "SpotifyAlbumSpecific", "ApplemusicItem", "ApplemusicAlbumSpecific", "AlbumPlatformSpecific", "Album", "CommentMetrics", "TikTokCommentSpecific", "RumbleCommentSpecific", "ThreadsCommentSpecific", "RedditSubredditRef", "RedditCommentPost", "RedditCommentSpecific", "InstagramCommentSpecific", "FacebookReaction", "FacebookCommentSpecific", "BlueskyLinkCard", "PostMetrics", "BlueskyEmbeddedPost", "BlueskyCommentSpecific", "SnapchatCommentSpecific", "GitHubReactions", "GitHubCommentSpecific", "LinkedInCommentPost", "LinkedInCommentSpecific", "HackernewsCommentStory", "HackernewsCommentSpecific", "Link", "XMediaVariant", "ProfileMetrics", "XEmbeddedPost", "XCard", "XPollChoice", "XPoll", "XCommentSpecific", "CommentPlatformSpecific", "Comment", "CommunityRule", "CommunityMetrics", "FacebookCommunitySpecific", "RedditCommunitySpecific", "XCommunitySpecific", "CommunityPlatformSpecific", "Community", "ContributionDayMetrics", "ContributionDay", "ContributionCalendarMetrics", "GitHubContributionCalendarSpecific", "ContributionCalendarPlatformSpecific", "ContributionCalendar", "DownloadFile", "TikTokDownloadSpecific", "DownloadPlatformSpecific", "Download", "EffectMetrics", "TikTokEffectSpecific", "EffectPlatformSpecific", "Effect", "EmbedPlatformSpecific", "Embed", "YouTubeProfileSpecific", "InstagramProfileSpecific", "RumbleProfileSpecific", "ThreadsProfileSpecific", "TikTokProfileSpecific", "RedditTrophy", "RedditProfileSpecific", "GoogleRegulatoryID", "GoogleElectionAdvertiser", "GoogleProfileSpecific", "FacebookBusinessPeriod", "FacebookBusinessDay", "FacebookAdminCountry", "FacebookNameChange", "FacebookProfileSpecific", "TruthsocialProfileSpecific", "PillarSocial", "PillarLink", "PillarProduct", "PillarVideo", "PillarChannel", "PillarProfileSpecific", "LinktreeLink", "LinktreeSocialLink", "LinktreeProfileSpecific", "LinkbioSocialLink", "LinkbioProfileSpecific", "LinkmeSocialLink", "LinkmeLinkPlatform", "LinkmeFeaturedLink", "LinkmeProfileSpecific", "XAffiliation", "XProfileSpecific", "LinkedInAddress", "LinkedInLocation", "LinkedInPageRef", "LinkedInPosition", "LinkedInEducation", "LinkedInVolunteering", "LinkedInProject", "LinkedInPublication", "LinkedInHonor", "LinkedInCertification", "LinkedInPatent", "LinkedInCourse", "LinkedInOrganization", "LinkedInLanguage", "LinkedInTestScore", "LinkedInRecommendation", "LinkedInMemberRef", "LinkedInProfileSpecific", "KomiSocialLink", "KomiItemLink", "KomiPageItem", "KomiProfileSpecific", "BlueskyVerification", "BlueskyProfileSpecific", "SoundcloudSocialLink", "SoundcloudProfileSpecific", "SnapchatSnap", "SnapchatStory", "SnapchatHighlight", "SnapchatSpotlightMetrics", "SnapchatSpotlightSummary", "SnapchatProfileSpecific", "KwaiProfileSpecific", "TwitchCategory", "TwitchStream", "TwitchBroadcast", "TwitchTeam", "TwitchProfileSpecific", "TelegramProfileSpecific", "SpotifyTopCity", "SpotifyArtistTrack", "SpotifyRelease", "SpotifyReleases", "SpotifyConcert", "SpotifyPlaylistRef", "SpotifyPinnedItem", "SpotifyProfileSpecific", "ApplemusicProfileSpecific", "PinterestProfileSpecific", "RatingDistribution", "AmazonSellerRatings", "AmazonSellerFeedback", "AmazonSellerBusiness", "AmazonCuration", "AmazonTrendingPick", "AmazonStorefront", "AmazonProfileSpecific", "GithubPopularRepository", "GithubProfileSpecific", "HackernewsProfileSpecific", "CosmosProfileSpecific", "ProfilePlatformSpecific", "Profile", "SoundMetrics", "SoundRef", "TikTokPostLocation", "TikTokPostMusic", "TikTokPostBoard", "TikTokPostSpecific", "YouTubeChapter", "YouTubePollChoice", "YouTubePoll", "YouTubeEmbeddedPost", "YouTubePlaylistRef", "YouTubePostSpecific", "RumbleCaptionTrack", "RumbleFile", "RumblePostSpecific", "InstagramPostLocation", "InstagramLink", "InstagramPostSpecific", "FacebookSharedPost", "FacebookLink", "FacebookPostGroup", "FacebookPostListing", "FacebookPostSpecific", "ThreadsQuotedPost", "ThreadsLink", "ThreadsPostSpecific", "RedditPostSpecific", "TruthsocialPostRef", "TruthsocialGroup", "TruthsocialLink", "TruthsocialPollOption", "TruthsocialPoll", "TruthsocialPostSpecific", "KickCategory", "KickVOD", "KickPostSpecific", "XArticle", "XPostCommunity", "XPostSpecific", "TelegramForward", "TelegramReply", "TelegramReaction", "TelegramLinkPreview", "TelegramPollOption", "TelegramPoll", "TelegramDocument", "TelegramButton", "TelegramPostSpecific", "LinkedInLink", "LinkedInDocument", "LinkedInResharedPost", "LinkedInPostComment", "LinkedInArticleCard", "LinkedInReaction", "LinkedInPostSpecific", "BlueskyPostSpecific", "SoundcloudTranscoding", "SoundcloudPostSpecific", "SnapchatLensCredit", "SnapchatPlaceCredit", "SnapchatPostSpecific", "KwaiTaggedAccount", "KwaiPlace", "KwaiDuetSource", "KwaiPostSpecific", "TwitchChapter", "TwitchSourceVideo", "TwitchRendition", "TwitchPostSpecific", "SpotifyCredit", "SpotifyPostSpecific", "ApplemusicPostSpecific", "PinterestBoardRef", "PinterestPostSpecific", "AmazonProductRef", "AmazonCaptionTrack", "AmazonPostSpecific", "HackernewsPollOption", "HackernewsPostSpecific", "CosmosSourceAuthor", "CosmosProduct", "CosmosPostSpecific", "PostPlatformSpecific", "Post", "EngagementPost", "EngagementFormat", "EngagementMetrics", "EngagementPlatformSpecific", "Engagement", "PlaceRef", "EventMetrics", "FacebookEventMetrics", "FacebookEventSpecific", "EventPlatformSpecific", "ScheduledEvent", "HashtagMetrics", "TikTokHashtagTrendPoint", "TikTokHashtagSpecific", "InstagramHashtagSpecific", "YouTubeHashtagSpecific", "ThreadsHashtagSpecific", "HashtagPlatformSpecific", "Hashtag", "RepositoryRef", "IssueMilestone", "IssueMetrics", "GitHubIssueSpecific", "IssuePlatformSpecific", "Issue", "JobPostingLocation", "JobPostingSalary", "JobPostingMetrics", "LinkedInJobPostingSpecific", "HackernewsJobThread", "HackernewsJobPostingSpecific", "JobPostingPlatformSpecific", "JobPosting", "LiveStream", "LiveMetrics", "TikTokLiveSpecific", "TwitchScheduleBreak", "TwitchLiveSpecific", "XLiveMetrics", "XLiveSpecific", "LivePlatformSpecific", "Live", "OfferShipping", "OfferMetrics", "AmazonOfferSpecific", "OfferPlatformSpecific", "Offer", "PlaceMetrics", "TikTokPlaceSpecific", "InstagramPlaceSpecific", "FacebookPlaceSpecific", "PlacePlatformSpecific", "Place", "PlaylistMetrics", "YouTubePlaylistSpecific", "SpotifyPlaylistSpecific", "ApplemusicPlaylistSpecific", "PinterestPlaylistSpecific", "AmazonPlaylistSpecific", "XPlaylistSpecific", "CosmosPlaylistSpecific", "PlaylistPlatformSpecific", "Playlist", "PodcastMetrics", "PodcastPlatformSpecific", "Podcast", "ProductAttribute", "ProductShipping", "AmazonContributor", "AmazonProductMetrics", "AmazonCategory", "AmazonRank", "ProductVariantOption", "ProductVariant", "AmazonDeal", "AmazonProductSpecific", "FacebookProductSpecific", "TikTokShopProductMetrics", "TikTokShopShopMetrics", "TikTokShopShop", "TikTokShopProductSpecific", "ProductPlatformSpecific", "Product", "ReadmePlatformSpecific", "Readme", "XRelationshipSpecific", "RelationshipPlatformSpecific", "Relationship", "ReleaseAssetMetrics", "ReleaseAsset", "ReleaseMetrics", "GitHubReleaseSpecific", "ReleasePlatformSpecific", "Release", "RepositoryLicense", "RepositoryMetrics", "GitHubRepositorySpecific", "RepositoryPlatformSpecific", "Repository", "ReviewMetrics", "ReviewPlatformSpecific", "Review", "StreamingLink", "TikTokMatchedSong", "TikTokSoundSpecific", "InstagramSoundSourcePost", "InstagramSoundSpecific", "SoundPlatformSpecific", "Sound", "HashtagRef", "TikTokSuggestionSpecific", "InstagramSuggestionSpecific", "GoogleSuggestionSpecific", "YouTubeSuggestionEntity", "YouTubeSuggestionSpecific", "SuggestionPlatformSpecific", "Suggestion", "InstagramTopicSpecific", "PinterestTopicRef", "PinterestRefinement", "PinterestTopicSpecific", "TopicPlatformSpecific", "Topic", "Segment", "RedditTranscriptSpecific", "RumbleTranscriptSpecific", "XTranscriptSpecific", "TranscriptPlatformSpecific", "Transcript", "GoogleTrendMetrics", "TrendPoint", "GoogleTrendSpecific", "PinterestTrendSpecific", "InstagramTrendMetrics", "InstagramTrendSpecific", "TrendPlatformSpecific", "Trend", "UsernamePlatformSpecific", "Username", "WebPageMetrics", "WebPagePlatformSpecific", "WebPage", "ProfileSummary", "PostSummary", "HashtagSummary", "SoundSummary", "PlaceSummary", "CommunitySummary", "WebResultDetails", "FacebookWebResultSpecific", "LinkedInWebResultSpecific", "WebResultPlatformSpecific", "WebResult", "InputRef", "Warning", "ResponseMeta", "PageInfo", "RouteMeta", "SpendLimitState", "APIKey", "Account", "UsageLatencyBucket", "UsageLatency", "UsageResult", "UsageBucket", "UsageRateBucket", "CreditTransaction", "CheckoutSession", "Subscription", "PaymentMethodSummary", "AutoTopupCharge", "AutoTopup", "Purchase", "PurchaseReceipt", "ResponseBodyState", "RequestLogError", "RequestLogEntry", "RequestResponse", "APIKeyCreated", "APIKeyRef", "APIKeyRevoked", "JobRequestCounts", "JobCredits", "Job", "ResultEnvelope", "ErrorDetail", "JobResult", "JobWaitResults", "WebhookEndpoint", "Deleted", "Event", "WebhookDelivery", "NotificationPreference", "NotificationPreferences", "JobEventData", "CreditsLowData", "CreditsDepletedData", "PlanEventData", "EventSpendLimit", "SpendLimitReachedData", "APIKeyEventData", "WebhookTestData", "SpendLimitParam", "NotificationPreferenceUpdateParam", "AmazonDealProductsParams", "AmazonDealProductsJobRequest", "AmazonOffersParams", "AmazonOffersJobRequest", "AmazonProductParams", "AmazonProductJobRequest", "AmazonReviewsParams", "AmazonReviewsJobRequest", "AmazonSearchProductsParams", "AmazonSearchProductsJobRequest", "AmazonSellerParams", "AmazonSellerJobRequest", "AmazonShopParams", "AmazonShopJobRequest", "AmazonShopListsParams", "AmazonShopListsJobRequest", "AmazonShopPostsParams", "AmazonShopPostsJobRequest", "AmazonTopProductsParams", "AmazonTopProductsJobRequest", "AppleMusicAlbumParams", "AppleMusicAlbumJobRequest", "AppleMusicArtistParams", "AppleMusicArtistJobRequest", "AppleMusicSearchAlbumsParams", "AppleMusicSearchAlbumsJobRequest", "AppleMusicSearchArtistsParams", "AppleMusicSearchArtistsJobRequest", "AppleMusicSearchPlaylistsParams", "AppleMusicSearchPlaylistsJobRequest", "AppleMusicSearchTracksParams", "AppleMusicSearchTracksJobRequest", "AppleMusicTopAlbumsParams", "AppleMusicTopAlbumsJobRequest", "AppleMusicTopPlaylistsParams", "AppleMusicTopPlaylistsJobRequest", "AppleMusicTopTracksParams", "AppleMusicTopTracksJobRequest", "AppleMusicTrackParams", "AppleMusicTrackJobRequest", "BlueskyCommentsParams", "BlueskyCommentsJobRequest", "BlueskyPostParams", "BlueskyPostJobRequest", "BlueskyPostsParams", "BlueskyPostsJobRequest", "BlueskyProfileParams", "BlueskyProfileJobRequest", "BlueskySearchPostsParams", "BlueskySearchPostsJobRequest", "CosmosCollectionParams", "CosmosCollectionJobRequest", "CosmosCollectionPostsParams", "CosmosCollectionPostsJobRequest", "CosmosCollectionsParams", "CosmosCollectionsJobRequest", "CosmosPostParams", "CosmosPostJobRequest", "CosmosPostsParams", "CosmosPostsJobRequest", "CosmosProfileParams", "CosmosProfileJobRequest", "CosmosSearchPostsParams", "CosmosSearchPostsJobRequest", "FacebookAdParams", "FacebookAdJobRequest", "FacebookAdTranscriptParams", "FacebookAdTranscriptJobRequest", "FacebookAdsParams", "FacebookAdsJobRequest", "FacebookAdvertiserParams", "FacebookAdvertiserJobRequest", "FacebookCommentsParams", "FacebookCommentsJobRequest", "FacebookEngagementParams", "FacebookEngagementJobRequest", "FacebookEventParams", "FacebookEventJobRequest", "FacebookEventsParams", "FacebookEventsJobRequest", "FacebookGroupParams", "FacebookGroupJobRequest", "FacebookGroupPostsParams", "FacebookGroupPostsJobRequest", "FacebookListingParams", "FacebookListingJobRequest", "FacebookPhotosParams", "FacebookPhotosJobRequest", "FacebookPlaceEventsParams", "FacebookPlaceEventsJobRequest", "FacebookPostParams", "FacebookPostJobRequest", "FacebookPostsParams", "FacebookPostsJobRequest", "FacebookProfileParams", "FacebookProfileJobRequest", "FacebookReelsParams", "FacebookReelsJobRequest", "FacebookRepliesParams", "FacebookRepliesJobRequest", "FacebookSearchAdsParams", "FacebookSearchAdsJobRequest", "FacebookSearchAdvertisersParams", "FacebookSearchAdvertisersJobRequest", "FacebookSearchEventsParams", "FacebookSearchEventsJobRequest", "FacebookSearchGroupsParams", "FacebookSearchGroupsJobRequest", "FacebookSearchListingsParams", "FacebookSearchListingsJobRequest", "FacebookSearchPlacesParams", "FacebookSearchPlacesJobRequest", "FacebookSearchPostsParams", "FacebookSearchPostsJobRequest", "FacebookSearchProfilesParams", "FacebookSearchProfilesJobRequest", "FacebookTranscriptParams", "FacebookTranscriptJobRequest", "GitHubActivityParams", "GitHubActivityJobRequest", "GitHubContributionsParams", "GitHubContributionsJobRequest", "GitHubFollowersParams", "GitHubFollowersJobRequest", "GitHubFollowingParams", "GitHubFollowingJobRequest", "GitHubIssueParams", "GitHubIssueJobRequest", "GitHubIssueCommentsParams", "GitHubIssueCommentsJobRequest", "GitHubIssuesParams", "GitHubIssuesJobRequest", "GitHubPinnedRepositoriesParams", "GitHubPinnedRepositoriesJobRequest", "GitHubProfileParams", "GitHubProfileJobRequest", "GitHubProfilePullRequestsParams", "GitHubProfilePullRequestsJobRequest", "GitHubReadmeParams", "GitHubReadmeJobRequest", "GitHubReleasesParams", "GitHubReleasesJobRequest", "GitHubRepositoriesParams", "GitHubRepositoriesJobRequest", "GitHubRepositoryParams", "GitHubRepositoryJobRequest", "GitHubRepositoryContributorsParams", "GitHubRepositoryContributorsJobRequest", "GitHubSearchIssuesParams", "GitHubSearchIssuesJobRequest", "GitHubSearchProfilesParams", "GitHubSearchProfilesJobRequest", "GitHubSearchRepositoriesParams", "GitHubSearchRepositoriesJobRequest", "GitHubTrendingProfilesParams", "GitHubTrendingProfilesJobRequest", "GitHubTrendingRepositoriesParams", "GitHubTrendingRepositoriesJobRequest", "GoogleAdParams", "GoogleAdJobRequest", "GoogleAdsParams", "GoogleAdsJobRequest", "GoogleAdvertiserParams", "GoogleAdvertiserJobRequest", "GoogleSearchAdsParams", "GoogleSearchAdsJobRequest", "GoogleSearchAdvertisersParams", "GoogleSearchAdvertisersJobRequest", "GoogleSearchSuggestionsParams", "GoogleSearchSuggestionsJobRequest", "HackerNewsCommentParams", "HackerNewsCommentJobRequest", "HackerNewsCommentsParams", "HackerNewsCommentsJobRequest", "HackerNewsFeedStoriesParams", "HackerNewsFeedStoriesJobRequest", "HackerNewsSearchCommentsParams", "HackerNewsSearchCommentsJobRequest", "HackerNewsSearchStoriesParams", "HackerNewsSearchStoriesJobRequest", "HackerNewsStoryParams", "HackerNewsStoryJobRequest", "HackerNewsUserParams", "HackerNewsUserJobRequest", "HackerNewsUserCommentsParams", "HackerNewsUserCommentsJobRequest", "HackerNewsUserFavoritesParams", "HackerNewsUserFavoritesJobRequest", "HackerNewsUserStoriesParams", "HackerNewsUserStoriesJobRequest", "HackerNewsWhoishiringJobsParams", "HackerNewsWhoishiringJobsJobRequest", "InstagramCommentParams", "InstagramCommentJobRequest", "InstagramCommentsParams", "InstagramCommentsJobRequest", "InstagramEmbedParams", "InstagramEmbedJobRequest", "InstagramEngagementParams", "InstagramEngagementJobRequest", "InstagramHashtagParams", "InstagramHashtagJobRequest", "InstagramHashtagPostsParams", "InstagramHashtagPostsJobRequest", "InstagramHighlightsParams", "InstagramHighlightsJobRequest", "InstagramPlaceParams", "InstagramPlaceJobRequest", "InstagramPlacePostsParams", "InstagramPlacePostsJobRequest", "InstagramPlaylistStoriesParams", "InstagramPlaylistStoriesJobRequest", "InstagramPopularTrendsParams", "InstagramPopularTrendsJobRequest", "InstagramPostParams", "InstagramPostJobRequest", "InstagramPostsParams", "InstagramPostsJobRequest", "InstagramProfileParams", "InstagramProfileJobRequest", "InstagramReelsParams", "InstagramReelsJobRequest", "InstagramSearchHashtagsParams", "InstagramSearchHashtagsJobRequest", "InstagramSearchPlacesParams", "InstagramSearchPlacesJobRequest", "InstagramSearchPostsParams", "InstagramSearchPostsJobRequest", "InstagramSearchProfilesParams", "InstagramSearchProfilesJobRequest", "InstagramSearchSoundsParams", "InstagramSearchSoundsJobRequest", "InstagramSearchSuggestionsParams", "InstagramSearchSuggestionsJobRequest", "InstagramSimilarProfilesParams", "InstagramSimilarProfilesJobRequest", "InstagramSoundParams", "InstagramSoundJobRequest", "InstagramSoundPostsParams", "InstagramSoundPostsJobRequest", "InstagramStoryParams", "InstagramStoryJobRequest", "InstagramTopicParams", "InstagramTopicJobRequest", "InstagramTranscriptParams", "InstagramTranscriptJobRequest", "InstagramTrendingPostsParams", "InstagramTrendingPostsJobRequest", "InstagramUsernameParams", "InstagramUsernameJobRequest", "KickPostParams", "KickPostJobRequest", "KickTranscriptParams", "KickTranscriptJobRequest", "KomiPageParams", "KomiPageJobRequest", "KwaiPostParams", "KwaiPostJobRequest", "KwaiPostsParams", "KwaiPostsJobRequest", "KwaiProfileParams", "KwaiProfileJobRequest", "LnkBioProfileParams", "LnkBioProfileJobRequest", "LinkedInAdParams", "LinkedInAdJobRequest", "LinkedInCommentsParams", "LinkedInCommentsJobRequest", "LinkedInEmployeesParams", "LinkedInEmployeesJobRequest", "LinkedInEngagementParams", "LinkedInEngagementJobRequest", "LinkedInFollowingParams", "LinkedInFollowingJobRequest", "LinkedInJobParams", "LinkedInJobJobRequest", "LinkedInJobRelatedJobsParams", "LinkedInJobRelatedJobsJobRequest", "LinkedInJobsParams", "LinkedInJobsJobRequest", "LinkedInLikedPostsParams", "LinkedInLikedPostsJobRequest", "LinkedInPostParams", "LinkedInPostJobRequest", "LinkedInPostReactionsParams", "LinkedInPostReactionsJobRequest", "LinkedInPostRepostsParams", "LinkedInPostRepostsJobRequest", "LinkedInPostsParams", "LinkedInPostsJobRequest", "LinkedInProfileParams", "LinkedInProfileJobRequest", "LinkedInProfileCommentsParams", "LinkedInProfileCommentsJobRequest", "LinkedInProfileGroupsParams", "LinkedInProfileGroupsJobRequest", "LinkedInSearchAdsParams", "LinkedInSearchAdsJobRequest", "LinkedInSearchJobsParams", "LinkedInSearchJobsJobRequest", "LinkedInSearchPostsParams", "LinkedInSearchPostsJobRequest", "LinkedInSearchProfilesParams", "LinkedInSearchProfilesJobRequest", "LinkedInTranscriptParams", "LinkedInTranscriptJobRequest", "LinkmeProfileParams", "LinkmeProfileJobRequest", "LinktreeProfileParams", "LinktreeProfileJobRequest", "PillarPageParams", "PillarPageJobRequest", "PinterestBoardParams", "PinterestBoardJobRequest", "PinterestBoardPinsParams", "PinterestBoardPinsJobRequest", "PinterestBoardsParams", "PinterestBoardsJobRequest", "PinterestPinParams", "PinterestPinJobRequest", "PinterestPinsParams", "PinterestPinsJobRequest", "PinterestProfileParams", "PinterestProfileJobRequest", "PinterestSearchPinsParams", "PinterestSearchPinsJobRequest", "PinterestTopTrendsParams", "PinterestTopTrendsJobRequest", "PinterestTopicParams", "PinterestTopicJobRequest", "PinterestWebPageParams", "PinterestWebPageJobRequest", "RedditCommentsParams", "RedditCommentsJobRequest", "RedditEngagementParams", "RedditEngagementJobRequest", "RedditPostParams", "RedditPostJobRequest", "RedditPostsParams", "RedditPostsJobRequest", "RedditProfileParams", "RedditProfileJobRequest", "RedditProfileCommentsParams", "RedditProfileCommentsJobRequest", "RedditSearchCommentsParams", "RedditSearchCommentsJobRequest", "RedditSearchPostsParams", "RedditSearchPostsJobRequest", "RedditSearchProfilesParams", "RedditSearchProfilesJobRequest", "RedditSearchSubredditsParams", "RedditSearchSubredditsJobRequest", "RedditSubredditParams", "RedditSubredditJobRequest", "RedditSubredditPostsParams", "RedditSubredditPostsJobRequest", "RedditTranscriptParams", "RedditTranscriptJobRequest", "RumbleCommentsParams", "RumbleCommentsJobRequest", "RumbleEngagementParams", "RumbleEngagementJobRequest", "RumblePostParams", "RumblePostJobRequest", "RumblePostsParams", "RumblePostsJobRequest", "RumbleProfileParams", "RumbleProfileJobRequest", "RumbleSearchPostsParams", "RumbleSearchPostsJobRequest", "RumbleTranscriptParams", "RumbleTranscriptJobRequest", "SnapchatCommentsParams", "SnapchatCommentsJobRequest", "SnapchatProfileParams", "SnapchatProfileJobRequest", "SnapchatSpotlightParams", "SnapchatSpotlightJobRequest", "SoundCloudArtistParams", "SoundCloudArtistJobRequest", "SoundCloudTrackParams", "SoundCloudTrackJobRequest", "SoundCloudTracksParams", "SoundCloudTracksJobRequest", "SpotifyAlbumParams", "SpotifyAlbumJobRequest", "SpotifyArtistParams", "SpotifyArtistJobRequest", "SpotifyPlaylistParams", "SpotifyPlaylistJobRequest", "SpotifyPlaylistTracksParams", "SpotifyPlaylistTracksJobRequest", "SpotifyPodcastParams", "SpotifyPodcastJobRequest", "SpotifyPodcastEpisodesParams", "SpotifyPodcastEpisodesJobRequest", "SpotifySearchAlbumsParams", "SpotifySearchAlbumsJobRequest", "SpotifySearchArtistsParams", "SpotifySearchArtistsJobRequest", "SpotifySearchPlaylistsParams", "SpotifySearchPlaylistsJobRequest", "SpotifySearchPodcastsParams", "SpotifySearchPodcastsJobRequest", "SpotifySearchTracksParams", "SpotifySearchTracksJobRequest", "SpotifyTrackParams", "SpotifyTrackJobRequest", "TelegramChannelParams", "TelegramChannelJobRequest", "TelegramChannelPostsParams", "TelegramChannelPostsJobRequest", "TelegramPostParams", "TelegramPostJobRequest", "TelegramSearchChannelsParams", "TelegramSearchChannelsJobRequest", "ThreadsCommentsParams", "ThreadsCommentsJobRequest", "ThreadsPostParams", "ThreadsPostJobRequest", "ThreadsPostsParams", "ThreadsPostsJobRequest", "ThreadsProfileParams", "ThreadsProfileJobRequest", "ThreadsSearchPostsParams", "ThreadsSearchPostsJobRequest", "ThreadsSearchProfilesParams", "ThreadsSearchProfilesJobRequest", "TikTokAdParams", "TikTokAdJobRequest", "TikTokCommentParams", "TikTokCommentJobRequest", "TikTokCommentsParams", "TikTokCommentsJobRequest", "TikTokDownloadParams", "TikTokDownloadJobRequest", "TikTokEffectParams", "TikTokEffectJobRequest", "TikTokEffectPostsParams", "TikTokEffectPostsJobRequest", "TikTokEngagementParams", "TikTokEngagementJobRequest", "TikTokFollowersParams", "TikTokFollowersJobRequest", "TikTokFollowingParams", "TikTokFollowingJobRequest", "TikTokHashtagParams", "TikTokHashtagJobRequest", "TikTokHashtagPostsParams", "TikTokHashtagPostsJobRequest", "TikTokLikedPostsParams", "TikTokLikedPostsJobRequest", "TikTokLiveParams", "TikTokLiveJobRequest", "TikTokPlacePostsParams", "TikTokPlacePostsJobRequest", "TikTokPlaylistPostsParams", "TikTokPlaylistPostsJobRequest", "TikTokPlaylistsParams", "TikTokPlaylistsJobRequest", "TikTokPostParams", "TikTokPostJobRequest", "TikTokPostsParams", "TikTokPostsJobRequest", "TikTokProfileParams", "TikTokProfileJobRequest", "TikTokRepliesParams", "TikTokRepliesJobRequest", "TikTokSearchAdsParams", "TikTokSearchAdsJobRequest", "TikTokSearchHashtagsParams", "TikTokSearchHashtagsJobRequest", "TikTokSearchPostsParams", "TikTokSearchPostsJobRequest", "TikTokSearchProfilesParams", "TikTokSearchProfilesJobRequest", "TikTokSearchSoundsParams", "TikTokSearchSoundsJobRequest", "TikTokSearchSuggestionsParams", "TikTokSearchSuggestionsJobRequest", "TikTokSearchTopParams", "TikTokSearchTopJobRequest", "TikTokSoundParams", "TikTokSoundJobRequest", "TikTokSoundPostsParams", "TikTokSoundPostsJobRequest", "TikTokTopAdsParams", "TikTokTopAdsJobRequest", "TikTokTopPostsParams", "TikTokTopPostsJobRequest", "TikTokTranscriptParams", "TikTokTranscriptJobRequest", "TikTokTrendingHashtagsParams", "TikTokTrendingHashtagsJobRequest", "TikTokTrendingPostsParams", "TikTokTrendingPostsJobRequest", "TikTokShopProductParams", "TikTokShopProductJobRequest", "TikTokShopProductsParams", "TikTokShopProductsJobRequest", "TikTokShopReviewsParams", "TikTokShopReviewsJobRequest", "TikTokShopSearchProductsParams", "TikTokShopSearchProductsJobRequest", "TruthSocialPostParams", "TruthSocialPostJobRequest", "TruthSocialPostsParams", "TruthSocialPostsJobRequest", "TruthSocialProfileParams", "TruthSocialProfileJobRequest", "TwitchProfileParams", "TwitchProfileJobRequest", "TwitchScheduleParams", "TwitchScheduleJobRequest", "TwitchTranscriptParams", "TwitchTranscriptJobRequest", "TwitchVideoParams", "TwitchVideoJobRequest", "TwitchVideosParams", "TwitchVideosJobRequest", "XCommentsParams", "XCommentsJobRequest", "XCommunityParams", "XCommunityJobRequest", "XCommunityPostsParams", "XCommunityPostsJobRequest", "XEngagementParams", "XEngagementJobRequest", "XFriendshipParams", "XFriendshipJobRequest", "XListParams", "XListJobRequest", "XListFollowersParams", "XListFollowersJobRequest", "XPostParams", "XPostJobRequest", "XPostsParams", "XPostsJobRequest", "XProfileParams", "XProfileJobRequest", "XProfileMentionsParams", "XProfileMentionsJobRequest", "XSearchCommunitiesParams", "XSearchCommunitiesJobRequest", "XSearchHashtagsParams", "XSearchHashtagsJobRequest", "XSearchPostsParams", "XSearchPostsJobRequest", "XSearchProfilesParams", "XSearchProfilesJobRequest", "XSpaceParams", "XSpaceJobRequest", "XTranscriptParams", "XTranscriptJobRequest", "YouTubeChannelPostsParams", "YouTubeChannelPostsJobRequest", "YouTubeCommentsParams", "YouTubeCommentsJobRequest", "YouTubeDownloadParams", "YouTubeDownloadJobRequest", "YouTubeEngagementParams", "YouTubeEngagementJobRequest", "YouTubeHashtagPostsParams", "YouTubeHashtagPostsJobRequest", "YouTubePlaylistParams", "YouTubePlaylistJobRequest", "YouTubePlaylistPostsParams", "YouTubePlaylistPostsJobRequest", "YouTubePlaylistsParams", "YouTubePlaylistsJobRequest", "YouTubePostParams", "YouTubePostJobRequest", "YouTubePostRelatedPostsParams", "YouTubePostRelatedPostsJobRequest", "YouTubePostsParams", "YouTubePostsJobRequest", "YouTubeProfileParams", "YouTubeProfileJobRequest", "YouTubeRepliesParams", "YouTubeRepliesJobRequest", "YouTubeSearchPlaylistsParams", "YouTubeSearchPlaylistsJobRequest", "YouTubeSearchPostsParams", "YouTubeSearchPostsJobRequest", "YouTubeSearchProfilesParams", "YouTubeSearchProfilesJobRequest", "YouTubeSearchSuggestionsParams", "YouTubeSearchSuggestionsJobRequest", "YouTubeSoundPostsParams", "YouTubeSoundPostsJobRequest", "YouTubeTopPostsParams", "YouTubeTopPostsJobRequest", "YouTubeTranscriptParams", "YouTubeTranscriptJobRequest", "YouTubeTrendingPostsParams", "YouTubeTrendingPostsJobRequest", "JobRequestParam", "EnvelopeMeta", "EnvelopePage", "EnvelopeRouteMeta"]
+__all__ = ["ProfileRef", "ActivityRepository", "ActivityTarget", "ActivityMetrics", "GitHubActivitySpecific", "FandomActivitySpecific", "ActivityPlatformSpecific", "Activity", "Media", "AdCreative", "Range", "MoneyRange", "TikTokAdReachSegment", "TikTokAdCountryTargeting", "TikTokAdTargeting", "TikTokAdSpecific", "GoogleAdServiceImpressions", "GoogleAdRegion", "GoogleAdLocation", "GoogleAdTargetingCriterion", "GoogleAdTargeting", "GoogleAdSpecific", "FacebookAdLocation", "FacebookAdAgeGenderReach", "FacebookAdCountryReach", "FacebookAdTargeting", "FacebookAdAgeGenderShare", "FacebookAdRegionShare", "FacebookAdImpressionShares", "FacebookAdSpecific", "LinkedInAdCountry", "LinkedInAdSegments", "LinkedInAdCriterion", "LinkedInAdTargeting", "LinkedInAdMessage", "LinkedInAdJob", "LinkedInAdEvent", "LinkedInAdDocument", "LinkedInAdCompany", "LinkedInAdSpecific", "AdPlatformSpecific", "Ad", "AlbumCopyright", "AlbumTrackMetrics", "AlbumTrack", "AlbumMetrics", "SoundcloudAlbumMetrics", "SoundcloudAlbumSpecific", "SpotifyAlbumSpecific", "ApplemusicItem", "ApplemusicAlbumSpecific", "AlbumPlatformSpecific", "Album", "CommentMetrics", "TikTokCommentSpecific", "RumbleCommentSpecific", "ThreadsCommentSpecific", "RedditSubredditRef", "RedditCommentPost", "RedditCommentSpecific", "InstagramCommentSpecific", "FacebookReaction", "FacebookCommentSpecific", "BlueskyLinkCard", "PostMetrics", "BlueskyEmbeddedPost", "BlueskyCommentSpecific", "SnapchatCommentSpecific", "GitHubReactions", "GitHubCommentSpecific", "LinkedInCommentPost", "LinkedInCommentSpecific", "HackernewsCommentStory", "HackernewsCommentSpecific", "Link", "XMediaVariant", "ProfileMetrics", "XEmbeddedPost", "XCard", "XPollChoice", "XPoll", "XCommentSpecific", "FandomCommentSpecific", "CommentPlatformSpecific", "Comment", "CommunityRule", "CommunityMetrics", "FacebookCommunitySpecific", "FandomForum", "FandomCommunitySpecific", "RedditCommunitySpecific", "XCommunitySpecific", "CommunityPlatformSpecific", "Community", "ContributionDayMetrics", "ContributionDay", "ContributionCalendarMetrics", "GitHubContributionCalendarSpecific", "ContributionCalendarPlatformSpecific", "ContributionCalendar", "DownloadFile", "TikTokDownloadSpecific", "DownloadPlatformSpecific", "Download", "EffectMetrics", "TikTokEffectSpecific", "EffectPlatformSpecific", "Effect", "EmbedPlatformSpecific", "Embed", "YouTubeProfileSpecific", "InstagramProfileSpecific", "RumbleProfileSpecific", "ThreadsProfileSpecific", "TikTokProfileSpecific", "RedditTrophy", "RedditProfileSpecific", "GoogleRegulatoryID", "GoogleElectionAdvertiser", "GoogleProfileSpecific", "FacebookBusinessPeriod", "FacebookBusinessDay", "FacebookAdminCountry", "FacebookNameChange", "FacebookProfileSpecific", "TruthsocialProfileSpecific", "PillarSocial", "PillarLink", "PillarProduct", "PillarVideo", "PillarChannel", "PillarProfileSpecific", "LinktreeLink", "LinktreeSocialLink", "LinktreeProfileSpecific", "LinkbioSocialLink", "LinkbioProfileSpecific", "LinkmeSocialLink", "LinkmeLinkPlatform", "LinkmeFeaturedLink", "LinkmeProfileSpecific", "XAffiliation", "XProfileSpecific", "LinkedInAddress", "LinkedInLocation", "LinkedInPageRef", "LinkedInPosition", "LinkedInEducation", "LinkedInVolunteering", "LinkedInProject", "LinkedInPublication", "LinkedInHonor", "LinkedInCertification", "LinkedInPatent", "LinkedInCourse", "LinkedInOrganization", "LinkedInLanguage", "LinkedInTestScore", "LinkedInRecommendation", "LinkedInMemberRef", "LinkedInProfileSpecific", "KomiSocialLink", "KomiItemLink", "KomiPageItem", "KomiProfileSpecific", "BlueskyVerification", "BlueskyProfileSpecific", "SoundcloudSocialLink", "SoundcloudProfileSpecific", "SnapchatSnap", "SnapchatStory", "SnapchatHighlight", "SnapchatSpotlightMetrics", "SnapchatSpotlightSummary", "SnapchatProfileSpecific", "KwaiProfileSpecific", "TwitchCategory", "TwitchStream", "TwitchBroadcast", "TwitchTeam", "TwitchProfileSpecific", "TelegramProfileSpecific", "SpotifyTopCity", "SpotifyArtistTrack", "SpotifyRelease", "SpotifyReleases", "SpotifyConcert", "SpotifyPlaylistRef", "SpotifyPinnedItem", "SpotifyProfileSpecific", "ApplemusicProfileSpecific", "PinterestProfileSpecific", "RatingDistribution", "AmazonSellerRatings", "AmazonSellerFeedback", "AmazonSellerBusiness", "AmazonCuration", "AmazonTrendingPick", "AmazonStorefront", "AmazonProfileSpecific", "GithubPopularRepository", "GithubProfileSpecific", "HackernewsProfileSpecific", "CosmosProfileSpecific", "ProfilePlatformSpecific", "Profile", "SoundMetrics", "SoundRef", "TikTokPostLocation", "TikTokPostMusic", "TikTokPostBoard", "TikTokPostSpecific", "YouTubeChapter", "YouTubePollChoice", "YouTubePoll", "YouTubeEmbeddedPost", "YouTubePlaylistRef", "YouTubePostSpecific", "RumbleCaptionTrack", "RumbleFile", "RumblePostSpecific", "InstagramPostLocation", "InstagramLink", "InstagramPostSpecific", "FacebookSharedPost", "FacebookLink", "FacebookPostGroup", "FacebookPostListing", "FacebookPostSpecific", "ThreadsQuotedPost", "ThreadsLink", "ThreadsPostSpecific", "RedditPostSpecific", "TruthsocialPostRef", "TruthsocialGroup", "TruthsocialLink", "TruthsocialPollOption", "TruthsocialPoll", "TruthsocialPostSpecific", "KickCategory", "KickVOD", "KickPostSpecific", "XArticle", "XPostCommunity", "XPostSpecific", "TelegramForward", "TelegramReply", "TelegramReaction", "TelegramLinkPreview", "TelegramPollOption", "TelegramPoll", "TelegramDocument", "TelegramButton", "TelegramPostSpecific", "LinkedInLink", "LinkedInDocument", "LinkedInResharedPost", "LinkedInPostComment", "LinkedInArticleCard", "LinkedInReaction", "LinkedInPostSpecific", "BlueskyPostSpecific", "SoundcloudTranscoding", "SoundcloudPostSpecific", "SnapchatLensCredit", "SnapchatPlaceCredit", "SnapchatPostSpecific", "KwaiTaggedAccount", "KwaiPlace", "KwaiDuetSource", "KwaiPostSpecific", "TwitchChapter", "TwitchSourceVideo", "TwitchRendition", "TwitchPostSpecific", "SpotifyCredit", "SpotifyPostSpecific", "ApplemusicPostSpecific", "PinterestBoardRef", "PinterestPostSpecific", "AmazonProductRef", "AmazonCaptionTrack", "AmazonPostSpecific", "HackernewsPollOption", "HackernewsPostSpecific", "CosmosSourceAuthor", "CosmosProduct", "CosmosPostSpecific", "FandomForumRef", "FandomPageRef", "FandomPollAnswer", "FandomPoll", "FandomPostSpecific", "PostPlatformSpecific", "Post", "EngagementPost", "EngagementFormat", "EngagementMetrics", "EngagementPlatformSpecific", "Engagement", "PlaceRef", "EventMetrics", "FacebookEventMetrics", "FacebookEventSpecific", "EventPlatformSpecific", "ScheduledEvent", "HashtagMetrics", "TikTokHashtagTrendPoint", "TikTokHashtagSpecific", "InstagramHashtagSpecific", "YouTubeHashtagSpecific", "ThreadsHashtagSpecific", "HashtagPlatformSpecific", "Hashtag", "RepositoryRef", "IssueMilestone", "IssueMetrics", "GitHubIssueSpecific", "IssuePlatformSpecific", "Issue", "JobPostingLocation", "JobPostingSalary", "JobPostingMetrics", "LinkedInJobPostingSpecific", "HackernewsJobThread", "HackernewsJobPostingSpecific", "JobPostingPlatformSpecific", "JobPosting", "LiveStream", "LiveMetrics", "TikTokLiveSpecific", "TwitchScheduleBreak", "TwitchLiveSpecific", "XLiveMetrics", "XLiveSpecific", "LivePlatformSpecific", "Live", "OfferShipping", "OfferMetrics", "AmazonOfferSpecific", "OfferPlatformSpecific", "Offer", "PlaceMetrics", "TikTokPlaceSpecific", "InstagramPlaceSpecific", "FacebookPlaceSpecific", "PlacePlatformSpecific", "Place", "PlaylistMetrics", "YouTubePlaylistSpecific", "SpotifyPlaylistSpecific", "ApplemusicPlaylistSpecific", "PinterestPlaylistSpecific", "AmazonPlaylistSpecific", "XPlaylistSpecific", "CosmosPlaylistSpecific", "PlaylistPlatformSpecific", "Playlist", "PodcastMetrics", "PodcastPlatformSpecific", "Podcast", "ProductAttribute", "ProductShipping", "AmazonContributor", "AmazonProductMetrics", "AmazonCategory", "AmazonRank", "ProductVariantOption", "ProductVariant", "AmazonDeal", "AmazonProductSpecific", "FacebookProductSpecific", "TikTokShopProductMetrics", "TikTokShopShopMetrics", "TikTokShopShop", "TikTokShopProductSpecific", "ProductPlatformSpecific", "Product", "ReadmePlatformSpecific", "Readme", "XRelationshipSpecific", "RelationshipPlatformSpecific", "Relationship", "ReleaseAssetMetrics", "ReleaseAsset", "ReleaseMetrics", "GitHubReleaseSpecific", "ReleasePlatformSpecific", "Release", "RepositoryLicense", "RepositoryMetrics", "GitHubRepositorySpecific", "RepositoryPlatformSpecific", "Repository", "ReviewMetrics", "ReviewPlatformSpecific", "Review", "StreamingLink", "TikTokMatchedSong", "TikTokSoundSpecific", "InstagramSoundSourcePost", "InstagramSoundSpecific", "SoundPlatformSpecific", "Sound", "HashtagRef", "TikTokSuggestionSpecific", "InstagramSuggestionSpecific", "GoogleSuggestionSpecific", "YouTubeSuggestionEntity", "YouTubeSuggestionSpecific", "SuggestionPlatformSpecific", "Suggestion", "InstagramTopicSpecific", "PinterestTopicRef", "PinterestRefinement", "PinterestTopicSpecific", "TopicPlatformSpecific", "Topic", "Segment", "RedditTranscriptSpecific", "RumbleTranscriptSpecific", "XTranscriptSpecific", "TranscriptPlatformSpecific", "Transcript", "GoogleTrendMetrics", "TrendPoint", "GoogleTrendSpecific", "PinterestTrendSpecific", "InstagramTrendMetrics", "InstagramTrendSpecific", "TrendPlatformSpecific", "Trend", "UsernamePlatformSpecific", "Username", "WebPageMetrics", "WebPagePlatformSpecific", "WebPage", "ProfileSummary", "PostSummary", "HashtagSummary", "SoundSummary", "PlaceSummary", "CommunitySummary", "WebResultDetails", "FacebookWebResultSpecific", "LinkedInWebResultSpecific", "WebResultPlatformSpecific", "WebResult", "WikiRef", "WikiSection", "FandomLanguageLink", "FandomInfoboxImage", "FandomInfoboxField", "FandomInfobox", "FandomWikiFile", "FandomWikiPageSpecific", "WikiPagePlatformSpecific", "WikiPage", "InputRef", "Warning", "ResponseMeta", "PageInfo", "RouteMeta", "SpendLimitState", "APIKey", "Account", "UsageLatencyBucket", "UsageLatency", "UsageResult", "UsageBucket", "UsageRateBucket", "CreditTransaction", "CheckoutSession", "Subscription", "PaymentMethodSummary", "AutoTopupCharge", "AutoTopup", "Purchase", "PurchaseReceipt", "ResponseBodyState", "RequestLogError", "RequestLogEntry", "RequestResponse", "APIKeyCreated", "APIKeyRef", "APIKeyRevoked", "JobRequestCounts", "JobCredits", "Job", "ResultEnvelope", "ErrorDetail", "JobResult", "JobWaitResults", "WebhookEndpoint", "Deleted", "Event", "WebhookDelivery", "NotificationPreference", "NotificationPreferences", "JobEventData", "CreditsLowData", "CreditsDepletedData", "PlanEventData", "EventSpendLimit", "SpendLimitReachedData", "APIKeyEventData", "WebhookTestData", "SpendLimitParam", "NotificationPreferenceUpdateParam", "AmazonDealProductsParams", "AmazonDealProductsJobRequest", "AmazonOffersParams", "AmazonOffersJobRequest", "AmazonProductParams", "AmazonProductJobRequest", "AmazonReviewsParams", "AmazonReviewsJobRequest", "AmazonSearchProductsParams", "AmazonSearchProductsJobRequest", "AmazonSellerParams", "AmazonSellerJobRequest", "AmazonShopParams", "AmazonShopJobRequest", "AmazonShopListsParams", "AmazonShopListsJobRequest", "AmazonShopPostsParams", "AmazonShopPostsJobRequest", "AmazonTopProductsParams", "AmazonTopProductsJobRequest", "AppleMusicAlbumParams", "AppleMusicAlbumJobRequest", "AppleMusicArtistParams", "AppleMusicArtistJobRequest", "AppleMusicSearchAlbumsParams", "AppleMusicSearchAlbumsJobRequest", "AppleMusicSearchArtistsParams", "AppleMusicSearchArtistsJobRequest", "AppleMusicSearchPlaylistsParams", "AppleMusicSearchPlaylistsJobRequest", "AppleMusicSearchTracksParams", "AppleMusicSearchTracksJobRequest", "AppleMusicTopAlbumsParams", "AppleMusicTopAlbumsJobRequest", "AppleMusicTopPlaylistsParams", "AppleMusicTopPlaylistsJobRequest", "AppleMusicTopTracksParams", "AppleMusicTopTracksJobRequest", "AppleMusicTrackParams", "AppleMusicTrackJobRequest", "BlueskyCommentsParams", "BlueskyCommentsJobRequest", "BlueskyPostParams", "BlueskyPostJobRequest", "BlueskyPostsParams", "BlueskyPostsJobRequest", "BlueskyProfileParams", "BlueskyProfileJobRequest", "BlueskySearchPostsParams", "BlueskySearchPostsJobRequest", "CosmosCollectionParams", "CosmosCollectionJobRequest", "CosmosCollectionPostsParams", "CosmosCollectionPostsJobRequest", "CosmosCollectionsParams", "CosmosCollectionsJobRequest", "CosmosPostParams", "CosmosPostJobRequest", "CosmosPostsParams", "CosmosPostsJobRequest", "CosmosProfileParams", "CosmosProfileJobRequest", "CosmosSearchPostsParams", "CosmosSearchPostsJobRequest", "FacebookAdParams", "FacebookAdJobRequest", "FacebookAdTranscriptParams", "FacebookAdTranscriptJobRequest", "FacebookAdsParams", "FacebookAdsJobRequest", "FacebookAdvertiserParams", "FacebookAdvertiserJobRequest", "FacebookCommentsParams", "FacebookCommentsJobRequest", "FacebookEngagementParams", "FacebookEngagementJobRequest", "FacebookEventParams", "FacebookEventJobRequest", "FacebookEventsParams", "FacebookEventsJobRequest", "FacebookGroupParams", "FacebookGroupJobRequest", "FacebookGroupPostsParams", "FacebookGroupPostsJobRequest", "FacebookListingParams", "FacebookListingJobRequest", "FacebookPhotosParams", "FacebookPhotosJobRequest", "FacebookPlaceEventsParams", "FacebookPlaceEventsJobRequest", "FacebookPostParams", "FacebookPostJobRequest", "FacebookPostsParams", "FacebookPostsJobRequest", "FacebookProfileParams", "FacebookProfileJobRequest", "FacebookReelsParams", "FacebookReelsJobRequest", "FacebookRepliesParams", "FacebookRepliesJobRequest", "FacebookSearchAdsParams", "FacebookSearchAdsJobRequest", "FacebookSearchAdvertisersParams", "FacebookSearchAdvertisersJobRequest", "FacebookSearchEventsParams", "FacebookSearchEventsJobRequest", "FacebookSearchGroupsParams", "FacebookSearchGroupsJobRequest", "FacebookSearchListingsParams", "FacebookSearchListingsJobRequest", "FacebookSearchPlacesParams", "FacebookSearchPlacesJobRequest", "FacebookSearchPostsParams", "FacebookSearchPostsJobRequest", "FacebookSearchProfilesParams", "FacebookSearchProfilesJobRequest", "FacebookTranscriptParams", "FacebookTranscriptJobRequest", "FandomCommentsParams", "FandomCommentsJobRequest", "FandomPostParams", "FandomPostJobRequest", "FandomSearchWikiPagesParams", "FandomSearchWikiPagesJobRequest", "FandomWikiParams", "FandomWikiJobRequest", "FandomWikiActivityParams", "FandomWikiActivityJobRequest", "FandomWikiPageParams", "FandomWikiPageJobRequest", "FandomWikiPageCommentsParams", "FandomWikiPageCommentsJobRequest", "FandomWikiPagesParams", "FandomWikiPagesJobRequest", "FandomWikiPostsParams", "FandomWikiPostsJobRequest", "FandomWikiRecentPostsParams", "FandomWikiRecentPostsJobRequest", "GitHubActivityParams", "GitHubActivityJobRequest", "GitHubContributionsParams", "GitHubContributionsJobRequest", "GitHubFollowersParams", "GitHubFollowersJobRequest", "GitHubFollowingParams", "GitHubFollowingJobRequest", "GitHubIssueParams", "GitHubIssueJobRequest", "GitHubIssueCommentsParams", "GitHubIssueCommentsJobRequest", "GitHubIssuesParams", "GitHubIssuesJobRequest", "GitHubPinnedRepositoriesParams", "GitHubPinnedRepositoriesJobRequest", "GitHubProfileParams", "GitHubProfileJobRequest", "GitHubProfilePullRequestsParams", "GitHubProfilePullRequestsJobRequest", "GitHubReadmeParams", "GitHubReadmeJobRequest", "GitHubReleasesParams", "GitHubReleasesJobRequest", "GitHubRepositoriesParams", "GitHubRepositoriesJobRequest", "GitHubRepositoryParams", "GitHubRepositoryJobRequest", "GitHubRepositoryContributorsParams", "GitHubRepositoryContributorsJobRequest", "GitHubSearchIssuesParams", "GitHubSearchIssuesJobRequest", "GitHubSearchProfilesParams", "GitHubSearchProfilesJobRequest", "GitHubSearchRepositoriesParams", "GitHubSearchRepositoriesJobRequest", "GitHubTrendingProfilesParams", "GitHubTrendingProfilesJobRequest", "GitHubTrendingRepositoriesParams", "GitHubTrendingRepositoriesJobRequest", "GoogleAdParams", "GoogleAdJobRequest", "GoogleAdsParams", "GoogleAdsJobRequest", "GoogleAdvertiserParams", "GoogleAdvertiserJobRequest", "GoogleSearchAdsParams", "GoogleSearchAdsJobRequest", "GoogleSearchAdvertisersParams", "GoogleSearchAdvertisersJobRequest", "GoogleSearchSuggestionsParams", "GoogleSearchSuggestionsJobRequest", "HackerNewsCommentParams", "HackerNewsCommentJobRequest", "HackerNewsCommentsParams", "HackerNewsCommentsJobRequest", "HackerNewsFeedStoriesParams", "HackerNewsFeedStoriesJobRequest", "HackerNewsSearchCommentsParams", "HackerNewsSearchCommentsJobRequest", "HackerNewsSearchStoriesParams", "HackerNewsSearchStoriesJobRequest", "HackerNewsStoryParams", "HackerNewsStoryJobRequest", "HackerNewsUserParams", "HackerNewsUserJobRequest", "HackerNewsUserCommentsParams", "HackerNewsUserCommentsJobRequest", "HackerNewsUserFavoritesParams", "HackerNewsUserFavoritesJobRequest", "HackerNewsUserStoriesParams", "HackerNewsUserStoriesJobRequest", "HackerNewsWhoishiringJobsParams", "HackerNewsWhoishiringJobsJobRequest", "InstagramCommentParams", "InstagramCommentJobRequest", "InstagramCommentsParams", "InstagramCommentsJobRequest", "InstagramEmbedParams", "InstagramEmbedJobRequest", "InstagramEngagementParams", "InstagramEngagementJobRequest", "InstagramHashtagParams", "InstagramHashtagJobRequest", "InstagramHashtagPostsParams", "InstagramHashtagPostsJobRequest", "InstagramHighlightsParams", "InstagramHighlightsJobRequest", "InstagramPlaceParams", "InstagramPlaceJobRequest", "InstagramPlacePostsParams", "InstagramPlacePostsJobRequest", "InstagramPlaylistStoriesParams", "InstagramPlaylistStoriesJobRequest", "InstagramPopularTrendsParams", "InstagramPopularTrendsJobRequest", "InstagramPostParams", "InstagramPostJobRequest", "InstagramPostsParams", "InstagramPostsJobRequest", "InstagramProfileParams", "InstagramProfileJobRequest", "InstagramReelsParams", "InstagramReelsJobRequest", "InstagramSearchHashtagsParams", "InstagramSearchHashtagsJobRequest", "InstagramSearchPlacesParams", "InstagramSearchPlacesJobRequest", "InstagramSearchPostsParams", "InstagramSearchPostsJobRequest", "InstagramSearchProfilesParams", "InstagramSearchProfilesJobRequest", "InstagramSearchSoundsParams", "InstagramSearchSoundsJobRequest", "InstagramSearchSuggestionsParams", "InstagramSearchSuggestionsJobRequest", "InstagramSimilarProfilesParams", "InstagramSimilarProfilesJobRequest", "InstagramSoundParams", "InstagramSoundJobRequest", "InstagramSoundPostsParams", "InstagramSoundPostsJobRequest", "InstagramStoryParams", "InstagramStoryJobRequest", "InstagramTopicParams", "InstagramTopicJobRequest", "InstagramTranscriptParams", "InstagramTranscriptJobRequest", "InstagramTrendingPostsParams", "InstagramTrendingPostsJobRequest", "InstagramUsernameParams", "InstagramUsernameJobRequest", "KickPostParams", "KickPostJobRequest", "KickTranscriptParams", "KickTranscriptJobRequest", "KomiPageParams", "KomiPageJobRequest", "KwaiPostParams", "KwaiPostJobRequest", "KwaiPostsParams", "KwaiPostsJobRequest", "KwaiProfileParams", "KwaiProfileJobRequest", "LnkBioProfileParams", "LnkBioProfileJobRequest", "LinkedInAdParams", "LinkedInAdJobRequest", "LinkedInCommentsParams", "LinkedInCommentsJobRequest", "LinkedInEmployeesParams", "LinkedInEmployeesJobRequest", "LinkedInEngagementParams", "LinkedInEngagementJobRequest", "LinkedInFollowingParams", "LinkedInFollowingJobRequest", "LinkedInJobParams", "LinkedInJobJobRequest", "LinkedInJobRelatedJobsParams", "LinkedInJobRelatedJobsJobRequest", "LinkedInJobsParams", "LinkedInJobsJobRequest", "LinkedInLikedPostsParams", "LinkedInLikedPostsJobRequest", "LinkedInPostParams", "LinkedInPostJobRequest", "LinkedInPostReactionsParams", "LinkedInPostReactionsJobRequest", "LinkedInPostRepostsParams", "LinkedInPostRepostsJobRequest", "LinkedInPostsParams", "LinkedInPostsJobRequest", "LinkedInProfileParams", "LinkedInProfileJobRequest", "LinkedInProfileCommentsParams", "LinkedInProfileCommentsJobRequest", "LinkedInProfileGroupsParams", "LinkedInProfileGroupsJobRequest", "LinkedInSearchAdsParams", "LinkedInSearchAdsJobRequest", "LinkedInSearchJobsParams", "LinkedInSearchJobsJobRequest", "LinkedInSearchPostsParams", "LinkedInSearchPostsJobRequest", "LinkedInSearchProfilesParams", "LinkedInSearchProfilesJobRequest", "LinkedInTranscriptParams", "LinkedInTranscriptJobRequest", "LinkmeProfileParams", "LinkmeProfileJobRequest", "LinktreeProfileParams", "LinktreeProfileJobRequest", "PillarPageParams", "PillarPageJobRequest", "PinterestBoardParams", "PinterestBoardJobRequest", "PinterestBoardPinsParams", "PinterestBoardPinsJobRequest", "PinterestBoardsParams", "PinterestBoardsJobRequest", "PinterestPinParams", "PinterestPinJobRequest", "PinterestPinsParams", "PinterestPinsJobRequest", "PinterestProfileParams", "PinterestProfileJobRequest", "PinterestSearchPinsParams", "PinterestSearchPinsJobRequest", "PinterestTopTrendsParams", "PinterestTopTrendsJobRequest", "PinterestTopicParams", "PinterestTopicJobRequest", "PinterestWebPageParams", "PinterestWebPageJobRequest", "RedditCommentsParams", "RedditCommentsJobRequest", "RedditEngagementParams", "RedditEngagementJobRequest", "RedditPostParams", "RedditPostJobRequest", "RedditPostsParams", "RedditPostsJobRequest", "RedditProfileParams", "RedditProfileJobRequest", "RedditProfileCommentsParams", "RedditProfileCommentsJobRequest", "RedditSearchCommentsParams", "RedditSearchCommentsJobRequest", "RedditSearchPostsParams", "RedditSearchPostsJobRequest", "RedditSearchProfilesParams", "RedditSearchProfilesJobRequest", "RedditSearchSubredditsParams", "RedditSearchSubredditsJobRequest", "RedditSubredditParams", "RedditSubredditJobRequest", "RedditSubredditPostsParams", "RedditSubredditPostsJobRequest", "RedditTranscriptParams", "RedditTranscriptJobRequest", "RumbleCommentsParams", "RumbleCommentsJobRequest", "RumbleEngagementParams", "RumbleEngagementJobRequest", "RumblePostParams", "RumblePostJobRequest", "RumblePostsParams", "RumblePostsJobRequest", "RumbleProfileParams", "RumbleProfileJobRequest", "RumbleSearchPostsParams", "RumbleSearchPostsJobRequest", "RumbleTranscriptParams", "RumbleTranscriptJobRequest", "SnapchatCommentsParams", "SnapchatCommentsJobRequest", "SnapchatProfileParams", "SnapchatProfileJobRequest", "SnapchatSpotlightParams", "SnapchatSpotlightJobRequest", "SoundCloudArtistParams", "SoundCloudArtistJobRequest", "SoundCloudTrackParams", "SoundCloudTrackJobRequest", "SoundCloudTracksParams", "SoundCloudTracksJobRequest", "SpotifyAlbumParams", "SpotifyAlbumJobRequest", "SpotifyArtistParams", "SpotifyArtistJobRequest", "SpotifyPlaylistParams", "SpotifyPlaylistJobRequest", "SpotifyPlaylistTracksParams", "SpotifyPlaylistTracksJobRequest", "SpotifyPodcastParams", "SpotifyPodcastJobRequest", "SpotifyPodcastEpisodesParams", "SpotifyPodcastEpisodesJobRequest", "SpotifySearchAlbumsParams", "SpotifySearchAlbumsJobRequest", "SpotifySearchArtistsParams", "SpotifySearchArtistsJobRequest", "SpotifySearchPlaylistsParams", "SpotifySearchPlaylistsJobRequest", "SpotifySearchPodcastsParams", "SpotifySearchPodcastsJobRequest", "SpotifySearchTracksParams", "SpotifySearchTracksJobRequest", "SpotifyTrackParams", "SpotifyTrackJobRequest", "TelegramChannelParams", "TelegramChannelJobRequest", "TelegramChannelPostsParams", "TelegramChannelPostsJobRequest", "TelegramPostParams", "TelegramPostJobRequest", "TelegramSearchChannelsParams", "TelegramSearchChannelsJobRequest", "ThreadsCommentsParams", "ThreadsCommentsJobRequest", "ThreadsPostParams", "ThreadsPostJobRequest", "ThreadsPostsParams", "ThreadsPostsJobRequest", "ThreadsProfileParams", "ThreadsProfileJobRequest", "ThreadsSearchPostsParams", "ThreadsSearchPostsJobRequest", "ThreadsSearchProfilesParams", "ThreadsSearchProfilesJobRequest", "TikTokAdParams", "TikTokAdJobRequest", "TikTokCommentParams", "TikTokCommentJobRequest", "TikTokCommentsParams", "TikTokCommentsJobRequest", "TikTokDownloadParams", "TikTokDownloadJobRequest", "TikTokEffectParams", "TikTokEffectJobRequest", "TikTokEffectPostsParams", "TikTokEffectPostsJobRequest", "TikTokEngagementParams", "TikTokEngagementJobRequest", "TikTokFollowersParams", "TikTokFollowersJobRequest", "TikTokFollowingParams", "TikTokFollowingJobRequest", "TikTokHashtagParams", "TikTokHashtagJobRequest", "TikTokHashtagPostsParams", "TikTokHashtagPostsJobRequest", "TikTokLikedPostsParams", "TikTokLikedPostsJobRequest", "TikTokLiveParams", "TikTokLiveJobRequest", "TikTokPlacePostsParams", "TikTokPlacePostsJobRequest", "TikTokPlaylistPostsParams", "TikTokPlaylistPostsJobRequest", "TikTokPlaylistsParams", "TikTokPlaylistsJobRequest", "TikTokPostParams", "TikTokPostJobRequest", "TikTokPostsParams", "TikTokPostsJobRequest", "TikTokProfileParams", "TikTokProfileJobRequest", "TikTokRepliesParams", "TikTokRepliesJobRequest", "TikTokSearchAdsParams", "TikTokSearchAdsJobRequest", "TikTokSearchHashtagsParams", "TikTokSearchHashtagsJobRequest", "TikTokSearchPostsParams", "TikTokSearchPostsJobRequest", "TikTokSearchProfilesParams", "TikTokSearchProfilesJobRequest", "TikTokSearchSoundsParams", "TikTokSearchSoundsJobRequest", "TikTokSearchSuggestionsParams", "TikTokSearchSuggestionsJobRequest", "TikTokSearchTopParams", "TikTokSearchTopJobRequest", "TikTokSoundParams", "TikTokSoundJobRequest", "TikTokSoundPostsParams", "TikTokSoundPostsJobRequest", "TikTokTopAdsParams", "TikTokTopAdsJobRequest", "TikTokTopPostsParams", "TikTokTopPostsJobRequest", "TikTokTranscriptParams", "TikTokTranscriptJobRequest", "TikTokTrendingHashtagsParams", "TikTokTrendingHashtagsJobRequest", "TikTokTrendingPostsParams", "TikTokTrendingPostsJobRequest", "TikTokShopProductParams", "TikTokShopProductJobRequest", "TikTokShopProductsParams", "TikTokShopProductsJobRequest", "TikTokShopReviewsParams", "TikTokShopReviewsJobRequest", "TikTokShopSearchProductsParams", "TikTokShopSearchProductsJobRequest", "TruthSocialPostParams", "TruthSocialPostJobRequest", "TruthSocialPostsParams", "TruthSocialPostsJobRequest", "TruthSocialProfileParams", "TruthSocialProfileJobRequest", "TwitchProfileParams", "TwitchProfileJobRequest", "TwitchScheduleParams", "TwitchScheduleJobRequest", "TwitchTranscriptParams", "TwitchTranscriptJobRequest", "TwitchVideoParams", "TwitchVideoJobRequest", "TwitchVideosParams", "TwitchVideosJobRequest", "XCommentsParams", "XCommentsJobRequest", "XCommunityParams", "XCommunityJobRequest", "XCommunityPostsParams", "XCommunityPostsJobRequest", "XEngagementParams", "XEngagementJobRequest", "XFriendshipParams", "XFriendshipJobRequest", "XListParams", "XListJobRequest", "XListFollowersParams", "XListFollowersJobRequest", "XPostParams", "XPostJobRequest", "XPostsParams", "XPostsJobRequest", "XProfileParams", "XProfileJobRequest", "XProfileMentionsParams", "XProfileMentionsJobRequest", "XSearchCommunitiesParams", "XSearchCommunitiesJobRequest", "XSearchHashtagsParams", "XSearchHashtagsJobRequest", "XSearchPostsParams", "XSearchPostsJobRequest", "XSearchProfilesParams", "XSearchProfilesJobRequest", "XSpaceParams", "XSpaceJobRequest", "XTranscriptParams", "XTranscriptJobRequest", "YouTubeChannelPostsParams", "YouTubeChannelPostsJobRequest", "YouTubeCommentsParams", "YouTubeCommentsJobRequest", "YouTubeDownloadParams", "YouTubeDownloadJobRequest", "YouTubeEngagementParams", "YouTubeEngagementJobRequest", "YouTubeHashtagPostsParams", "YouTubeHashtagPostsJobRequest", "YouTubePlaylistParams", "YouTubePlaylistJobRequest", "YouTubePlaylistPostsParams", "YouTubePlaylistPostsJobRequest", "YouTubePlaylistsParams", "YouTubePlaylistsJobRequest", "YouTubePostParams", "YouTubePostJobRequest", "YouTubePostRelatedPostsParams", "YouTubePostRelatedPostsJobRequest", "YouTubePostsParams", "YouTubePostsJobRequest", "YouTubeProfileParams", "YouTubeProfileJobRequest", "YouTubeRepliesParams", "YouTubeRepliesJobRequest", "YouTubeSearchPlaylistsParams", "YouTubeSearchPlaylistsJobRequest", "YouTubeSearchPostsParams", "YouTubeSearchPostsJobRequest", "YouTubeSearchProfilesParams", "YouTubeSearchProfilesJobRequest", "YouTubeSearchSuggestionsParams", "YouTubeSearchSuggestionsJobRequest", "YouTubeSoundPostsParams", "YouTubeSoundPostsJobRequest", "YouTubeTopPostsParams", "YouTubeTopPostsJobRequest", "YouTubeTranscriptParams", "YouTubeTranscriptJobRequest", "YouTubeTrendingPostsParams", "YouTubeTrendingPostsJobRequest", "JobRequestParam", "EnvelopeMeta", "EnvelopePage", "EnvelopeRouteMeta"]

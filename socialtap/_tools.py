@@ -35,6 +35,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "bluesky",
                         "cosmos",
                         "facebook",
+                        "fandom",
                         "github",
                         "google",
                         "hackernews",
@@ -96,6 +97,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "bluesky",
                         "cosmos",
                         "facebook",
+                        "fandom",
                         "hackernews",
                         "instagram",
                         "kick",
@@ -127,7 +129,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "lang": {
-                    "description": "Only on Apple Music or YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "description": "Only on Apple Music, Fandom or YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
                     "type": "string",
                 },
                 "detail": {
@@ -380,7 +382,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "list_comments",
         "title": "Comments of a post",
-        "description": "The comments of a post, a page per call: public comments and replies with their author, text, place in the thread, and like and reply counts. Pass url: its link or ID. Price per successful page: Bluesky, Facebook, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X, YouTube: 1 credit. LinkedIn: 1 credit (public page) or 5 credits (data partner). Follow next_cursor while it is set; a short page is not the end.",
+        "description": "The comments of a post, a page per call: public comments and replies with their author, text, place in the thread, and like and reply counts. Pass url: its link or ID. Price per successful page: Bluesky, Facebook, Fandom, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X, YouTube: 1 credit. LinkedIn: 1 credit (public page) or 5 credits (data partner). Follow next_cursor while it is set; a short page is not the end.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -389,6 +391,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "enum": [
                         "bluesky",
                         "facebook",
+                        "fandom",
                         "hackernews",
                         "instagram",
                         "linkedin",
@@ -408,7 +411,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "sort": {
-                    "description": "Only on Bluesky, Facebook, Hacker News, Reddit, Rumble or YouTube. Order of the results.",
+                    "description": "Only on Bluesky, Facebook, Fandom, Hacker News, Reddit, Rumble or YouTube. Order of the results.",
                     "enum": [
                         "popular",
                         "newest",
@@ -420,11 +423,15 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "since": {
-                    "description": "Only on Bluesky, Facebook, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X or YouTube. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "description": "Only on Bluesky, Facebook, Fandom, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X or YouTube. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
                     "type": "string",
                 },
                 "until": {
-                    "description": "Only on Bluesky, Facebook, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X or YouTube. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "description": "Only on Bluesky, Facebook, Fandom, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X or YouTube. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Only on Fandom. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
                     "type": "string",
                 },
                 "replies": {
@@ -679,7 +686,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "search",
         "title": "Search by query",
-        "description": "Search a platform by query for ads, advertisers, albums, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions or top. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; cosmos: posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; github: issues, profiles, repositories; google: ads, profiles, suggestions; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; youtube: playlists, posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, Cosmos, GitHub, Google, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
+        "description": "Search a platform by query for ads, advertisers, albums, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions, top or wiki_pages. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; cosmos: posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; fandom: wiki_pages; github: issues, profiles, repositories; google: ads, profiles, suggestions; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; youtube: playlists, posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, Cosmos, Fandom, GitHub, Google, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -691,6 +698,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "bluesky",
                         "cosmos",
                         "facebook",
+                        "fandom",
                         "github",
                         "google",
                         "hackernews",
@@ -733,6 +741,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "sounds",
                         "suggestions",
                         "top",
+                        "wiki_pages",
                     ],
                     "type": "string",
                 },
@@ -762,7 +771,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "lang": {
-                    "description": "Only for Apple Music (every type), Bluesky posts, Facebook ads, Spotify (every type), YouTube suggestions. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "description": "Only for Apple Music (every type), Bluesky posts, Facebook ads, Fandom wiki_pages, Spotify (every type), YouTube suggestions. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
                     "type": "string",
                 },
                 "since": {
@@ -1042,19 +1051,19 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
-        "name": "list_playlist_posts",
-        "title": "Playlist posts",
-        "description": "The playlist posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "name": "list_community_posts",
+        "title": "Community posts",
+        "description": "The community posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
         "input_schema": {
             "type": "object",
             "properties": {
                 "platform": {
                     "description": "Optional: a link names its platform. Needed only for a bare ID.",
                     "enum": [
-                        "cosmos",
-                        "pinterest",
-                        "tiktok",
-                        "youtube",
+                        "facebook",
+                        "fandom",
+                        "reddit",
+                        "x",
                     ],
                     "type": "string",
                 },
@@ -1063,17 +1072,51 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "sort": {
+                    "description": "Only on Facebook, Fandom or Reddit. Order of the results.",
+                    "enum": [
+                        "newest",
+                        "relevance",
+                        "recent_activity",
+                        "listings",
+                        "oldest",
+                        "hot",
+                        "best",
+                        "popular",
+                        "rising",
+                        "controversial",
+                    ],
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Only on Fandom. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "type": "string",
+                },
+                "forum": {
+                    "description": "Only on Fandom. Only the threads of one Discussions category, by its ID: any post's platform_specific.fandom.forum.id.",
+                    "maxLength": 20,
+                    "type": "string",
+                },
                 "since": {
-                    "description": "Only on TikTok. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "description": "Only on Fandom, Reddit or X. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
                     "type": "string",
                 },
                 "until": {
-                    "description": "Only on TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "description": "Only on Fandom, Reddit or X. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "media": {
+                    "description": "Only on X. Lists the Media tab, its recent posts with media, instead of Top.",
+                    "enum": [
+                        "any",
+                        "image",
+                        "video",
+                    ],
                     "type": "string",
                 },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-                    "maximum": 100,
+                    "maximum": 40,
                     "minimum": 1,
                     "type": "integer",
                 },
@@ -1112,18 +1155,19 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
-        "name": "list_community_posts",
-        "title": "Community posts",
-        "description": "The community posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "name": "list_playlist_posts",
+        "title": "Playlist posts",
+        "description": "The playlist posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
         "input_schema": {
             "type": "object",
             "properties": {
                 "platform": {
                     "description": "Optional: a link names its platform. Needed only for a bare ID.",
                     "enum": [
-                        "facebook",
-                        "reddit",
-                        "x",
+                        "cosmos",
+                        "pinterest",
+                        "tiktok",
+                        "youtube",
                     ],
                     "type": "string",
                 },
@@ -1132,41 +1176,17 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
-                "sort": {
-                    "description": "Only on Facebook or Reddit. Order of the results.",
-                    "enum": [
-                        "newest",
-                        "relevance",
-                        "recent_activity",
-                        "listings",
-                        "best",
-                        "hot",
-                        "popular",
-                        "rising",
-                        "controversial",
-                    ],
-                    "type": "string",
-                },
                 "since": {
-                    "description": "Only on Reddit or X. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "description": "Only on TikTok. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
                     "type": "string",
                 },
                 "until": {
-                    "description": "Only on Reddit or X. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
-                    "type": "string",
-                },
-                "media": {
-                    "description": "Only on X. Lists the Media tab, its recent posts with media, instead of Top.",
-                    "enum": [
-                        "any",
-                        "image",
-                        "video",
-                    ],
+                    "description": "Only on TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-                    "maximum": 30,
+                    "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
                 },
@@ -1860,6 +1880,89 @@ TOOL_DATA: List[Dict[str, Any]] = [
             },
             "required": [
                 "handle",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
+        "name": "list_community_recent_posts",
+        "title": "Community recent posts",
+        "description": "The community recent posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "fandom",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, its Discussions link or its Special:SocialActivity page.",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "type": "string",
+                },
+                "type": {
+                    "default": "all",
+                    "description": "all: every new post.",
+                    "enum": [
+                        "all",
+                        "forum",
+                        "article_comment",
+                        "wall",
+                    ],
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 40,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 40,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
             ],
             "additionalProperties": False,
         },
@@ -3913,6 +4016,78 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
+        "name": "list_wiki_page_comments",
+        "title": "Wiki page comments of a wiki page",
+        "description": "The wiki page comments of a wiki page, a page per call: public comments and replies with their author, text, place in the thread, and like and reply counts. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "fandom",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, a…",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 200,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 200,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
         "name": "get_ad_transcript",
         "title": "Ad transcript by link",
         "description": "Get an ad transcript. Timed transcripts of public videos: the platform's caption track, or speech-to-text on the audio when there is none. Pass url: its link or ID. Price per successful call: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true).",
@@ -4457,6 +4632,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Optional: a link names its platform. Needed only for a bare ID.",
                     "enum": [
                         "facebook",
+                        "fandom",
                         "reddit",
                         "x",
                     ],
@@ -4465,6 +4641,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 "url": {
                     "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
                     "maxLength": 2048,
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Only on Fandom. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
                     "type": "string",
                 },
                 "detail": {
@@ -5608,6 +5788,67 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
+        "name": "get_wiki_page",
+        "title": "Wiki page by link",
+        "description": "Wiki pages (Fandom articles, categories, files) with their readable text, source markup, sections, infoboxes and last edit. Pass url: its link or ID. Price per successful call: 1 credit.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "fandom",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, its…",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "type": "string",
+                },
+                "include_html": {
+                    "description": "Also return the page's rendered HTML in html, at the same price.",
+                    "type": "boolean",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without markup, markup_format, html, sections, editor, revision_id and edit_summary; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
         "name": "list_playlists",
         "title": "Playlists of a profile",
         "description": "The playlists of a profile, a page per call: public playlists and collections of posts curated by an account, with their title, owner, cover and post count. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
@@ -5751,7 +5992,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "list_activity",
         "title": "Activity of a profile",
-        "description": "The activity of a profile, a page per call: an account's public activity (pushes, pull requests, issues, comments, reviews, releases, stars and forks) with the repository, what it touched and when. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "description": "The activity of a profile, a page per call: an account's public activity (pushes, pull requests, issues, comments, reviews, releases, stars and forks) or a wiki's edits, with what it touched and when. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -5928,6 +6169,103 @@ TOOL_DATA: List[Dict[str, Any]] = [
             },
             "required": [
                 "handle",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
+        "name": "list_community_activity",
+        "title": "Community activity",
+        "description": "The community activity, a page per call: an account's public activity (pushes, pull requests, issues, comments, reviews, releases, stars and forks) or a wiki's edits, with what it touched and when. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "fandom",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A Fandom wiki: its name (fortnite, fortnite/de for a language edition), its host, a link to it (fortnite.fandom.com/de) or to its…",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "type": {
+                    "default": "all",
+                    "description": "all: every change.",
+                    "enum": [
+                        "all",
+                        "edit",
+                        "new",
+                        "log",
+                    ],
+                    "type": "string",
+                },
+                "namespace": {
+                    "description": "Only changes to pages in these namespaces, by number, comma-separated: 0 articles, 1 talk, 2 user pages, 6 files, 10 templates, 14 categories, 500 blogs.",
+                    "type": "string",
+                },
+                "bots": {
+                    "default": "include",
+                    "description": "include: changes by bot accounts too.",
+                    "enum": [
+                        "include",
+                        "exclude",
+                        "only",
+                    ],
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 500,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 500,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform_type, head_sha, text and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
             ],
             "additionalProperties": False,
         },
@@ -7635,6 +7973,99 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
+        "name": "list_wiki_pages",
+        "title": "Wiki pages of a community",
+        "description": "The wiki pages of a community, a page per call: wiki pages (Fandom articles, categories, files) with their readable text, source markup, sections, infoboxes and last edit. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "fandom",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its root or a language edition (fortnite.fandom.com/de).",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "type": "string",
+                },
+                "category": {
+                    "description": "List this category's members instead of every page: its name (Outfits or Category:Outfits; Kategorie:Outfits on the German edition), or its page's link.",
+                    "maxLength": 1024,
+                    "type": "string",
+                },
+                "type": {
+                    "default": "all",
+                    "description": "With category, only its members of one kind.",
+                    "enum": [
+                        "all",
+                        "page",
+                        "category",
+                        "file",
+                    ],
+                    "type": "string",
+                },
+                "namespace": {
+                    "description": "Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 10 templates, 14 categories.",
+                    "type": "string",
+                },
+                "prefix": {
+                    "description": "Only pages whose title starts with this text (Peel).",
+                    "maxLength": 255,
+                    "type": "string",
+                },
+                "include_redirects": {
+                    "description": "Also list redirects.",
+                    "type": "boolean",
+                },
+                "limit": {
+                    "default": 500,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 500,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without markup, markup_format, html, sections, editor, revision_id and edit_summary; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
         "name": "create_background_job",
         "title": "Create a background job",
         "description": "Run many requests (or one long one) as a job. Runs up to 1000 endpoint requests in the background, each exactly as its endpoint answers it directly: same price, same caches, and failed items are free. Each page is charged when it runs, as a direct request is, against the balance and the calling key's spend limit: a job starts once its first page could run. max_credits caps the total. Follow it with GET /v1/jobs/{id}, free to poll, or the job.completed event. Use it instead of a loop of single calls for many items or for walking a whole list; poll it with get_background_job and read its results with list_background_job_results. Retrying with the same arguments (and idempotency_key) never creates a second job.",
@@ -7737,6 +8168,16 @@ TOOL_DATA: List[Dict[str, Any]] = [
                                     "facebook.search_posts",
                                     "facebook.search_profiles",
                                     "facebook.transcript",
+                                    "fandom.comments",
+                                    "fandom.post",
+                                    "fandom.search_wiki_pages",
+                                    "fandom.wiki",
+                                    "fandom.wiki_activity",
+                                    "fandom.wiki_page",
+                                    "fandom.wiki_page_comments",
+                                    "fandom.wiki_pages",
+                                    "fandom.wiki_posts",
+                                    "fandom.wiki_recent_posts",
                                     "github.activity",
                                     "github.contributions",
                                     "github.followers",

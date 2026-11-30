@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Literal, Optional, Union, overload
 
 from ._core import NOT_GIVEN, AsyncCore, AsyncPaginator, ListResult, NotGiven, Paginator, Result, RouteExtraResult, RouteListResult, RouteResult, SyncCore, model_or_raw, omit_not_given, path_param
 from ._exceptions import SocialTapError
-from .models import APIKey, APIKeyCreated, APIKeyRevoked, Account, Activity, Ad, Album, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreditTransaction, Deleted, Download, Effect, Embed, Engagement, Event, Hashtag, Issue, Job, JobPosting, JobRequestParam, JobResult, JobWaitResults, Live, NotificationPreferenceUpdateParam, NotificationPreferences, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, Readme, Relationship, Release, Repository, RequestLogEntry, RequestResponse, Review, ScheduledEvent, Sound, SpendLimitParam, Subscription, Suggestion, Topic, Transcript, Trend, UsageBucket, UsageRateBucket, Username, WebPage, WebResult, WebhookDelivery, WebhookEndpoint
+from .models import APIKey, APIKeyCreated, APIKeyRevoked, Account, Activity, Ad, Album, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreditTransaction, Deleted, Download, Effect, Embed, Engagement, Event, Hashtag, Issue, Job, JobPosting, JobRequestParam, JobResult, JobWaitResults, Live, NotificationPreferenceUpdateParam, NotificationPreferences, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, Readme, Relationship, Release, Repository, RequestLogEntry, RequestResponse, Review, ScheduledEvent, Sound, SpendLimitParam, Subscription, Suggestion, Topic, Transcript, Trend, UsageBucket, UsageRateBucket, Username, WebPage, WebResult, WebhookDelivery, WebhookEndpoint, WikiPage
 
 
 class AmazonDealProducts:
@@ -9118,6 +9118,1684 @@ class Facebook:
         self.search_posts = FacebookSearchPosts(core)
         self.search_profiles = FacebookSearchProfiles(core)
         self.transcript = FacebookTranscript(core)
+
+
+class FandomComments:
+    """``fandom.comments``: Thread replies with text, author and upvotes."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Comment]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Comment], ListResult[Dict[str, Any]]]:
+        """Thread replies with text, author and upvotes.
+
+        Returns the replies to a Fandom Discussions thread from its link, newest or oldest first, in any language
+        edition. Each reply has its text, author, posting time, upvotes, images, mentions and links, its place in the
+        thread, whether it was edited and whether the thread's author wrote it.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom Discussions thread's link (<wiki>.fandom.com/f/p/<thread ID>, /<lang>/f/p/<thread ID> on a
+                language edition, a reply's /f/p/<thread ID>/r/<reply ID>, the older /d/p/<thread ID>,
+                <wiki>.wikia.com). At most 2048 characters. Example:
+                https://fortnite.fandom.com/f/p/4400000000000172871
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            sort: Order of the results. One of: newest, oldest. Default: newest.
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/fandom/comments", {"url": url, "lang": lang, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Comment.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Comment]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Comment], Paginator[Dict[str, Any]]]:
+        """Every item of fandom.comments, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom Discussions thread's link (<wiki>.fandom.com/f/p/<thread ID>, /<lang>/f/p/<thread ID> on a
+                language edition, a reply's /f/p/<thread ID>/r/<reply ID>, the older /d/p/<thread ID>,
+                <wiki>.wikia.com). At most 2048 characters. Example:
+                https://fortnite.fandom.com/f/p/4400000000000172871
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            sort: Order of the results. One of: newest, oldest. Default: newest.
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/comments", {"url": url, "lang": lang, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Comment.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class FandomPost:
+    """``fandom.post``: Discussions thread with text, images, poll and upvotes."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Post]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Post], Result[Dict[str, Any]]]:
+        """Discussions thread with text, images, poll and upvotes.
+
+        Returns one Fandom Discussions thread from its link, on any wiki and language edition. It has the thread's
+        title, text, images, poll with its votes, author, upvotes and reply count, its category, the wiki pages it is
+        tagged with and when it last changed.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom Discussions thread link (<wiki>.fandom.com/f/p/<thread ID>, with a language edition's /de,
+                the older /d/p/<thread ID>, a legacy wikia.com host) or a reply's link (/f/p/<thread ID>/r/<reply
+                ID>), which returns its thread. At most 2048 characters. Example:
+                https://fortnite.fandom.com/f/p/4400000000000172871
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/fandom/post", {"url": url, "lang": lang, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+
+class FandomSearchWikiPages:
+    """``fandom.search_wiki_pages``: Search one wiki's pages by keyword."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[WikiPage]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[WikiPage], ListResult[Dict[str, Any]]]:
+        """Search one wiki's pages by keyword.
+
+        Returns the pages of a public Fandom wiki that match your words, best match first, from the wiki's name or
+        link, on any language edition. Each page has its id, title, link, type, namespace, size, word count and when
+        it was last edited. Pages follow each other without the rows skipped and repeated by Fandom's own page
+        offsets.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 99 items per page (the wiki's own search ranking, best match first); `page.next_cursor` continues
+        the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to find in the wiki's page titles and text, or the wiki's own search link
+                (fortnite.fandom.com/wiki/Special:Search?query=peely), which names the wiki too. A * ends a word's
+                prefix (pee*). At most 500 characters. Example: peely
+            wiki: The wiki to search: its name (fortnite, or fortnite/de for a language edition), its host, or its
+                link, its search page's too. Legacy wikia.com and gamepedia.com links work too. When query is the
+                wiki's search link, wiki must name the same wiki. At most 2048 characters. Example: fortnite
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            namespace: Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 14 categories.
+                Default: 0. Example: 0
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 99. Default: 99.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/fandom/search_wiki_pages", {"query": query, "wiki": wiki, "lang": lang, "namespace": namespace, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(WikiPage.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[WikiPage]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[WikiPage], Paginator[Dict[str, Any]]]:
+        """Every item of fandom.search_wiki_pages, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to find in the wiki's page titles and text, or the wiki's own search link
+                (fortnite.fandom.com/wiki/Special:Search?query=peely), which names the wiki too. A * ends a word's
+                prefix (pee*). At most 500 characters. Example: peely
+            wiki: The wiki to search: its name (fortnite, or fortnite/de for a language edition), its host, or its
+                link, its search page's too. Legacy wikia.com and gamepedia.com links work too. When query is the
+                wiki's search link, wiki must name the same wiki. At most 2048 characters. Example: fortnite
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            namespace: Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 14 categories.
+                Default: 0. Example: 0
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 99. Default: 99.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/search_wiki_pages", {"query": query, "wiki": wiki, "lang": lang, "namespace": namespace, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(WikiPage.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class FandomWiki:
+    """``fandom.wiki``: Wiki stats, admins, language and Discussions activity."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Community]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Community], Result[Dict[str, Any]]]:
+        """Wiki stats, admins, language and Discussions activity.
+
+        Returns a public Fandom wiki from its name or link, in any language edition, with its admins and its page,
+        edit and active user counts. It also has the title, main page, language, license, logo and creation date, and
+        its Discussions categories and totals. Flags say whether the wiki has Discussions, article comments and
+        portable infoboxes.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its
+                root, a language edition (fortnite.fandom.com/de) or its Special:Statistics page. Legacy wikia.com and
+                gamepedia.com links work too. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/fandom/wiki", {"url": url, "lang": lang, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Community.from_dict, fields), timeout, max_retries)
+
+
+class FandomWikiActivity:
+    """``fandom.wiki_activity``: A wiki's edits, new pages, uploads and log entries."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Activity]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Activity], ListResult[Dict[str, Any]]]:
+        """A wiki's edits, new pages, uploads and log entries.
+
+        Returns a public Fandom wiki's recent changes, newest first, from the wiki's name or link, in any language
+        edition. Each edit, new page or log entry has its editor, page, edit summary and time. Revision IDs, the
+        page's size before and after, minor and bot flags and edit tags come with it.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 500 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite, fortnite/de for a language edition), its host, a link to it
+                (fortnite.fandom.com/de) or to its Special:RecentChanges page, in any language. Legacy wikia.com and
+                gamepedia.com links too. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Fandom keeps a wiki's changes for a limited time (90 days on most wikis): an
+                older since returns all it keeps. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            type: all: every change. edit: edits to existing pages. new: pages created. log: log entries (uploads,
+                deletions, moves, protections, blocks, rights changes). One of: all, edit, new, log. Default: all.
+                Example: edit
+            namespace: Only changes to pages in these namespaces, by number, comma-separated: 0 articles, 1 talk, 2
+                user pages, 6 files, 10 templates, 14 categories, 500 blogs. Omit for every namespace. Example: 0
+            bots: include: changes by bot accounts too. exclude: none by bots. only: only bots' changes. One of:
+                include, exclude, only. Default: include.
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/fandom/wiki_activity", {"url": url, "lang": lang, "since": since, "until": until, "type": type, "namespace": namespace, "bots": bots, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Activity.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Activity]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Activity], Paginator[Dict[str, Any]]]:
+        """Every item of fandom.wiki_activity, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite, fortnite/de for a language edition), its host, a link to it
+                (fortnite.fandom.com/de) or to its Special:RecentChanges page, in any language. Legacy wikia.com and
+                gamepedia.com links too. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Fandom keeps a wiki's changes for a limited time (90 days on most wikis): an
+                older since returns all it keeps. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            type: all: every change. edit: edits to existing pages. new: pages created. log: log entries (uploads,
+                deletions, moves, protections, blocks, rights changes). One of: all, edit, new, log. Default: all.
+                Example: edit
+            namespace: Only changes to pages in these namespaces, by number, comma-separated: 0 articles, 1 talk, 2
+                user pages, 6 files, 10 templates, 14 categories, 500 blogs. Omit for every namespace. Example: 0
+            bots: include: changes by bot accounts too. exclude: none by bots. only: only bots' changes. One of:
+                include, exclude, only. Default: include.
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/wiki_activity", {"url": url, "lang": lang, "since": since, "until": until, "type": type, "namespace": namespace, "bots": bots, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Activity.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class FandomWikiPage:
+    """``fandom.wiki_page``: Article text, wikitext and infoboxes as fields."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        include_html: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[WikiPage]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        include_html: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        include_html: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[WikiPage], Result[Dict[str, Any]]]:
+        """Article text, wikitext and infoboxes as fields.
+
+        Returns a public Fandom wiki page from its link, in any language edition, with its readable text and wikitext.
+        Its infoboxes come as labeled fields, with its headings, categories, links, other languages and its last edit:
+        when, by whom and the edit summary.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition
+                (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, its index.php?title= or ?curid= link, or its
+                id (fortnite:11594). At most 2048 characters. Example: https://fortnite.fandom.com/wiki/Peely
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            include_html: Also return the page's rendered HTML in html, at the same price. Without it, html is null.
+                Example: false
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/fandom/wiki_page", {"url": url, "lang": lang, "include_html": include_html, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(WikiPage.from_dict, fields), timeout, max_retries)
+
+
+class FandomWikiPageComments:
+    """``fandom.wiki_page_comments``: Comments on a wiki page with replies and upvotes."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Comment]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Comment], ListResult[Dict[str, Any]]]:
+        """Comments on a wiki page with replies and upvotes.
+
+        Returns the comments under a Fandom wiki page from its link, newest first, each followed by its replies, in
+        any language edition. Each comment has its text, author, posting time, upvotes, reply count, images, mentions
+        and links, and whether it was edited.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 200 items per page (Newest comments first, each followed by its replies, oldest first);
+        `page.next_cursor` continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition
+                (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, a comment's link (…/wiki/Peely?commentId=…),
+                its index.php?title= or ?curid= link, or its id (fortnite:11594). At most 2048 characters. Example:
+                https://blox-fruits.fandom.com/wiki/Swords
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 200. Default: 200.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/fandom/wiki_page_comments", {"url": url, "lang": lang, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Comment.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Comment]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Comment], Paginator[Dict[str, Any]]]:
+        """Every item of fandom.wiki_page_comments, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition
+                (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, a comment's link (…/wiki/Peely?commentId=…),
+                its index.php?title= or ?curid= link, or its id (fortnite:11594). At most 2048 characters. Example:
+                https://blox-fruits.fandom.com/wiki/Swords
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 200. Default: 200.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/wiki_page_comments", {"url": url, "lang": lang, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Comment.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class FandomWikiPages:
+    """``fandom.wiki_pages``: Every page of a wiki, or a category's members."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[WikiPage]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[WikiPage], ListResult[Dict[str, Any]]]:
+        """Every page of a wiki, or a category's members.
+
+        Returns a public Fandom wiki's pages in title order, or the members of one of its categories, on any language
+        edition. Each page has its id, title, link, type and namespace; a category's members also have when they
+        joined it. Filter by namespace or title prefix, and leave out or include redirects.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 500 items per page (by title, in code point order with a space read as an underscore (digits and
+        most punctuation before capitals, capitals before lowercase); with category, the category's own order: its
+        pages, then its subcategories, then its files, each by sort key (the title in capitals unless the page sets
+        its own)); `page.next_cursor` continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its
+                root or a language edition (fortnite.fandom.com/de). Legacy wikia.com and gamepedia.com links work
+                too. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            category: List this category's members instead of every page: its name (Outfits or Category:Outfits;
+                Kategorie:Outfits on the German edition), or its page's link. At most 1024 characters.
+            type: With category, only its members of one kind. page: every page but categories and files. category:
+                its subcategories. file: its files. all: every member. One of: all, page, category, file. Default:
+                all. Example: page
+            namespace: Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 10 templates, 14
+                categories. Default: 0, or every namespace with category. Example: 0
+            prefix: Only pages whose title starts with this text (Peel). Not with category. At most 255 characters.
+            include_redirects: Also list redirects. Not with category, whose list has every member. Example: false
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/fandom/wiki_pages", {"url": url, "lang": lang, "category": category, "type": type, "namespace": namespace, "prefix": prefix, "include_redirects": include_redirects, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(WikiPage.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[WikiPage]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[WikiPage], Paginator[Dict[str, Any]]]:
+        """Every item of fandom.wiki_pages, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its
+                root or a language edition (fortnite.fandom.com/de). Legacy wikia.com and gamepedia.com links work
+                too. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            category: List this category's members instead of every page: its name (Outfits or Category:Outfits;
+                Kategorie:Outfits on the German edition), or its page's link. At most 1024 characters.
+            type: With category, only its members of one kind. page: every page but categories and files. category:
+                its subcategories. file: its files. all: every member. One of: all, page, category, file. Default:
+                all. Example: page
+            namespace: Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 10 templates, 14
+                categories. Default: 0, or every namespace with category. Example: 0
+            prefix: Only pages whose title starts with this text (Peel). Not with category. At most 255 characters.
+            include_redirects: Also list redirects. Not with category, whose list has every member. Example: false
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/wiki_pages", {"url": url, "lang": lang, "category": category, "type": type, "namespace": namespace, "prefix": prefix, "include_redirects": include_redirects, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(WikiPage.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class FandomWikiPosts:
+    """``fandom.wiki_posts``: Discussions threads with text, images, polls and replies."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Discussions threads with text, images, polls and replies.
+
+        Returns a Fandom wiki's Discussions threads from its name or link, newest, oldest or trending first, in any
+        language edition. Each thread has its title, text, images, poll, author, upvotes and reply count, its category
+        and the wiki pages it is tagged with. Filter by category with forum, and by time with since and until.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 40 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, or its
+                Discussions link (fortnite.fandom.com/f). A category's link (/f?catId=…) lists that category, in the
+                link's sort unless sort is hot or oldest. At most 2048 characters. Example:
+                https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            sort: Order of the results. newest: Fandom's Latest. hot: Fandom's Trending, recent threads with the most
+                replies and upvotes first. One of: newest, oldest, hot. Default: newest.
+            forum: Only the threads of one Discussions category, by its ID: any post's
+                platform_specific.fandom.forum.id. Omit for every category. At most 20 characters. Example:
+                3100000000000000016
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/fandom/wiki_posts", {"url": url, "lang": lang, "sort": sort, "forum": forum, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of fandom.wiki_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, or its
+                Discussions link (fortnite.fandom.com/f). A category's link (/f?catId=…) lists that category, in the
+                link's sort unless sort is hot or oldest. At most 2048 characters. Example:
+                https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            sort: Order of the results. newest: Fandom's Latest. hot: Fandom's Trending, recent threads with the most
+                replies and upvotes first. One of: newest, oldest, hot. Default: newest.
+            forum: Only the threads of one Discussions category, by its ID: any post's
+                platform_specific.fandom.forum.id. Omit for every category. At most 20 characters. Example:
+                3100000000000000016
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/wiki_posts", {"url": url, "lang": lang, "sort": sort, "forum": forum, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class FandomWikiRecentPosts:
+    """``fandom.wiki_recent_posts``: New posts, replies, article comments, wall posts."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """New posts, replies, article comments, wall posts.
+
+        Returns every new post on a Fandom wiki, newest first, from its name or link, in any language edition.
+        Discussions threads and replies, article comments and Message Wall posts each come with text, images, poll,
+        author, upvotes and where they were posted. Filter by kind with type, and by time with since and until.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 40 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, its Discussions
+                link or its Special:SocialActivity page. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            type: all: every new post. forum: Discussions threads and replies. article_comment: comments on wiki pages
+                and their replies. wall: Message Wall posts. One of: all, forum, article_comment, wall. Default: all.
+                Example: forum
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/fandom/wiki_recent_posts", {"url": url, "lang": lang, "type": type, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of fandom.wiki_recent_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, its Discussions
+                link or its Special:SocialActivity page. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            type: all: every new post. forum: Discussions threads and replies. article_comment: comments on wiki pages
+                and their replies. wall: Message Wall posts. One of: all, forum, article_comment, wall. Default: all.
+                Example: forum
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/wiki_recent_posts", {"url": url, "lang": lang, "type": type, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class Fandom:
+    """Fandom endpoints.
+
+    Public Fandom wikis, each a community with its own pages and forums: its title, main page, language, license,
+    admins and moderators, its page, article, edit and file counts, its active users and its Discussions activity,
+    by wiki name or link, in any language edition. Its Discussions posts too, newest or trending first, with their
+    text, images, polls, upvotes and reply counts, and the comments that reply to each. Its wiki pages come with
+    their readable text, wikitext, infoboxes as fields and their last edit.
+    """
+
+    comments: FandomComments
+    """Thread replies with text, author and upvotes."""
+    post: FandomPost
+    """Discussions thread with text, images, poll and upvotes."""
+    search_wiki_pages: FandomSearchWikiPages
+    """Search one wiki's pages by keyword."""
+    wiki: FandomWiki
+    """Wiki stats, admins, language and Discussions activity."""
+    wiki_activity: FandomWikiActivity
+    """A wiki's edits, new pages, uploads and log entries."""
+    wiki_page: FandomWikiPage
+    """Article text, wikitext and infoboxes as fields."""
+    wiki_page_comments: FandomWikiPageComments
+    """Comments on a wiki page with replies and upvotes."""
+    wiki_pages: FandomWikiPages
+    """Every page of a wiki, or a category's members."""
+    wiki_posts: FandomWikiPosts
+    """Discussions threads with text, images, polls and replies."""
+    wiki_recent_posts: FandomWikiRecentPosts
+    """New posts, replies, article comments, wall posts."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self.comments = FandomComments(core)
+        self.post = FandomPost(core)
+        self.search_wiki_pages = FandomSearchWikiPages(core)
+        self.wiki = FandomWiki(core)
+        self.wiki_activity = FandomWikiActivity(core)
+        self.wiki_page = FandomWikiPage(core)
+        self.wiki_page_comments = FandomWikiPageComments(core)
+        self.wiki_pages = FandomWikiPages(core)
+        self.wiki_posts = FandomWikiPosts(core)
+        self.wiki_recent_posts = FandomWikiRecentPosts(core)
 
 
 class GitHubActivity:
@@ -54002,6 +55680,1684 @@ class AsyncFacebook:
         self.transcript = AsyncFacebookTranscript(core)
 
 
+class AsyncFandomComments:
+    """``fandom.comments``: Thread replies with text, author and upvotes."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Comment]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Comment], ListResult[Dict[str, Any]]]:
+        """Thread replies with text, author and upvotes.
+
+        Returns the replies to a Fandom Discussions thread from its link, newest or oldest first, in any language
+        edition. Each reply has its text, author, posting time, upvotes, images, mentions and links, its place in the
+        thread, whether it was edited and whether the thread's author wrote it.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 100 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom Discussions thread's link (<wiki>.fandom.com/f/p/<thread ID>, /<lang>/f/p/<thread ID> on a
+                language edition, a reply's /f/p/<thread ID>/r/<reply ID>, the older /d/p/<thread ID>,
+                <wiki>.wikia.com). At most 2048 characters. Example:
+                https://fortnite.fandom.com/f/p/4400000000000172871
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            sort: Order of the results. One of: newest, oldest. Default: newest.
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/fandom/comments", {"url": url, "lang": lang, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Comment.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Comment]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Comment], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of fandom.comments, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom Discussions thread's link (<wiki>.fandom.com/f/p/<thread ID>, /<lang>/f/p/<thread ID> on a
+                language edition, a reply's /f/p/<thread ID>/r/<reply ID>, the older /d/p/<thread ID>,
+                <wiki>.wikia.com). At most 2048 characters. Example:
+                https://fortnite.fandom.com/f/p/4400000000000172871
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            sort: Order of the results. One of: newest, oldest. Default: newest.
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/comments", {"url": url, "lang": lang, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Comment.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncFandomPost:
+    """``fandom.post``: Discussions thread with text, images, poll and upvotes."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Post]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Post], Result[Dict[str, Any]]]:
+        """Discussions thread with text, images, poll and upvotes.
+
+        Returns one Fandom Discussions thread from its link, on any wiki and language edition. It has the thread's
+        title, text, images, poll with its votes, author, upvotes and reply count, its category, the wiki pages it is
+        tagged with and when it last changed.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom Discussions thread link (<wiki>.fandom.com/f/p/<thread ID>, with a language edition's /de,
+                the older /d/p/<thread ID>, a legacy wikia.com host) or a reply's link (/f/p/<thread ID>/r/<reply
+                ID>), which returns its thread. At most 2048 characters. Example:
+                https://fortnite.fandom.com/f/p/4400000000000172871
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/fandom/post", {"url": url, "lang": lang, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+
+class AsyncFandomSearchWikiPages:
+    """``fandom.search_wiki_pages``: Search one wiki's pages by keyword."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[WikiPage]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[WikiPage], ListResult[Dict[str, Any]]]:
+        """Search one wiki's pages by keyword.
+
+        Returns the pages of a public Fandom wiki that match your words, best match first, from the wiki's name or
+        link, on any language edition. Each page has its id, title, link, type, namespace, size, word count and when
+        it was last edited. Pages follow each other without the rows skipped and repeated by Fandom's own page
+        offsets.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 99 items per page (the wiki's own search ranking, best match first); `page.next_cursor` continues
+        the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to find in the wiki's page titles and text, or the wiki's own search link
+                (fortnite.fandom.com/wiki/Special:Search?query=peely), which names the wiki too. A * ends a word's
+                prefix (pee*). At most 500 characters. Example: peely
+            wiki: The wiki to search: its name (fortnite, or fortnite/de for a language edition), its host, or its
+                link, its search page's too. Legacy wikia.com and gamepedia.com links work too. When query is the
+                wiki's search link, wiki must name the same wiki. At most 2048 characters. Example: fortnite
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            namespace: Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 14 categories.
+                Default: 0. Example: 0
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 99. Default: 99.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/fandom/search_wiki_pages", {"query": query, "wiki": wiki, "lang": lang, "namespace": namespace, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(WikiPage.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[WikiPage]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        query: str,
+        wiki: str,
+        lang: Optional[str] = None,
+        namespace: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[WikiPage], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of fandom.search_wiki_pages, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to find in the wiki's page titles and text, or the wiki's own search link
+                (fortnite.fandom.com/wiki/Special:Search?query=peely), which names the wiki too. A * ends a word's
+                prefix (pee*). At most 500 characters. Example: peely
+            wiki: The wiki to search: its name (fortnite, or fortnite/de for a language edition), its host, or its
+                link, its search page's too. Legacy wikia.com and gamepedia.com links work too. When query is the
+                wiki's search link, wiki must name the same wiki. At most 2048 characters. Example: fortnite
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            namespace: Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 14 categories.
+                Default: 0. Example: 0
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 99. Default: 99.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/search_wiki_pages", {"query": query, "wiki": wiki, "lang": lang, "namespace": namespace, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(WikiPage.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncFandomWiki:
+    """``fandom.wiki``: Wiki stats, admins, language and Discussions activity."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Community]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Community], Result[Dict[str, Any]]]:
+        """Wiki stats, admins, language and Discussions activity.
+
+        Returns a public Fandom wiki from its name or link, in any language edition, with its admins and its page,
+        edit and active user counts. It also has the title, main page, language, license, logo and creation date, and
+        its Discussions categories and totals. Flags say whether the wiki has Discussions, article comments and
+        portable infoboxes.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its
+                root, a language edition (fortnite.fandom.com/de) or its Special:Statistics page. Legacy wikia.com and
+                gamepedia.com links work too. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/fandom/wiki", {"url": url, "lang": lang, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Community.from_dict, fields), timeout, max_retries)
+
+
+class AsyncFandomWikiActivity:
+    """``fandom.wiki_activity``: A wiki's edits, new pages, uploads and log entries."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Activity]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Activity], ListResult[Dict[str, Any]]]:
+        """A wiki's edits, new pages, uploads and log entries.
+
+        Returns a public Fandom wiki's recent changes, newest first, from the wiki's name or link, in any language
+        edition. Each edit, new page or log entry has its editor, page, edit summary and time. Revision IDs, the
+        page's size before and after, minor and bot flags and edit tags come with it.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 500 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite, fortnite/de for a language edition), its host, a link to it
+                (fortnite.fandom.com/de) or to its Special:RecentChanges page, in any language. Legacy wikia.com and
+                gamepedia.com links too. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Fandom keeps a wiki's changes for a limited time (90 days on most wikis): an
+                older since returns all it keeps. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            type: all: every change. edit: edits to existing pages. new: pages created. log: log entries (uploads,
+                deletions, moves, protections, blocks, rights changes). One of: all, edit, new, log. Default: all.
+                Example: edit
+            namespace: Only changes to pages in these namespaces, by number, comma-separated: 0 articles, 1 talk, 2
+                user pages, 6 files, 10 templates, 14 categories, 500 blogs. Omit for every namespace. Example: 0
+            bots: include: changes by bot accounts too. exclude: none by bots. only: only bots' changes. One of:
+                include, exclude, only. Default: include.
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/fandom/wiki_activity", {"url": url, "lang": lang, "since": since, "until": until, "type": type, "namespace": namespace, "bots": bots, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Activity.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Activity]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        type: Optional[Literal["all", "edit", "new", "log"]] = None,
+        namespace: Optional[str] = None,
+        bots: Optional[Literal["include", "exclude", "only"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Activity], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of fandom.wiki_activity, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite, fortnite/de for a language edition), its host, a link to it
+                (fortnite.fandom.com/de) or to its Special:RecentChanges page, in any language. Legacy wikia.com and
+                gamepedia.com links too. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Fandom keeps a wiki's changes for a limited time (90 days on most wikis): an
+                older since returns all it keeps. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            type: all: every change. edit: edits to existing pages. new: pages created. log: log entries (uploads,
+                deletions, moves, protections, blocks, rights changes). One of: all, edit, new, log. Default: all.
+                Example: edit
+            namespace: Only changes to pages in these namespaces, by number, comma-separated: 0 articles, 1 talk, 2
+                user pages, 6 files, 10 templates, 14 categories, 500 blogs. Omit for every namespace. Example: 0
+            bots: include: changes by bot accounts too. exclude: none by bots. only: only bots' changes. One of:
+                include, exclude, only. Default: include.
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/wiki_activity", {"url": url, "lang": lang, "since": since, "until": until, "type": type, "namespace": namespace, "bots": bots, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Activity.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncFandomWikiPage:
+    """``fandom.wiki_page``: Article text, wikitext and infoboxes as fields."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        include_html: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[WikiPage]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        include_html: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        include_html: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[WikiPage], Result[Dict[str, Any]]]:
+        """Article text, wikitext and infoboxes as fields.
+
+        Returns a public Fandom wiki page from its link, in any language edition, with its readable text and wikitext.
+        Its infoboxes come as labeled fields, with its headings, categories, links, other languages and its last edit:
+        when, by whom and the edit summary.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition
+                (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, its index.php?title= or ?curid= link, or its
+                id (fortnite:11594). At most 2048 characters. Example: https://fortnite.fandom.com/wiki/Peely
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            include_html: Also return the page's rendered HTML in html, at the same price. Without it, html is null.
+                Example: false
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/fandom/wiki_page", {"url": url, "lang": lang, "include_html": include_html, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(WikiPage.from_dict, fields), timeout, max_retries)
+
+
+class AsyncFandomWikiPageComments:
+    """``fandom.wiki_page_comments``: Comments on a wiki page with replies and upvotes."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Comment]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Comment], ListResult[Dict[str, Any]]]:
+        """Comments on a wiki page with replies and upvotes.
+
+        Returns the comments under a Fandom wiki page from its link, newest first, each followed by its replies, in
+        any language edition. Each comment has its text, author, posting time, upvotes, reply count, images, mentions
+        and links, and whether it was edited.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 200 items per page (Newest comments first, each followed by its replies, oldest first);
+        `page.next_cursor` continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition
+                (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, a comment's link (…/wiki/Peely?commentId=…),
+                its index.php?title= or ?curid= link, or its id (fortnite:11594). At most 2048 characters. Example:
+                https://blox-fruits.fandom.com/wiki/Swords
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 200. Default: 200.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/fandom/wiki_page_comments", {"url": url, "lang": lang, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Comment.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Comment]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Comment], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of fandom.wiki_page_comments, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition
+                (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, a comment's link (…/wiki/Peely?commentId=…),
+                its index.php?title= or ?curid= link, or its id (fortnite:11594). At most 2048 characters. Example:
+                https://blox-fruits.fandom.com/wiki/Swords
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 200. Default: 200.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/wiki_page_comments", {"url": url, "lang": lang, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Comment.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncFandomWikiPages:
+    """``fandom.wiki_pages``: Every page of a wiki, or a category's members."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[WikiPage]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[WikiPage], ListResult[Dict[str, Any]]]:
+        """Every page of a wiki, or a category's members.
+
+        Returns a public Fandom wiki's pages in title order, or the members of one of its categories, on any language
+        edition. Each page has its id, title, link, type and namespace; a category's members also have when they
+        joined it. Filter by namespace or title prefix, and leave out or include redirects.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 500 items per page (by title, in code point order with a space read as an underscore (digits and
+        most punctuation before capitals, capitals before lowercase); with category, the category's own order: its
+        pages, then its subcategories, then its files, each by sort key (the title in capitals unless the page sets
+        its own)); `page.next_cursor` continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its
+                root or a language edition (fortnite.fandom.com/de). Legacy wikia.com and gamepedia.com links work
+                too. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            category: List this category's members instead of every page: its name (Outfits or Category:Outfits;
+                Kategorie:Outfits on the German edition), or its page's link. At most 1024 characters.
+            type: With category, only its members of one kind. page: every page but categories and files. category:
+                its subcategories. file: its files. all: every member. One of: all, page, category, file. Default:
+                all. Example: page
+            namespace: Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 10 templates, 14
+                categories. Default: 0, or every namespace with category. Example: 0
+            prefix: Only pages whose title starts with this text (Peel). Not with category. At most 255 characters.
+            include_redirects: Also list redirects. Not with category, whose list has every member. Example: false
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/fandom/wiki_pages", {"url": url, "lang": lang, "category": category, "type": type, "namespace": namespace, "prefix": prefix, "include_redirects": include_redirects, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(WikiPage.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[WikiPage]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        category: Optional[str] = None,
+        type: Optional[Literal["all", "page", "category", "file"]] = None,
+        namespace: Optional[str] = None,
+        prefix: Optional[str] = None,
+        include_redirects: Optional[bool] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[WikiPage], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of fandom.wiki_pages, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its
+                root or a language edition (fortnite.fandom.com/de). Legacy wikia.com and gamepedia.com links work
+                too. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            category: List this category's members instead of every page: its name (Outfits or Category:Outfits;
+                Kategorie:Outfits on the German edition), or its page's link. At most 1024 characters.
+            type: With category, only its members of one kind. page: every page but categories and files. category:
+                its subcategories. file: its files. all: every member. One of: all, page, category, file. Default:
+                all. Example: page
+            namespace: Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 10 templates, 14
+                categories. Default: 0, or every namespace with category. Example: 0
+            prefix: Only pages whose title starts with this text (Peel). Not with category. At most 255 characters.
+            include_redirects: Also list redirects. Not with category, whose list has every member. Example: false
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/wiki_pages", {"url": url, "lang": lang, "category": category, "type": type, "namespace": namespace, "prefix": prefix, "include_redirects": include_redirects, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(WikiPage.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncFandomWikiPosts:
+    """``fandom.wiki_posts``: Discussions threads with text, images, polls and replies."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Discussions threads with text, images, polls and replies.
+
+        Returns a Fandom wiki's Discussions threads from its name or link, newest, oldest or trending first, in any
+        language edition. Each thread has its title, text, images, poll, author, upvotes and reply count, its category
+        and the wiki pages it is tagged with. Filter by category with forum, and by time with since and until.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 40 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, or its
+                Discussions link (fortnite.fandom.com/f). A category's link (/f?catId=…) lists that category, in the
+                link's sort unless sort is hot or oldest. At most 2048 characters. Example:
+                https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            sort: Order of the results. newest: Fandom's Latest. hot: Fandom's Trending, recent threads with the most
+                replies and upvotes first. One of: newest, oldest, hot. Default: newest.
+            forum: Only the threads of one Discussions category, by its ID: any post's
+                platform_specific.fandom.forum.id. Omit for every category. At most 20 characters. Example:
+                3100000000000000016
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/fandom/wiki_posts", {"url": url, "lang": lang, "sort": sort, "forum": forum, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        sort: Optional[Literal["newest", "oldest", "hot"]] = None,
+        forum: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of fandom.wiki_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, or its
+                Discussions link (fortnite.fandom.com/f). A category's link (/f?catId=…) lists that category, in the
+                link's sort unless sort is hot or oldest. At most 2048 characters. Example:
+                https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            sort: Order of the results. newest: Fandom's Latest. hot: Fandom's Trending, recent threads with the most
+                replies and upvotes first. One of: newest, oldest, hot. Default: newest.
+            forum: Only the threads of one Discussions category, by its ID: any post's
+                platform_specific.fandom.forum.id. Omit for every category. At most 20 characters. Example:
+                3100000000000000016
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/wiki_posts", {"url": url, "lang": lang, "sort": sort, "forum": forum, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncFandomWikiRecentPosts:
+    """``fandom.wiki_recent_posts``: New posts, replies, article comments, wall posts."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """New posts, replies, article comments, wall posts.
+
+        Returns every new post on a Fandom wiki, newest first, from its name or link, in any language edition.
+        Discussions threads and replies, article comments and Message Wall posts each come with text, images, poll,
+        author, upvotes and where they were posted. Filter by kind with type, and by time with since and until.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 40 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, its Discussions
+                link or its Special:SocialActivity page. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            type: all: every new post. forum: Discussions threads and replies. article_comment: comments on wiki pages
+                and their replies. wall: Message Wall posts. One of: all, forum, article_comment, wall. Default: all.
+                Example: forum
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/fandom/wiki_recent_posts", {"url": url, "lang": lang, "type": type, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        type: Optional[Literal["all", "forum", "article_comment", "wall"]] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of fandom.wiki_recent_posts, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits and is not fetched when it could take the
+        total over). After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard
+        that stopped it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, its Discussions
+                link or its Special:SocialActivity page. At most 2048 characters. Example: https://fortnite.fandom.com
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en
+            type: all: every new post. forum: Discussions threads and replies. article_comment: comments on wiki pages
+                and their replies. wall: Message Wall posts. One of: all, forum, article_comment, wall. Default: all.
+                Example: forum
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/fandom/wiki_recent_posts", {"url": url, "lang": lang, "type": type, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor}, model_or_raw(Post.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncFandom:
+    """Fandom endpoints.
+
+    Public Fandom wikis, each a community with its own pages and forums: its title, main page, language, license,
+    admins and moderators, its page, article, edit and file counts, its active users and its Discussions activity,
+    by wiki name or link, in any language edition. Its Discussions posts too, newest or trending first, with their
+    text, images, polls, upvotes and reply counts, and the comments that reply to each. Its wiki pages come with
+    their readable text, wikitext, infoboxes as fields and their last edit.
+    """
+
+    comments: AsyncFandomComments
+    """Thread replies with text, author and upvotes."""
+    post: AsyncFandomPost
+    """Discussions thread with text, images, poll and upvotes."""
+    search_wiki_pages: AsyncFandomSearchWikiPages
+    """Search one wiki's pages by keyword."""
+    wiki: AsyncFandomWiki
+    """Wiki stats, admins, language and Discussions activity."""
+    wiki_activity: AsyncFandomWikiActivity
+    """A wiki's edits, new pages, uploads and log entries."""
+    wiki_page: AsyncFandomWikiPage
+    """Article text, wikitext and infoboxes as fields."""
+    wiki_page_comments: AsyncFandomWikiPageComments
+    """Comments on a wiki page with replies and upvotes."""
+    wiki_pages: AsyncFandomWikiPages
+    """Every page of a wiki, or a category's members."""
+    wiki_posts: AsyncFandomWikiPosts
+    """Discussions threads with text, images, polls and replies."""
+    wiki_recent_posts: AsyncFandomWikiRecentPosts
+    """New posts, replies, article comments, wall posts."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self.comments = AsyncFandomComments(core)
+        self.post = AsyncFandomPost(core)
+        self.search_wiki_pages = AsyncFandomSearchWikiPages(core)
+        self.wiki = AsyncFandomWiki(core)
+        self.wiki_activity = AsyncFandomWikiActivity(core)
+        self.wiki_page = AsyncFandomWikiPage(core)
+        self.wiki_page_comments = AsyncFandomWikiPageComments(core)
+        self.wiki_pages = AsyncFandomWikiPages(core)
+        self.wiki_posts = AsyncFandomWikiPosts(core)
+        self.wiki_recent_posts = AsyncFandomWikiRecentPosts(core)
+
+
 class AsyncGitHubActivity:
     """``github.activity``: Pushes, pull requests, issues, reviews, releases and stars."""
 
@@ -89756,4 +93112,4 @@ class AsyncNotificationPreferencesResource:
         return await self._core._call("PATCH", "/v1/notification_preferences", {}, omit_not_given({"categories": categories}), NotificationPreferences.from_dict, timeout, max_retries)
 
 
-__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchPosts", "Cosmos", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YouTubeChannelPosts", "YouTubeComments", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]
+__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchPosts", "Cosmos", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "FandomComments", "FandomPost", "FandomSearchWikiPages", "FandomWiki", "FandomWikiActivity", "FandomWikiPage", "FandomWikiPageComments", "FandomWikiPages", "FandomWikiPosts", "FandomWikiRecentPosts", "Fandom", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YouTubeChannelPosts", "YouTubeComments", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncFandomComments", "AsyncFandomPost", "AsyncFandomSearchWikiPages", "AsyncFandomWiki", "AsyncFandomWikiActivity", "AsyncFandomWikiPage", "AsyncFandomWikiPageComments", "AsyncFandomWikiPages", "AsyncFandomWikiPosts", "AsyncFandomWikiRecentPosts", "AsyncFandom", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]

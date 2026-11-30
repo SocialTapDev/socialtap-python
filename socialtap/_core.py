@@ -846,7 +846,7 @@ class Paginator(_Pager, Generic[T]):
         self,
         fetch: Callable[[Optional[str]], ListEnvelope[T, Any]],
         start: Optional[str],
-        page_price: PagePrice,
+        page_price: int,
         max_pages: Optional[int],
         max_credits: Optional[int],
     ) -> None:
@@ -877,7 +877,7 @@ class AsyncPaginator(_Pager, Generic[T]):
         self,
         fetch: Callable[[Optional[str]], Awaitable[ListEnvelope[T, Any]]],
         start: Optional[str],
-        page_price: PagePrice,
+        page_price: int,
         max_pages: Optional[int],
         max_credits: Optional[int],
     ) -> None:
