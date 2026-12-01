@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.644.45). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.654.54). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
 
 ## Install
 
@@ -469,6 +469,7 @@ except APIError as err:
 | `idempotency_key_in_progress` | `IdempotencyKeyInProgressError` | 409 | yes |
 | `job_not_found` | `JobNotFoundError` | 404 | no |
 | `unknown_endpoint` | `UnknownEndpointError` | 404 | no |
+| `not_cached` | `NotCachedError` | 504 | no |
 | `not_found` | `NotFoundError` | 404 | no |
 | `private_or_unavailable` | `PrivateOrUnavailableError` | 403 | no |
 | `no_transcript` | `NoTranscriptError` | 404 | no |
@@ -610,6 +611,7 @@ print(r.is_error, r.output)
 | `get_playlist` | Playlist by link |
 | `search` | Search by query |
 | `call_endpoint` | Call any endpoint |
+| `batch` | Several inputs in one call |
 | `search_docs` | Search the docs |
 | `read_doc` | Read a docs page |
 | `get_account` | Get account balance |

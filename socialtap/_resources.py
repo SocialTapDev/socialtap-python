@@ -46100,6 +46100,7 @@ class ApiKeysResource:
         mode: Union[Literal["live"], NotGiven] = NOT_GIVEN,
         scopes: Union[List[Literal["endpoints", "jobs", "jobs:read", "account:read", "admin"]], NotGiven] = NOT_GIVEN,
         spend_limit: Union[Optional[SpendLimitParam], NotGiven] = NOT_GIVEN,
+        confirm_above: Union[Optional[int], NotGiven] = NOT_GIVEN,
         expires_at: Union[Optional[str], NotGiven] = NOT_GIVEN,
         ip_allowlist: Union[List[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
@@ -46125,6 +46126,10 @@ class ApiKeysResource:
                 a scope the creator lacks. Known values: endpoints, jobs, jobs:read, account:read, admin.
             spend_limit: Optional (left out by default; None sends null). Default: none; made with an API key, that
                 key's own (a key never creates a looser one).
+            confirm_above: Optional (left out by default; None sends null). Credits: an MCP call that could cost more
+                than this asks the person to confirm first, or stops free in a client that can't ask unless the call
+                sets max_credits. Default: the creating key's (none from the dashboard); a key with one can't set it
+                higher or remove it.
             expires_at: Optional (left out by default; None sends null). RFC 3339, in the future. Default: never; made
                 with an API key, that key's expiry (never later). Format: date-time.
             ip_allowlist: Optional (left out by default; None sends null). IP addresses or CIDR ranges
@@ -46134,7 +46139,7 @@ class ApiKeysResource:
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return self._core._call("POST", "/v1/api_keys", {}, omit_not_given({"name": name, "mode": mode, "scopes": scopes, "spend_limit": spend_limit, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKeyCreated.from_dict, timeout, max_retries, True, idempotency_key)
+        return self._core._call("POST", "/v1/api_keys", {}, omit_not_given({"name": name, "mode": mode, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKeyCreated.from_dict, timeout, max_retries, True, idempotency_key)
 
     def list(
         self,
@@ -46207,6 +46212,7 @@ class ApiKeysResource:
         name: Union[Optional[str], NotGiven] = NOT_GIVEN,
         scopes: Union[Optional[List[Literal["endpoints", "jobs", "jobs:read", "account:read", "admin"]]], NotGiven] = NOT_GIVEN,
         spend_limit: Union[Optional[SpendLimitParam], NotGiven] = NOT_GIVEN,
+        confirm_above: Union[Optional[int], NotGiven] = NOT_GIVEN,
         expires_at: Union[Optional[str], NotGiven] = NOT_GIVEN,
         ip_allowlist: Union[Optional[List[str]], NotGiven] = NOT_GIVEN,
         timeout: Optional[float] = None,
@@ -46225,13 +46231,15 @@ class ApiKeysResource:
             scopes: Optional (left out by default; None sends null). New scopes (never more than the caller's own).
                 Known values: endpoints, jobs, jobs:read, account:read, admin.
             spend_limit: Optional (left out by default; None sends null). New spend limit; null removes it.
+            confirm_above: Optional (left out by default; None sends null). New confirmation threshold in credits;
+                null removes it. A key with one of its own can't set it higher or remove it.
             expires_at: Optional (left out by default; None sends null). New expiry (RFC 3339, in the future); null:
                 never expires. Format: date-time.
             ip_allowlist: Optional (left out by default; None sends null). New allowlist; [] or null: any IP.
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return self._core._call("PATCH", "/v1/api_keys/" + path_param(id), {}, omit_not_given({"name": name, "scopes": scopes, "spend_limit": spend_limit, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKey.from_dict, timeout, max_retries)
+        return self._core._call("PATCH", "/v1/api_keys/" + path_param(id), {}, omit_not_given({"name": name, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKey.from_dict, timeout, max_retries)
 
     def rotate_secret(
         self,
@@ -93068,6 +93076,7 @@ class AsyncApiKeysResource:
         mode: Union[Literal["live"], NotGiven] = NOT_GIVEN,
         scopes: Union[List[Literal["endpoints", "jobs", "jobs:read", "account:read", "admin"]], NotGiven] = NOT_GIVEN,
         spend_limit: Union[Optional[SpendLimitParam], NotGiven] = NOT_GIVEN,
+        confirm_above: Union[Optional[int], NotGiven] = NOT_GIVEN,
         expires_at: Union[Optional[str], NotGiven] = NOT_GIVEN,
         ip_allowlist: Union[List[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
@@ -93093,6 +93102,10 @@ class AsyncApiKeysResource:
                 a scope the creator lacks. Known values: endpoints, jobs, jobs:read, account:read, admin.
             spend_limit: Optional (left out by default; None sends null). Default: none; made with an API key, that
                 key's own (a key never creates a looser one).
+            confirm_above: Optional (left out by default; None sends null). Credits: an MCP call that could cost more
+                than this asks the person to confirm first, or stops free in a client that can't ask unless the call
+                sets max_credits. Default: the creating key's (none from the dashboard); a key with one can't set it
+                higher or remove it.
             expires_at: Optional (left out by default; None sends null). RFC 3339, in the future. Default: never; made
                 with an API key, that key's expiry (never later). Format: date-time.
             ip_allowlist: Optional (left out by default; None sends null). IP addresses or CIDR ranges
@@ -93102,7 +93115,7 @@ class AsyncApiKeysResource:
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return await self._core._call("POST", "/v1/api_keys", {}, omit_not_given({"name": name, "mode": mode, "scopes": scopes, "spend_limit": spend_limit, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKeyCreated.from_dict, timeout, max_retries, True, idempotency_key)
+        return await self._core._call("POST", "/v1/api_keys", {}, omit_not_given({"name": name, "mode": mode, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKeyCreated.from_dict, timeout, max_retries, True, idempotency_key)
 
     async def list(
         self,
@@ -93175,6 +93188,7 @@ class AsyncApiKeysResource:
         name: Union[Optional[str], NotGiven] = NOT_GIVEN,
         scopes: Union[Optional[List[Literal["endpoints", "jobs", "jobs:read", "account:read", "admin"]]], NotGiven] = NOT_GIVEN,
         spend_limit: Union[Optional[SpendLimitParam], NotGiven] = NOT_GIVEN,
+        confirm_above: Union[Optional[int], NotGiven] = NOT_GIVEN,
         expires_at: Union[Optional[str], NotGiven] = NOT_GIVEN,
         ip_allowlist: Union[Optional[List[str]], NotGiven] = NOT_GIVEN,
         timeout: Optional[float] = None,
@@ -93193,13 +93207,15 @@ class AsyncApiKeysResource:
             scopes: Optional (left out by default; None sends null). New scopes (never more than the caller's own).
                 Known values: endpoints, jobs, jobs:read, account:read, admin.
             spend_limit: Optional (left out by default; None sends null). New spend limit; null removes it.
+            confirm_above: Optional (left out by default; None sends null). New confirmation threshold in credits;
+                null removes it. A key with one of its own can't set it higher or remove it.
             expires_at: Optional (left out by default; None sends null). New expiry (RFC 3339, in the future); null:
                 never expires. Format: date-time.
             ip_allowlist: Optional (left out by default; None sends null). New allowlist; [] or null: any IP.
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return await self._core._call("PATCH", "/v1/api_keys/" + path_param(id), {}, omit_not_given({"name": name, "scopes": scopes, "spend_limit": spend_limit, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKey.from_dict, timeout, max_retries)
+        return await self._core._call("PATCH", "/v1/api_keys/" + path_param(id), {}, omit_not_given({"name": name, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKey.from_dict, timeout, max_retries)
 
     async def rotate_secret(
         self,

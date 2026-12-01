@@ -40,7 +40,7 @@ class ForbiddenError(APIError):
 
     Remediation: Act on details.reason. suspended: contact support. scope: use a key with details.required_scope.
     previous_secret: use the new secret. key_expired or key_revoked: create a new key. ip_not_allowed: call from
-    an allowed IP.
+    an allowed IP. not_confirmed: ask your user before calling again.
     """
 
 
@@ -125,6 +125,14 @@ class UnknownEndpointError(APIError):
 
     Remediation: Call details.suggestion when it is set (the path you most likely meant); otherwise pick one from
     details.endpoints. Do not retry the same path.
+    """
+
+
+class NotCachedError(APIError):
+    """``not_cached`` (HTTP 504): The request was sent with Cache-Control: only-if-cached and no cached answer was
+    within its max-age (or the longest an answer is kept). Nothing was fetched or charged.
+
+    Remediation: Repeat the request without only-if-cached to read the platform live, at the endpoint's price.
     """
 
 
@@ -228,6 +236,7 @@ ERROR_CLASSES: Dict[str, Type[APIError]] = {
     "idempotency_key_in_progress": IdempotencyKeyInProgressError,
     "job_not_found": JobNotFoundError,
     "unknown_endpoint": UnknownEndpointError,
+    "not_cached": NotCachedError,
     "not_found": NotFoundError,
     "private_or_unavailable": PrivateOrUnavailableError,
     "no_transcript": NoTranscriptError,
@@ -249,4 +258,4 @@ def make_api_error(*, code: Optional[str], **fields: Any) -> APIError:
     return cls(code=code, **fields)
 
 
-__all__ = ["APIConnectionError", "APIDecodeError", "APIError", "APITimeoutError", "RetryAfterExceededError", "SocialTapError", "ERROR_CLASSES", "make_api_error", "InvalidInputError", "InvalidCursorError", "UnauthorizedError", "ForbiddenError", "InsufficientCreditsError", "SpendLimitReachedError", "RateLimitedError", "RequestTooLargeError", "MethodNotAllowedError", "EndpointRetiredError", "IdempotencyKeyReusedError", "IdempotencyKeyInProgressError", "JobNotFoundError", "UnknownEndpointError", "NotFoundError", "PrivateOrUnavailableError", "NoTranscriptError", "NoLiveError", "NoMediaError", "NoReadmeError", "UnavailableForLegalReasonsError", "UpstreamBlockedError", "UpstreamError", "OverloadedError", "InternalError"]
+__all__ = ["APIConnectionError", "APIDecodeError", "APIError", "APITimeoutError", "RetryAfterExceededError", "SocialTapError", "ERROR_CLASSES", "make_api_error", "InvalidInputError", "InvalidCursorError", "UnauthorizedError", "ForbiddenError", "InsufficientCreditsError", "SpendLimitReachedError", "RateLimitedError", "RequestTooLargeError", "MethodNotAllowedError", "EndpointRetiredError", "IdempotencyKeyReusedError", "IdempotencyKeyInProgressError", "JobNotFoundError", "UnknownEndpointError", "NotCachedError", "NotFoundError", "PrivateOrUnavailableError", "NoTranscriptError", "NoLiveError", "NoMediaError", "NoReadmeError", "UnavailableForLegalReasonsError", "UpstreamBlockedError", "UpstreamError", "OverloadedError", "InternalError"]

@@ -19097,6 +19097,11 @@ class APIKey:
     spend_limit: Optional[SpendLimitState]
     """The key's spend limit and what it used this interval; null when the key has none."""
 
+    confirm_above: Optional[int]
+    """Credits: an MCP call that could cost more than this asks the person to confirm first in a client that can ask
+    (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
+    """
+
     expires_at: Optional[str]
     """When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time."""
 
@@ -19145,6 +19150,7 @@ class APIKey:
             prefix=_p.field(d, "prefix", _p.as_str),
             scopes=_p.field(d, "scopes", lambda v: _p.array(v, _p.as_str)),
             spend_limit=_p.field(d, "spend_limit", lambda v: _p.opt(v, SpendLimitState.from_dict)),
+            confirm_above=_p.field(d, "confirm_above", lambda v: _p.opt(v, _p.as_int)),
             expires_at=_p.field(d, "expires_at", lambda v: _p.opt(v, _p.as_str)),
             ip_allowlist=_p.field(d, "ip_allowlist", lambda v: _p.array(v, _p.as_str)),
             created_at=_p.field(d, "created_at", _p.as_str),
@@ -20100,6 +20106,11 @@ class APIKeyCreated:
     spend_limit: Optional[SpendLimitState]
     """The key's spend limit and what it used this interval; null when the key has none."""
 
+    confirm_above: Optional[int]
+    """Credits: an MCP call that could cost more than this asks the person to confirm first in a client that can ask
+    (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
+    """
+
     expires_at: Optional[str]
     """When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time."""
 
@@ -20151,6 +20162,7 @@ class APIKeyCreated:
             prefix=_p.field(d, "prefix", _p.as_str),
             scopes=_p.field(d, "scopes", lambda v: _p.array(v, _p.as_str)),
             spend_limit=_p.field(d, "spend_limit", lambda v: _p.opt(v, SpendLimitState.from_dict)),
+            confirm_above=_p.field(d, "confirm_above", lambda v: _p.opt(v, _p.as_int)),
             expires_at=_p.field(d, "expires_at", lambda v: _p.opt(v, _p.as_str)),
             ip_allowlist=_p.field(d, "ip_allowlist", lambda v: _p.array(v, _p.as_str)),
             created_at=_p.field(d, "created_at", _p.as_str),
@@ -20218,6 +20230,11 @@ class APIKeyRevoked:
     spend_limit: Optional[SpendLimitState]
     """The key's spend limit and what it used this interval; null when the key has none."""
 
+    confirm_above: Optional[int]
+    """Credits: an MCP call that could cost more than this asks the person to confirm first in a client that can ask
+    (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
+    """
+
     expires_at: Optional[str]
     """When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time."""
 
@@ -20276,6 +20293,7 @@ class APIKeyRevoked:
             prefix=_p.field(d, "prefix", _p.as_str),
             scopes=_p.field(d, "scopes", lambda v: _p.array(v, _p.as_str)),
             spend_limit=_p.field(d, "spend_limit", lambda v: _p.opt(v, SpendLimitState.from_dict)),
+            confirm_above=_p.field(d, "confirm_above", lambda v: _p.opt(v, _p.as_int)),
             expires_at=_p.field(d, "expires_at", lambda v: _p.opt(v, _p.as_str)),
             ip_allowlist=_p.field(d, "ip_allowlist", lambda v: _p.array(v, _p.as_str)),
             created_at=_p.field(d, "created_at", _p.as_str),
