@@ -45979,7 +45979,7 @@ class RequestsResource:
         """List requests, newest first (the request log).
 
         Returns the account's endpoint requests, newest first, filtered by endpoint, key, outcome, surface, time or
-        the values sent. Each is kept {log_retention_s}, up to {log_max_rows} per account, and appears within about 10
+        the values sent. Each is kept {log_retention_s}, up to {log_max_rows} a day, and appears within about 10
         seconds. Requests refused before any work are not listed: GET /v1/usage/rate counts those the
         runaway-protection ceiling refused, GET /v1/usage those over the failure budget or sent while the API was
         paused.
@@ -92947,7 +92947,7 @@ class AsyncRequestsResource:
         """List requests, newest first (the request log).
 
         Returns the account's endpoint requests, newest first, filtered by endpoint, key, outcome, surface, time or
-        the values sent. Each is kept {log_retention_s}, up to {log_max_rows} per account, and appears within about 10
+        the values sent. Each is kept {log_retention_s}, up to {log_max_rows} a day, and appears within about 10
         seconds. Requests refused before any work are not listed: GET /v1/usage/rate counts those the
         runaway-protection ceiling refused, GET /v1/usage those over the failure budget or sent while the API was
         paused.
