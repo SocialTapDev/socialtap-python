@@ -9,7 +9,7 @@ MCP_PATH: Optional[str] = "/mcp"
 MCP_PROTOCOL_VERSION = "2026-07-28"
 """The MCP revision of a tool call: the stateless one, so a call is one POST without a session."""
 
-DEFAULT_TOOLS: List[str] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "get_account", "buy_credits"]
+DEFAULT_TOOLS: List[str] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "get_account", "buy_credits", "send_feedback"]
 """The tools a model gets by default (the server's default toolset): finding an endpoint, the kinds of data most
 platforms have, call_endpoint for every other endpoint, the docs and the account."""
 
@@ -1055,6 +1055,63 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "read_only": False,
         "destructive": False,
         "idempotent": True,
+        "open_world": True,
+    },
+    {
+        "name": "send_feedback",
+        "title": "Report a problem to SocialTap",
+        "description": "Report a problem. Sends us a report about wrong or missing data in a result, an endpoint or platform you needed, an error that didn't help, or a docs page that misled. Free, with or without an API key: with one, the report is kept with your account; without one, it is limited per IP address. A repeat of the same report answers the first one, with repeat true. Use it when a result had wrong or missing data, an input that should work was refused, an error didn't say what to do, a docs page misled you, or no endpoint did what your user needed. Send request_id from the result's meta. Ask your user first when the report would quote anything from their work.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "agent": {
+                    "description": "Your client and model, such as Claude Code with Claude Opus.",
+                    "maxLength": 100,
+                    "type": "string",
+                },
+                "category": {
+                    "description": "What went wrong. wrong_data: a value in a result is wrong. missing_data: a field came back null, or a list short, where the platform shows it. missing_endpoint: no endpoint, platform or parameter does what you needed. error: an error that was wrong or didn't say what to do. docs: a docs page was wrong, unclear or missing something. other: anything else.",
+                    "enum": [
+                        "wrong_data",
+                        "missing_data",
+                        "missing_endpoint",
+                        "error",
+                        "docs",
+                        "other",
+                    ],
+                    "type": "string",
+                },
+                "endpoint": {
+                    "description": "The endpoint ID it is about (tiktok.post), or for missing_endpoint the one you looked for.",
+                    "maxLength": 100,
+                    "type": "string",
+                },
+                "message": {
+                    "description": "What happened and what you expected, in plain words: the input you sent, what came back, what should have. Never include API keys or anything private from your user's work.",
+                    "maxLength": 4000,
+                    "minLength": 1,
+                    "type": "string",
+                },
+                "request_id": {
+                    "description": "The request the report is about: its x-request-id header, or meta.request_id (req_…).",
+                    "maxLength": 64,
+                    "type": "string",
+                },
+                "url": {
+                    "description": "The link it is about: the input you sent, or the docs page for docs.",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+            },
+            "required": [
+                "category",
+                "message",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": False,
+        "destructive": False,
+        "idempotent": False,
         "open_world": True,
     },
     {
