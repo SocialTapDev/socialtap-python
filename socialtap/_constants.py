@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Dict, NamedTuple, Optional
 
-VERSION = "1.665.57"
+VERSION = "1.666.59"
 """SDK version: 1.<contract facts>.<generator revision> (sdk/README.md)."""
 CLIENT_NAME = "socialtap-python"
 """The name this SDK sends as its User-Agent's product and its MCP clientInfo name (catalog clients)."""
@@ -53,6 +53,7 @@ ERROR_CODES: Dict[str, ErrorInfo] = {
     "idempotency_key_reused": ErrorInfo(422, False, "Use a new key for a different request; reuse a key only to retry the identical one. For answer_expired, check what the first request created (GET /v1/api_keys, GET /v1/webhook_endpoints) before retrying under a new key."),
     "idempotency_key_in_progress": ErrorInfo(409, True, "Retry after the seconds in the retry-after header to get that request's result."),
     "job_not_found": ErrorInfo(404, False, "Check the job ID. Finished jobs are kept for a limited time."),
+    "monitor_not_found": ErrorInfo(404, False, "Check the ID: GET /v1/monitors lists the account's monitors."),
     "unknown_endpoint": ErrorInfo(404, False, "Call details.suggestion when it is set (the path you most likely meant); otherwise pick one from details.endpoints. Do not retry the same path."),
     "not_cached": ErrorInfo(504, False, "Repeat the request without only-if-cached to read the platform live, at the endpoint's price."),
     "not_found": ErrorInfo(404, False, "Check the link or ID. Do not retry."),

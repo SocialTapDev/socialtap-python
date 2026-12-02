@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Literal, Optional, Union, overload
 
 from ._core import NOT_GIVEN, AsyncCore, AsyncPaginator, ListResult, NotGiven, Paginator, Result, RouteExtraResult, RouteListResult, RouteResult, SyncCore, model_or_raw, omit_not_given, path_param
 from ._exceptions import SocialTapError
-from .models import APIKey, APIKeyCreated, APIKeyRevoked, Account, Activity, Ad, Album, Audience, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreditTransaction, Deleted, Download, Effect, Embed, Engagement, Event, Hashtag, Issue, Job, JobPosting, JobRequestParam, JobResult, JobWaitResults, Live, NotificationPreferenceUpdateParam, NotificationPreferences, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, Readme, Relationship, Release, Repository, RequestLogEntry, RequestResponse, Review, ScheduledEvent, Sound, SpendLimitParam, Subscription, Suggestion, Topic, Transcript, Trend, UsageBucket, UsageRateBucket, Username, WebPage, WebResult, WebhookDelivery, WebhookEndpoint, WikiPage
+from .models import APIKey, APIKeyCreated, APIKeyRevoked, Account, Activity, Ad, Album, Audience, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreditTransaction, Deleted, Download, Effect, Embed, Engagement, Event, Hashtag, Issue, Job, JobPosting, JobRequestParam, JobResult, JobWaitResults, Live, Monitor, MonitorChange, MonitorRun, MonitorWatchRuleParam, NotificationPreferenceUpdateParam, NotificationPreferences, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, Readme, Relationship, Release, Repository, RequestLogEntry, RequestResponse, Review, ScheduledEvent, Sound, SpendLimitParam, Subscription, Suggestion, Topic, Transcript, Trend, UsageBucket, UsageRateBucket, Username, WebPage, WebResult, WebhookDelivery, WebhookEndpoint, WikiPage
 
 
 class AmazonDealProducts:
@@ -46291,7 +46291,7 @@ class RequestsResource:
         endpoint: Optional[str] = None,
         api_key_id: Optional[str] = None,
         outcome: Optional[str] = None,
-        surface: Optional[Literal["rest", "mcp", "job"]] = None,
+        surface: Optional[Literal["rest", "mcp", "job", "monitor"]] = None,
         since: Optional[str] = None,
         until: Optional[str] = None,
         q: Optional[str] = None,
@@ -46316,8 +46316,8 @@ class RequestsResource:
             endpoint: Only this endpoint ID (youtube.transcript).
             api_key_id: Only this key's requests.
             outcome: ok (answered with data), error (any failure), or one error code (not_found).
-            surface: Only requests that reached the API this way: rest (an HTTP request), mcp (an MCP tool call) or
-                job (a request of a job). Known values: rest, mcp, job.
+            surface: Only requests that reached the API this way: rest (an HTTP request), mcp (an MCP tool call), job
+                (a request of a job) or monitor (a monitor's run). Known values: rest, mcp, job, monitor.
             since: Made at or after: RFC 3339 or a date (UTC).
             until: Made before: RFC 3339 or a date (UTC).
             q: Only requests with every word of q in a param's value, ignoring case: a handle, part of a link or a
@@ -46335,7 +46335,7 @@ class RequestsResource:
         endpoint: Optional[str] = None,
         api_key_id: Optional[str] = None,
         outcome: Optional[str] = None,
-        surface: Optional[Literal["rest", "mcp", "job"]] = None,
+        surface: Optional[Literal["rest", "mcp", "job", "monitor"]] = None,
         since: Optional[str] = None,
         until: Optional[str] = None,
         q: Optional[str] = None,
@@ -46351,8 +46351,8 @@ class RequestsResource:
             endpoint: Only this endpoint ID (youtube.transcript).
             api_key_id: Only this key's requests.
             outcome: ok (answered with data), error (any failure), or one error code (not_found).
-            surface: Only requests that reached the API this way: rest (an HTTP request), mcp (an MCP tool call) or
-                job (a request of a job). Known values: rest, mcp, job.
+            surface: Only requests that reached the API this way: rest (an HTTP request), mcp (an MCP tool call), job
+                (a request of a job) or monitor (a monitor's run). Known values: rest, mcp, job, monitor.
             since: Made at or after: RFC 3339 or a date (UTC).
             until: Made before: RFC 3339 or a date (UTC).
             q: Only requests with every word of q in a param's value, ignoring case: a handle, part of a link or a
@@ -46904,6 +46904,472 @@ class JobsResource:
         except Exception as e:
             raise JobWaitError(f"waiting for job {job.id}: {e}", job) from e
         return JobWithResults(job=job, results=results)
+
+
+class MonitorsRunsResource:
+    """The monitors.runs routes (monitors.runs.list): free."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        *,
+        status: Optional[Literal["running", "succeeded", "failed"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteListResult[MonitorRun]:
+        """List a monitor's runs, newest first.
+
+        Returns a monitor's runs, newest first, each with what it found, its credits and its error. Kept
+        {runs_retention_s}.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}/runs).
+
+        One page; `page.next_cursor` continues the list (or use iterate).
+
+        Args:
+            id: Path param.
+            status: Only runs in this status. Known values: running, succeeded, failed.
+            limit: Runs per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._call_list("GET", "/v1/monitors/" + path_param(id) + "/runs", {"status": status, "limit": limit, "cursor": cursor}, None, MonitorRun.from_dict, timeout, max_retries)
+
+    def iterate(
+        self,
+        id: str,
+        *,
+        status: Optional[Literal["running", "succeeded", "failed"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[MonitorRun]:
+        """Every item of monitors.runs.list, page by page (starts at cursor when given). Guard: max_pages.
+
+        Args:
+            id: Path param.
+            status: Only runs in this status. Known values: running, succeeded, failed.
+            limit: Runs per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate_route("/v1/monitors/" + path_param(id) + "/runs", {"status": status, "limit": limit, "cursor": cursor}, MonitorRun.from_dict, max_pages, timeout, max_retries)
+
+
+class MonitorsChangesResource:
+    """The monitors.changes routes (monitors.changes.list): free."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        *,
+        since: Optional[str] = None,
+        kind: Optional[Literal["new", "changed"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteListResult[MonitorChange]:
+        """List what a monitor found, newest first.
+
+        Returns a monitor's changes, newest first: each new item, and each item whose watched fields changed, with the
+        item as that run read it. since returns what was found after a time (what happened since you last looked).
+        Kept {changes_retention_s}.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}/changes).
+
+        One page; `page.next_cursor` continues the list (or use iterate).
+
+        Args:
+            id: Path param.
+            since: Only changes detected after this time (RFC 3339): what happened since you last looked. Format:
+                date-time.
+            kind: Only changes of this kind. Known values: new, changed.
+            limit: Changes per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._call_list("GET", "/v1/monitors/" + path_param(id) + "/changes", {"since": since, "kind": kind, "limit": limit, "cursor": cursor}, None, MonitorChange.from_dict, timeout, max_retries)
+
+    def iterate(
+        self,
+        id: str,
+        *,
+        since: Optional[str] = None,
+        kind: Optional[Literal["new", "changed"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[MonitorChange]:
+        """Every item of monitors.changes.list, page by page (starts at cursor when given). Guard: max_pages.
+
+        Args:
+            id: Path param.
+            since: Only changes detected after this time (RFC 3339): what happened since you last looked. Format:
+                date-time.
+            kind: Only changes of this kind. Known values: new, changed.
+            limit: Changes per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate_route("/v1/monitors/" + path_param(id) + "/changes", {"since": since, "kind": kind, "limit": limit, "cursor": cursor}, MonitorChange.from_dict, max_pages, timeout, max_retries)
+
+
+class MonitorsResource:
+    """The monitors routes (monitors.create, monitors.list, monitors.get, monitors.update, monitors.delete,
+    monitors.run): free.
+    """
+
+    runs: MonitorsRunsResource
+    """The monitors.runs routes (monitors.runs.list)."""
+
+    changes: MonitorsChangesResource
+    """The monitors.changes routes (monitors.changes.list)."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+        self.runs = MonitorsRunsResource(core)
+        self.changes = MonitorsChangesResource(core)
+
+    def create(
+        self,
+        *,
+        endpoint: str,
+        params: Dict[str, Any],
+        interval_s: int,
+        name: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        watch: Union[List[MonitorWatchRuleParam], NotGiven] = NOT_GIVEN,
+        first_run: Union[Optional[Literal["baseline", "report"]], NotGiven] = NOT_GIVEN,
+        pages_per_run: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        max_age: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        webhook_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        webhook_secret: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        email: Union[Optional[bool], NotGiven] = NOT_GIVEN,
+        metadata: Union[Dict[str, str], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[Monitor]:
+        """Create a monitor.
+
+        Runs an endpoint on a schedule and records what changed: on a list, the items it hadn't seen (and changes to
+        watched fields of those it had); on a single item, its watched fields. Each run is charged as a direct request
+        of the endpoint, per page it reads; failed runs are free. Read what it finds with GET
+        /v1/monitors/{id}/changes, the monitor.changed event, its own webhook_url or email. Its first run starts at
+        once; later runs keep to its interval, aligned to the clock (POST /v1/monitors/{id}/run runs it now). An
+        account has at most {max_monitors} monitors ({unpaid_max_monitors} until it has paid).
+
+        Free; needs an API key with the `jobs` scope (POST /v1/monitors).
+
+        Sends an Idempotency-Key (yours, or a new UUID reused by this call's retries), so it is retried like a GET and
+        a retry never repeats the work.
+
+        Args:
+            endpoint: The endpoint ID (youtube.posts, instagram.profile): a list (each run finds new items) or a
+                single item (each run checks its watched fields). Its reference page says whether it can be monitored.
+            params: The endpoint's query params, as you would send them to it (strings, numbers or booleans). Leave
+                out cursor and fields.
+            interval_s: Seconds between runs: whole minutes, from 5 minutes (1 hour until the account has paid) to 30
+                days. Each run is charged as one request of the endpoint per page it reads.
+            name: Optional (left out by default; None sends null). Your label for it.
+            watch: Optional (left out by default; None sends null). Fields to watch: on a list, changes to items
+                already seen are reported too; a single item needs at least one. Up to 16.
+            first_run: Optional (left out by default; None sends null). baseline (default): the first run only
+                remembers what is there. report: it reports every item it finds as new. Known values: baseline,
+                report.
+            pages_per_run: Optional (left out by default; None sends null). Lists only: the most pages a run reads,
+                walking on only while every item of a page is new (default 1). Each page is charged.
+            max_age: Optional (left out by default; None sends null). Accept a cached answer up to this many seconds
+                old (free), like the endpoints' max_age. Default: always fresh.
+            webhook_url: Optional (left out by default; None sends null). An https URL that receives this monitor's
+                events (monitor.changed, monitor.paused), signed per Standard Webhooks: the monitor's own webhook,
+                deleted with it.
+            webhook_secret: Optional (left out by default; None sends null). The secret that signs its webhook (whsec_
+                and 24 to 64 random bytes, base64). Default: one SocialTap makes, shown only in this answer.
+            email: Optional (left out by default; None sends null). Email the account's owner what it finds, at most
+                once per 1 hour (default false).
+            metadata: Optional (left out by default; None sends null). Up to 16 string pairs of your own, returned
+                with the monitor and in its events.
+            idempotency_key: The Idempotency-Key (default: a new UUID, reused by this call's retries).
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._call("POST", "/v1/monitors", {}, omit_not_given({"endpoint": endpoint, "params": params, "interval_s": interval_s, "name": name, "watch": watch, "first_run": first_run, "pages_per_run": pages_per_run, "max_age": max_age, "webhook_url": webhook_url, "webhook_secret": webhook_secret, "email": email, "metadata": metadata}), Monitor.from_dict, timeout, max_retries, True, idempotency_key)
+
+    def list(
+        self,
+        *,
+        status: Optional[Literal["active", "paused"]] = None,
+        endpoint: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteListResult[Monitor]:
+        """List monitors, newest first.
+
+        Returns the account's monitors, newest first, each with its latest run.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitors).
+
+        One page; `page.next_cursor` continues the list (or use iterate).
+
+        Args:
+            status: Only monitors in this status. Known values: active, paused.
+            endpoint: Only monitors of this endpoint ID.
+            limit: Monitors per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._call_list("GET", "/v1/monitors", {"status": status, "endpoint": endpoint, "limit": limit, "cursor": cursor}, None, Monitor.from_dict, timeout, max_retries)
+
+    def iterate(
+        self,
+        *,
+        status: Optional[Literal["active", "paused"]] = None,
+        endpoint: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Monitor]:
+        """Every item of monitors.list, page by page (starts at cursor when given). Guard: max_pages.
+
+        Args:
+            status: Only monitors in this status. Known values: active, paused.
+            endpoint: Only monitors of this endpoint ID.
+            limit: Monitors per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate_route("/v1/monitors", {"status": status, "endpoint": endpoint, "limit": limit, "cursor": cursor}, Monitor.from_dict, max_pages, timeout, max_retries)
+
+    def get(
+        self,
+        id: str,
+        *,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[Monitor]:
+        """Get a monitor.
+
+        Returns a monitor with its latest run and totals.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}).
+
+        Args:
+            id: Path param.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._call("GET", "/v1/monitors/" + path_param(id), {}, None, Monitor.from_dict, timeout, max_retries)
+
+    def update(
+        self,
+        id: str,
+        *,
+        name: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        interval_s: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        watch: Union[Optional[List[MonitorWatchRuleParam]], NotGiven] = NOT_GIVEN,
+        pages_per_run: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        max_age: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        status: Union[Optional[Literal["active", "paused"]], NotGiven] = NOT_GIVEN,
+        webhook_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        webhook_secret: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        email: Union[Optional[bool], NotGiven] = NOT_GIVEN,
+        metadata: Union[Optional[Dict[str, str]], NotGiven] = NOT_GIVEN,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[Monitor]:
+        """Update, pause or resume a monitor.
+
+        Changes a monitor's interval, watched fields, webhook, email or metadata, or pauses and resumes it (status);
+        fields left out keep their value. Its endpoint and params never change: create another monitor. Resuming it
+        binds it to the key (or dashboard) that resumed it.
+
+        Free; needs an API key with the `jobs` scope (PATCH /v1/monitors/{id}).
+
+        Args:
+            id: Path param.
+            name: Optional (left out by default; None sends null). Your label; an empty string removes it.
+            interval_s: Optional (left out by default; None sends null). Seconds between runs (as on create).
+            watch: Optional (left out by default; None sends null). Replaces the watched fields. A newly watched field
+                is compared from its first value.
+            pages_per_run: Optional (left out by default; None sends null). Lists only: the most pages a run reads.
+            max_age: Optional (left out by default; None sends null). Seconds a cached answer may be old; 0 for always
+                fresh.
+            status: Optional (left out by default; None sends null). paused stops its runs; active resumes it, from
+                the key (or the dashboard) that resumes it. Known values: active, paused.
+            webhook_url: Optional (left out by default; None sends null). Its own webhook's URL; an empty string
+                removes the webhook.
+            webhook_secret: Optional (left out by default; None sends null). A new signing secret of yours (whsec_…);
+                the previous one keeps signing for an hour.
+            email: Optional (left out by default; None sends null). Email the owner what it finds.
+            metadata: Optional (left out by default; None sends null). Replaces your metadata; left out, it stays.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._call("PATCH", "/v1/monitors/" + path_param(id), {}, omit_not_given({"name": name, "interval_s": interval_s, "watch": watch, "pages_per_run": pages_per_run, "max_age": max_age, "status": status, "webhook_url": webhook_url, "webhook_secret": webhook_secret, "email": email, "metadata": metadata}), Monitor.from_dict, timeout, max_retries)
+
+    def delete(
+        self,
+        id: str,
+        *,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[Deleted]:
+        """Delete a monitor.
+
+        Deletes a monitor, its runs, its changes and its own webhook. A run in progress finishes and is charged.
+
+        Free; needs an API key with the `jobs` scope (DELETE /v1/monitors/{id}).
+
+        Args:
+            id: Path param.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._call("DELETE", "/v1/monitors/" + path_param(id), {}, None, Deleted.from_dict, timeout, max_retries)
+
+    def run(
+        self,
+        id: str,
+        *,
+        wait: Optional[int] = None,
+        idempotency_key: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[MonitorRun]:
+        """Run a monitor now.
+
+        Starts a run now, charged like a scheduled one; the schedule doesn't move. A monitor runs one run at a time:
+        while one is running, the answer is that run. wait waits for it to end.
+
+        Free; needs an API key with the `jobs` scope (POST /v1/monitors/{id}/run).
+
+        It may answer 202 (accepted: the work continues) with the same body; the result's status tells.
+
+        Sends an Idempotency-Key (yours, or a new UUID reused by this call's retries), so it is retried like a GET and
+        a retry never repeats the work.
+
+        Args:
+            id: Path param.
+            wait: Seconds to wait for the run to end before answering: the run as it is then.
+            idempotency_key: The Idempotency-Key (default: a new UUID, reused by this call's retries).
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._call("POST", "/v1/monitors/" + path_param(id) + "/run", {"wait": wait}, None, MonitorRun.from_dict, timeout, max_retries, True, idempotency_key)
+
+
+class MonitorRunsChangesResource:
+    """The monitor_runs.changes routes (monitor_runs.changes.list): free."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        *,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteListResult[MonitorChange]:
+        """List a run's changes.
+
+        Returns the changes one run found, in the order it found them.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitor_runs/{id}/changes).
+
+        One page; `page.next_cursor` continues the list (or use iterate).
+
+        Args:
+            id: Path param.
+            limit: Changes per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the first.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._call_list("GET", "/v1/monitor_runs/" + path_param(id) + "/changes", {"limit": limit, "cursor": cursor}, None, MonitorChange.from_dict, timeout, max_retries)
+
+    def iterate(
+        self,
+        id: str,
+        *,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[MonitorChange]:
+        """Every item of monitor_runs.changes.list, page by page (starts at cursor when given). Guard: max_pages.
+
+        Args:
+            id: Path param.
+            limit: Changes per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the first.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate_route("/v1/monitor_runs/" + path_param(id) + "/changes", {"limit": limit, "cursor": cursor}, MonitorChange.from_dict, max_pages, timeout, max_retries)
+
+
+class MonitorRunsResource:
+    """The monitor_runs routes (monitor_runs.get): free."""
+
+    changes: MonitorRunsChangesResource
+    """The monitor_runs.changes routes (monitor_runs.changes.list)."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+        self.changes = MonitorRunsChangesResource(core)
+
+    def get(
+        self,
+        id: str,
+        *,
+        wait: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[MonitorRun]:
+        """Get a monitor run (free to poll).
+
+        Returns one run of a monitor. Polling is free, and wait long-polls until it ends.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitor_runs/{id}).
+
+        Args:
+            id: Path param.
+            wait: Seconds to wait for the run to end before answering: the run as it is then.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._call("GET", "/v1/monitor_runs/" + path_param(id), {"wait": wait}, None, MonitorRun.from_dict, timeout, max_retries)
 
 
 class WebhookEndpointsDeliveriesResource:
@@ -93591,7 +94057,7 @@ class AsyncRequestsResource:
         endpoint: Optional[str] = None,
         api_key_id: Optional[str] = None,
         outcome: Optional[str] = None,
-        surface: Optional[Literal["rest", "mcp", "job"]] = None,
+        surface: Optional[Literal["rest", "mcp", "job", "monitor"]] = None,
         since: Optional[str] = None,
         until: Optional[str] = None,
         q: Optional[str] = None,
@@ -93616,8 +94082,8 @@ class AsyncRequestsResource:
             endpoint: Only this endpoint ID (youtube.transcript).
             api_key_id: Only this key's requests.
             outcome: ok (answered with data), error (any failure), or one error code (not_found).
-            surface: Only requests that reached the API this way: rest (an HTTP request), mcp (an MCP tool call) or
-                job (a request of a job). Known values: rest, mcp, job.
+            surface: Only requests that reached the API this way: rest (an HTTP request), mcp (an MCP tool call), job
+                (a request of a job) or monitor (a monitor's run). Known values: rest, mcp, job, monitor.
             since: Made at or after: RFC 3339 or a date (UTC).
             until: Made before: RFC 3339 or a date (UTC).
             q: Only requests with every word of q in a param's value, ignoring case: a handle, part of a link or a
@@ -93635,7 +94101,7 @@ class AsyncRequestsResource:
         endpoint: Optional[str] = None,
         api_key_id: Optional[str] = None,
         outcome: Optional[str] = None,
-        surface: Optional[Literal["rest", "mcp", "job"]] = None,
+        surface: Optional[Literal["rest", "mcp", "job", "monitor"]] = None,
         since: Optional[str] = None,
         until: Optional[str] = None,
         q: Optional[str] = None,
@@ -93651,8 +94117,8 @@ class AsyncRequestsResource:
             endpoint: Only this endpoint ID (youtube.transcript).
             api_key_id: Only this key's requests.
             outcome: ok (answered with data), error (any failure), or one error code (not_found).
-            surface: Only requests that reached the API this way: rest (an HTTP request), mcp (an MCP tool call) or
-                job (a request of a job). Known values: rest, mcp, job.
+            surface: Only requests that reached the API this way: rest (an HTTP request), mcp (an MCP tool call), job
+                (a request of a job) or monitor (a monitor's run). Known values: rest, mcp, job, monitor.
             since: Made at or after: RFC 3339 or a date (UTC).
             until: Made before: RFC 3339 or a date (UTC).
             q: Only requests with every word of q in a param's value, ignoring case: a handle, part of a link or a
@@ -94206,6 +94672,472 @@ class AsyncJobsResource:
         return JobWithResults(job=job, results=results)
 
 
+class AsyncMonitorsRunsResource:
+    """The monitors.runs routes (monitors.runs.list): free."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    async def list(
+        self,
+        id: str,
+        *,
+        status: Optional[Literal["running", "succeeded", "failed"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteListResult[MonitorRun]:
+        """List a monitor's runs, newest first.
+
+        Returns a monitor's runs, newest first, each with what it found, its credits and its error. Kept
+        {runs_retention_s}.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}/runs).
+
+        One page; `page.next_cursor` continues the list (or use iterate).
+
+        Args:
+            id: Path param.
+            status: Only runs in this status. Known values: running, succeeded, failed.
+            limit: Runs per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._call_list("GET", "/v1/monitors/" + path_param(id) + "/runs", {"status": status, "limit": limit, "cursor": cursor}, None, MonitorRun.from_dict, timeout, max_retries)
+
+    def iterate(
+        self,
+        id: str,
+        *,
+        status: Optional[Literal["running", "succeeded", "failed"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[MonitorRun]:
+        """Every item of monitors.runs.list, page by page (starts at cursor when given). Guard: max_pages.
+
+        Args:
+            id: Path param.
+            status: Only runs in this status. Known values: running, succeeded, failed.
+            limit: Runs per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate_route("/v1/monitors/" + path_param(id) + "/runs", {"status": status, "limit": limit, "cursor": cursor}, MonitorRun.from_dict, max_pages, timeout, max_retries)
+
+
+class AsyncMonitorsChangesResource:
+    """The monitors.changes routes (monitors.changes.list): free."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    async def list(
+        self,
+        id: str,
+        *,
+        since: Optional[str] = None,
+        kind: Optional[Literal["new", "changed"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteListResult[MonitorChange]:
+        """List what a monitor found, newest first.
+
+        Returns a monitor's changes, newest first: each new item, and each item whose watched fields changed, with the
+        item as that run read it. since returns what was found after a time (what happened since you last looked).
+        Kept {changes_retention_s}.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}/changes).
+
+        One page; `page.next_cursor` continues the list (or use iterate).
+
+        Args:
+            id: Path param.
+            since: Only changes detected after this time (RFC 3339): what happened since you last looked. Format:
+                date-time.
+            kind: Only changes of this kind. Known values: new, changed.
+            limit: Changes per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._call_list("GET", "/v1/monitors/" + path_param(id) + "/changes", {"since": since, "kind": kind, "limit": limit, "cursor": cursor}, None, MonitorChange.from_dict, timeout, max_retries)
+
+    def iterate(
+        self,
+        id: str,
+        *,
+        since: Optional[str] = None,
+        kind: Optional[Literal["new", "changed"]] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[MonitorChange]:
+        """Every item of monitors.changes.list, page by page (starts at cursor when given). Guard: max_pages.
+
+        Args:
+            id: Path param.
+            since: Only changes detected after this time (RFC 3339): what happened since you last looked. Format:
+                date-time.
+            kind: Only changes of this kind. Known values: new, changed.
+            limit: Changes per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate_route("/v1/monitors/" + path_param(id) + "/changes", {"since": since, "kind": kind, "limit": limit, "cursor": cursor}, MonitorChange.from_dict, max_pages, timeout, max_retries)
+
+
+class AsyncMonitorsResource:
+    """The monitors routes (monitors.create, monitors.list, monitors.get, monitors.update, monitors.delete,
+    monitors.run): free.
+    """
+
+    runs: AsyncMonitorsRunsResource
+    """The monitors.runs routes (monitors.runs.list)."""
+
+    changes: AsyncMonitorsChangesResource
+    """The monitors.changes routes (monitors.changes.list)."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+        self.runs = AsyncMonitorsRunsResource(core)
+        self.changes = AsyncMonitorsChangesResource(core)
+
+    async def create(
+        self,
+        *,
+        endpoint: str,
+        params: Dict[str, Any],
+        interval_s: int,
+        name: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        watch: Union[List[MonitorWatchRuleParam], NotGiven] = NOT_GIVEN,
+        first_run: Union[Optional[Literal["baseline", "report"]], NotGiven] = NOT_GIVEN,
+        pages_per_run: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        max_age: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        webhook_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        webhook_secret: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        email: Union[Optional[bool], NotGiven] = NOT_GIVEN,
+        metadata: Union[Dict[str, str], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[Monitor]:
+        """Create a monitor.
+
+        Runs an endpoint on a schedule and records what changed: on a list, the items it hadn't seen (and changes to
+        watched fields of those it had); on a single item, its watched fields. Each run is charged as a direct request
+        of the endpoint, per page it reads; failed runs are free. Read what it finds with GET
+        /v1/monitors/{id}/changes, the monitor.changed event, its own webhook_url or email. Its first run starts at
+        once; later runs keep to its interval, aligned to the clock (POST /v1/monitors/{id}/run runs it now). An
+        account has at most {max_monitors} monitors ({unpaid_max_monitors} until it has paid).
+
+        Free; needs an API key with the `jobs` scope (POST /v1/monitors).
+
+        Sends an Idempotency-Key (yours, or a new UUID reused by this call's retries), so it is retried like a GET and
+        a retry never repeats the work.
+
+        Args:
+            endpoint: The endpoint ID (youtube.posts, instagram.profile): a list (each run finds new items) or a
+                single item (each run checks its watched fields). Its reference page says whether it can be monitored.
+            params: The endpoint's query params, as you would send them to it (strings, numbers or booleans). Leave
+                out cursor and fields.
+            interval_s: Seconds between runs: whole minutes, from 5 minutes (1 hour until the account has paid) to 30
+                days. Each run is charged as one request of the endpoint per page it reads.
+            name: Optional (left out by default; None sends null). Your label for it.
+            watch: Optional (left out by default; None sends null). Fields to watch: on a list, changes to items
+                already seen are reported too; a single item needs at least one. Up to 16.
+            first_run: Optional (left out by default; None sends null). baseline (default): the first run only
+                remembers what is there. report: it reports every item it finds as new. Known values: baseline,
+                report.
+            pages_per_run: Optional (left out by default; None sends null). Lists only: the most pages a run reads,
+                walking on only while every item of a page is new (default 1). Each page is charged.
+            max_age: Optional (left out by default; None sends null). Accept a cached answer up to this many seconds
+                old (free), like the endpoints' max_age. Default: always fresh.
+            webhook_url: Optional (left out by default; None sends null). An https URL that receives this monitor's
+                events (monitor.changed, monitor.paused), signed per Standard Webhooks: the monitor's own webhook,
+                deleted with it.
+            webhook_secret: Optional (left out by default; None sends null). The secret that signs its webhook (whsec_
+                and 24 to 64 random bytes, base64). Default: one SocialTap makes, shown only in this answer.
+            email: Optional (left out by default; None sends null). Email the account's owner what it finds, at most
+                once per 1 hour (default false).
+            metadata: Optional (left out by default; None sends null). Up to 16 string pairs of your own, returned
+                with the monitor and in its events.
+            idempotency_key: The Idempotency-Key (default: a new UUID, reused by this call's retries).
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._call("POST", "/v1/monitors", {}, omit_not_given({"endpoint": endpoint, "params": params, "interval_s": interval_s, "name": name, "watch": watch, "first_run": first_run, "pages_per_run": pages_per_run, "max_age": max_age, "webhook_url": webhook_url, "webhook_secret": webhook_secret, "email": email, "metadata": metadata}), Monitor.from_dict, timeout, max_retries, True, idempotency_key)
+
+    async def list(
+        self,
+        *,
+        status: Optional[Literal["active", "paused"]] = None,
+        endpoint: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteListResult[Monitor]:
+        """List monitors, newest first.
+
+        Returns the account's monitors, newest first, each with its latest run.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitors).
+
+        One page; `page.next_cursor` continues the list (or use iterate).
+
+        Args:
+            status: Only monitors in this status. Known values: active, paused.
+            endpoint: Only monitors of this endpoint ID.
+            limit: Monitors per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._call_list("GET", "/v1/monitors", {"status": status, "endpoint": endpoint, "limit": limit, "cursor": cursor}, None, Monitor.from_dict, timeout, max_retries)
+
+    def iterate(
+        self,
+        *,
+        status: Optional[Literal["active", "paused"]] = None,
+        endpoint: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Monitor]:
+        """Every item of monitors.list, page by page (starts at cursor when given). Guard: max_pages.
+
+        Args:
+            status: Only monitors in this status. Known values: active, paused.
+            endpoint: Only monitors of this endpoint ID.
+            limit: Monitors per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the newest.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate_route("/v1/monitors", {"status": status, "endpoint": endpoint, "limit": limit, "cursor": cursor}, Monitor.from_dict, max_pages, timeout, max_retries)
+
+    async def get(
+        self,
+        id: str,
+        *,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[Monitor]:
+        """Get a monitor.
+
+        Returns a monitor with its latest run and totals.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}).
+
+        Args:
+            id: Path param.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._call("GET", "/v1/monitors/" + path_param(id), {}, None, Monitor.from_dict, timeout, max_retries)
+
+    async def update(
+        self,
+        id: str,
+        *,
+        name: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        interval_s: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        watch: Union[Optional[List[MonitorWatchRuleParam]], NotGiven] = NOT_GIVEN,
+        pages_per_run: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        max_age: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        status: Union[Optional[Literal["active", "paused"]], NotGiven] = NOT_GIVEN,
+        webhook_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        webhook_secret: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        email: Union[Optional[bool], NotGiven] = NOT_GIVEN,
+        metadata: Union[Optional[Dict[str, str]], NotGiven] = NOT_GIVEN,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[Monitor]:
+        """Update, pause or resume a monitor.
+
+        Changes a monitor's interval, watched fields, webhook, email or metadata, or pauses and resumes it (status);
+        fields left out keep their value. Its endpoint and params never change: create another monitor. Resuming it
+        binds it to the key (or dashboard) that resumed it.
+
+        Free; needs an API key with the `jobs` scope (PATCH /v1/monitors/{id}).
+
+        Args:
+            id: Path param.
+            name: Optional (left out by default; None sends null). Your label; an empty string removes it.
+            interval_s: Optional (left out by default; None sends null). Seconds between runs (as on create).
+            watch: Optional (left out by default; None sends null). Replaces the watched fields. A newly watched field
+                is compared from its first value.
+            pages_per_run: Optional (left out by default; None sends null). Lists only: the most pages a run reads.
+            max_age: Optional (left out by default; None sends null). Seconds a cached answer may be old; 0 for always
+                fresh.
+            status: Optional (left out by default; None sends null). paused stops its runs; active resumes it, from
+                the key (or the dashboard) that resumes it. Known values: active, paused.
+            webhook_url: Optional (left out by default; None sends null). Its own webhook's URL; an empty string
+                removes the webhook.
+            webhook_secret: Optional (left out by default; None sends null). A new signing secret of yours (whsec_…);
+                the previous one keeps signing for an hour.
+            email: Optional (left out by default; None sends null). Email the owner what it finds.
+            metadata: Optional (left out by default; None sends null). Replaces your metadata; left out, it stays.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._call("PATCH", "/v1/monitors/" + path_param(id), {}, omit_not_given({"name": name, "interval_s": interval_s, "watch": watch, "pages_per_run": pages_per_run, "max_age": max_age, "status": status, "webhook_url": webhook_url, "webhook_secret": webhook_secret, "email": email, "metadata": metadata}), Monitor.from_dict, timeout, max_retries)
+
+    async def delete(
+        self,
+        id: str,
+        *,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[Deleted]:
+        """Delete a monitor.
+
+        Deletes a monitor, its runs, its changes and its own webhook. A run in progress finishes and is charged.
+
+        Free; needs an API key with the `jobs` scope (DELETE /v1/monitors/{id}).
+
+        Args:
+            id: Path param.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._call("DELETE", "/v1/monitors/" + path_param(id), {}, None, Deleted.from_dict, timeout, max_retries)
+
+    async def run(
+        self,
+        id: str,
+        *,
+        wait: Optional[int] = None,
+        idempotency_key: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[MonitorRun]:
+        """Run a monitor now.
+
+        Starts a run now, charged like a scheduled one; the schedule doesn't move. A monitor runs one run at a time:
+        while one is running, the answer is that run. wait waits for it to end.
+
+        Free; needs an API key with the `jobs` scope (POST /v1/monitors/{id}/run).
+
+        It may answer 202 (accepted: the work continues) with the same body; the result's status tells.
+
+        Sends an Idempotency-Key (yours, or a new UUID reused by this call's retries), so it is retried like a GET and
+        a retry never repeats the work.
+
+        Args:
+            id: Path param.
+            wait: Seconds to wait for the run to end before answering: the run as it is then.
+            idempotency_key: The Idempotency-Key (default: a new UUID, reused by this call's retries).
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._call("POST", "/v1/monitors/" + path_param(id) + "/run", {"wait": wait}, None, MonitorRun.from_dict, timeout, max_retries, True, idempotency_key)
+
+
+class AsyncMonitorRunsChangesResource:
+    """The monitor_runs.changes routes (monitor_runs.changes.list): free."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    async def list(
+        self,
+        id: str,
+        *,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteListResult[MonitorChange]:
+        """List a run's changes.
+
+        Returns the changes one run found, in the order it found them.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitor_runs/{id}/changes).
+
+        One page; `page.next_cursor` continues the list (or use iterate).
+
+        Args:
+            id: Path param.
+            limit: Changes per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the first.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._call_list("GET", "/v1/monitor_runs/" + path_param(id) + "/changes", {"limit": limit, "cursor": cursor}, None, MonitorChange.from_dict, timeout, max_retries)
+
+    def iterate(
+        self,
+        id: str,
+        *,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[MonitorChange]:
+        """Every item of monitor_runs.changes.list, page by page (starts at cursor when given). Guard: max_pages.
+
+        Args:
+            id: Path param.
+            limit: Changes per page. Default: the maximum.
+            cursor: page.next_cursor of the previous page; omit to start from the first.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate_route("/v1/monitor_runs/" + path_param(id) + "/changes", {"limit": limit, "cursor": cursor}, MonitorChange.from_dict, max_pages, timeout, max_retries)
+
+
+class AsyncMonitorRunsResource:
+    """The monitor_runs routes (monitor_runs.get): free."""
+
+    changes: AsyncMonitorRunsChangesResource
+    """The monitor_runs.changes routes (monitor_runs.changes.list)."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+        self.changes = AsyncMonitorRunsChangesResource(core)
+
+    async def get(
+        self,
+        id: str,
+        *,
+        wait: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> RouteResult[MonitorRun]:
+        """Get a monitor run (free to poll).
+
+        Returns one run of a monitor. Polling is free, and wait long-polls until it ends.
+
+        Free; needs an API key with the `jobs:read` scope (GET /v1/monitor_runs/{id}).
+
+        Args:
+            id: Path param.
+            wait: Seconds to wait for the run to end before answering: the run as it is then.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._call("GET", "/v1/monitor_runs/" + path_param(id), {"wait": wait}, None, MonitorRun.from_dict, timeout, max_retries)
+
+
 class AsyncWebhookEndpointsDeliveriesResource:
     """The webhook_endpoints.deliveries routes (webhook_endpoints.deliveries.list): free."""
 
@@ -94634,4 +95566,4 @@ class AsyncNotificationPreferencesResource:
         return await self._core._call("PATCH", "/v1/notification_preferences", {}, omit_not_given({"categories": categories}), NotificationPreferences.from_dict, timeout, max_retries)
 
 
-__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchCollections", "CosmosSearchPosts", "Cosmos", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "FandomComments", "FandomPost", "FandomSearchWikiPages", "FandomWiki", "FandomWikiActivity", "FandomWikiPage", "FandomWikiPageComments", "FandomWikiPages", "FandomWikiPosts", "FandomWikiRecentPosts", "Fandom", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "GoogleMapsPlace", "GoogleMapsPlaceReviews", "GoogleMaps", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokAudience", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YelpSearchBusinesses", "Yelp", "YouTubeChannelPosts", "YouTubeComments", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchCollections", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncFandomComments", "AsyncFandomPost", "AsyncFandomSearchWikiPages", "AsyncFandomWiki", "AsyncFandomWikiActivity", "AsyncFandomWikiPage", "AsyncFandomWikiPageComments", "AsyncFandomWikiPages", "AsyncFandomWikiPosts", "AsyncFandomWikiRecentPosts", "AsyncFandom", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncGoogleMapsPlace", "AsyncGoogleMapsPlaceReviews", "AsyncGoogleMaps", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokAudience", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYelpSearchBusinesses", "AsyncYelp", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]
+__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchCollections", "CosmosSearchPosts", "Cosmos", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "FandomComments", "FandomPost", "FandomSearchWikiPages", "FandomWiki", "FandomWikiActivity", "FandomWikiPage", "FandomWikiPageComments", "FandomWikiPages", "FandomWikiPosts", "FandomWikiRecentPosts", "Fandom", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "GoogleMapsPlace", "GoogleMapsPlaceReviews", "GoogleMaps", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokAudience", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YelpSearchBusinesses", "Yelp", "YouTubeChannelPosts", "YouTubeComments", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "MonitorsRunsResource", "MonitorsChangesResource", "MonitorsResource", "MonitorRunsChangesResource", "MonitorRunsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchCollections", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncFandomComments", "AsyncFandomPost", "AsyncFandomSearchWikiPages", "AsyncFandomWiki", "AsyncFandomWikiActivity", "AsyncFandomWikiPage", "AsyncFandomWikiPageComments", "AsyncFandomWikiPages", "AsyncFandomWikiPosts", "AsyncFandomWikiRecentPosts", "AsyncFandom", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncGoogleMapsPlace", "AsyncGoogleMapsPlaceReviews", "AsyncGoogleMaps", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokAudience", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYelpSearchBusinesses", "AsyncYelp", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncMonitorsRunsResource", "AsyncMonitorsChangesResource", "AsyncMonitorsResource", "AsyncMonitorRunsChangesResource", "AsyncMonitorRunsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]

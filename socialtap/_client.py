@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any, Mapping, Optional
 
 from ._core import AsyncCore, SyncCore
-from ._resources import AccountResource, Amazon, ApiKeysResource, AppleMusic, AsyncAccountResource, AsyncAmazon, AsyncApiKeysResource, AsyncAppleMusic, AsyncBillingResource, AsyncBluesky, AsyncCosmos, AsyncCreditTransactionsResource, AsyncEventsResource, AsyncFacebook, AsyncFandom, AsyncGitHub, AsyncGoogle, AsyncGoogleMaps, AsyncHackerNews, AsyncInstagram, AsyncJobsResource, AsyncKick, AsyncKomi, AsyncKwai, AsyncLinkedIn, AsyncLinkme, AsyncLinktree, AsyncLnkBio, AsyncNotificationPreferencesResource, AsyncPillar, AsyncPinterest, AsyncReddit, AsyncRequestsResource, AsyncRumble, AsyncSnapchat, AsyncSoundCloud, AsyncSpotify, AsyncTelegram, AsyncThreads, AsyncTikTok, AsyncTikTokShop, AsyncTruthSocial, AsyncTwitch, AsyncUsageResource, AsyncWebhookEndpointsResource, AsyncX, AsyncYelp, AsyncYouTube, BillingResource, Bluesky, Cosmos, CreditTransactionsResource, EventsResource, Facebook, Fandom, GitHub, Google, GoogleMaps, HackerNews, Instagram, JobsResource, Kick, Komi, Kwai, LinkedIn, Linkme, Linktree, LnkBio, NotificationPreferencesResource, Pillar, Pinterest, Reddit, RequestsResource, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, TikTokShop, TruthSocial, Twitch, UsageResource, WebhookEndpointsResource, X, Yelp, YouTube
+from ._resources import AccountResource, Amazon, ApiKeysResource, AppleMusic, AsyncAccountResource, AsyncAmazon, AsyncApiKeysResource, AsyncAppleMusic, AsyncBillingResource, AsyncBluesky, AsyncCosmos, AsyncCreditTransactionsResource, AsyncEventsResource, AsyncFacebook, AsyncFandom, AsyncGitHub, AsyncGoogle, AsyncGoogleMaps, AsyncHackerNews, AsyncInstagram, AsyncJobsResource, AsyncKick, AsyncKomi, AsyncKwai, AsyncLinkedIn, AsyncLinkme, AsyncLinktree, AsyncLnkBio, AsyncMonitorRunsResource, AsyncMonitorsResource, AsyncNotificationPreferencesResource, AsyncPillar, AsyncPinterest, AsyncReddit, AsyncRequestsResource, AsyncRumble, AsyncSnapchat, AsyncSoundCloud, AsyncSpotify, AsyncTelegram, AsyncThreads, AsyncTikTok, AsyncTikTokShop, AsyncTruthSocial, AsyncTwitch, AsyncUsageResource, AsyncWebhookEndpointsResource, AsyncX, AsyncYelp, AsyncYouTube, BillingResource, Bluesky, Cosmos, CreditTransactionsResource, EventsResource, Facebook, Fandom, GitHub, Google, GoogleMaps, HackerNews, Instagram, JobsResource, Kick, Komi, Kwai, LinkedIn, Linkme, Linktree, LnkBio, MonitorRunsResource, MonitorsResource, NotificationPreferencesResource, Pillar, Pinterest, Reddit, RequestsResource, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, TikTokShop, TruthSocial, Twitch, UsageResource, WebhookEndpointsResource, X, Yelp, YouTube
 from ._webhooks import Webhooks
 
 
@@ -125,6 +125,10 @@ class SocialTap(SyncCore):
     """The api_keys routes (api_keys.create, api_keys.list, api_keys.get, api_keys.update, api_keys.rotate_secret, api_keys.revoke)."""
     jobs: JobsResource
     """The jobs routes (jobs.create, jobs.list, jobs.get, jobs.cancel)."""
+    monitors: MonitorsResource
+    """The monitors routes (monitors.create, monitors.list, monitors.get, monitors.update, monitors.delete, monitors.run)."""
+    monitor_runs: MonitorRunsResource
+    """The monitor_runs routes (monitor_runs.get)."""
     webhook_endpoints: WebhookEndpointsResource
     """The webhook_endpoints routes (webhook_endpoints.create, webhook_endpoints.list, webhook_endpoints.get, webhook_endpoints.update, webhook_endpoints.delete, webhook_endpoints.rotate_secret, webhook_endpoints.test)."""
     events: EventsResource
@@ -188,6 +192,8 @@ class SocialTap(SyncCore):
         self.requests = RequestsResource(self)
         self.api_keys = ApiKeysResource(self)
         self.jobs = JobsResource(self)
+        self.monitors = MonitorsResource(self)
+        self.monitor_runs = MonitorRunsResource(self)
         self.webhook_endpoints = WebhookEndpointsResource(self)
         self.events = EventsResource(self)
         self.notification_preferences = NotificationPreferencesResource(self)
@@ -310,6 +316,10 @@ class AsyncSocialTap(AsyncCore):
     """The api_keys routes (api_keys.create, api_keys.list, api_keys.get, api_keys.update, api_keys.rotate_secret, api_keys.revoke)."""
     jobs: AsyncJobsResource
     """The jobs routes (jobs.create, jobs.list, jobs.get, jobs.cancel)."""
+    monitors: AsyncMonitorsResource
+    """The monitors routes (monitors.create, monitors.list, monitors.get, monitors.update, monitors.delete, monitors.run)."""
+    monitor_runs: AsyncMonitorRunsResource
+    """The monitor_runs routes (monitor_runs.get)."""
     webhook_endpoints: AsyncWebhookEndpointsResource
     """The webhook_endpoints routes (webhook_endpoints.create, webhook_endpoints.list, webhook_endpoints.get, webhook_endpoints.update, webhook_endpoints.delete, webhook_endpoints.rotate_secret, webhook_endpoints.test)."""
     events: AsyncEventsResource
@@ -373,6 +383,8 @@ class AsyncSocialTap(AsyncCore):
         self.requests = AsyncRequestsResource(self)
         self.api_keys = AsyncApiKeysResource(self)
         self.jobs = AsyncJobsResource(self)
+        self.monitors = AsyncMonitorsResource(self)
+        self.monitor_runs = AsyncMonitorRunsResource(self)
         self.webhook_endpoints = AsyncWebhookEndpointsResource(self)
         self.events = AsyncEventsResource(self)
         self.notification_preferences = AsyncNotificationPreferencesResource(self)

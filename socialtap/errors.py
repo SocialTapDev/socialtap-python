@@ -119,6 +119,14 @@ class JobNotFoundError(APIError):
     """
 
 
+class MonitorNotFoundError(APIError):
+    """``monitor_not_found`` (HTTP 404): The account has no monitor (or monitor run) with this ID: the ID is wrong,
+    the monitor was deleted, or the run is past its retention.
+
+    Remediation: Check the ID: GET /v1/monitors lists the account's monitors.
+    """
+
+
 class UnknownEndpointError(APIError):
     """``unknown_endpoint`` (HTTP 404): No endpoint or route has this path: a typo, an endpoint this platform does
     not have yet, or a path outside the API. Nothing was fetched or charged.
@@ -235,6 +243,7 @@ ERROR_CLASSES: Dict[str, Type[APIError]] = {
     "idempotency_key_reused": IdempotencyKeyReusedError,
     "idempotency_key_in_progress": IdempotencyKeyInProgressError,
     "job_not_found": JobNotFoundError,
+    "monitor_not_found": MonitorNotFoundError,
     "unknown_endpoint": UnknownEndpointError,
     "not_cached": NotCachedError,
     "not_found": NotFoundError,
@@ -258,4 +267,4 @@ def make_api_error(*, code: Optional[str], **fields: Any) -> APIError:
     return cls(code=code, **fields)
 
 
-__all__ = ["APIConnectionError", "APIDecodeError", "APIError", "APITimeoutError", "RetryAfterExceededError", "SocialTapError", "ERROR_CLASSES", "make_api_error", "InvalidInputError", "InvalidCursorError", "UnauthorizedError", "ForbiddenError", "InsufficientCreditsError", "SpendLimitReachedError", "RateLimitedError", "RequestTooLargeError", "MethodNotAllowedError", "EndpointRetiredError", "IdempotencyKeyReusedError", "IdempotencyKeyInProgressError", "JobNotFoundError", "UnknownEndpointError", "NotCachedError", "NotFoundError", "PrivateOrUnavailableError", "NoTranscriptError", "NoLiveError", "NoMediaError", "NoReadmeError", "UnavailableForLegalReasonsError", "UpstreamBlockedError", "UpstreamError", "OverloadedError", "InternalError"]
+__all__ = ["APIConnectionError", "APIDecodeError", "APIError", "APITimeoutError", "RetryAfterExceededError", "SocialTapError", "ERROR_CLASSES", "make_api_error", "InvalidInputError", "InvalidCursorError", "UnauthorizedError", "ForbiddenError", "InsufficientCreditsError", "SpendLimitReachedError", "RateLimitedError", "RequestTooLargeError", "MethodNotAllowedError", "EndpointRetiredError", "IdempotencyKeyReusedError", "IdempotencyKeyInProgressError", "JobNotFoundError", "MonitorNotFoundError", "UnknownEndpointError", "NotCachedError", "NotFoundError", "PrivateOrUnavailableError", "NoTranscriptError", "NoLiveError", "NoMediaError", "NoReadmeError", "UnavailableForLegalReasonsError", "UpstreamBlockedError", "UpstreamError", "OverloadedError", "InternalError"]

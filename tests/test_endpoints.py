@@ -448,7 +448,7 @@ class EndpointsTest(unittest.TestCase):
 
     def test_route_account_get(self) -> None:
         """account.get (GET /v1/account), sync and async."""
-        reply = json.loads("{\"data\":{\"api_key\":{\"confirm_above\":1,\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_key\":\"x\",\"created_by_user\":\"x\",\"dashboard\":true,\"expires_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"ip_allowlist\":[\"x\"],\"last_used_at\":\"2030-01-01T00:00:00Z\",\"name\":\"x\",\"object\":\"api_key\",\"prefix\":\"x\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"revoked_at\":\"2030-01-01T00:00:00Z\",\"scopes\":[\"endpoints\"],\"spend_limit\":{\"amount\":1,\"interval\":\"day\",\"resets_at\":\"2030-01-01T00:00:00Z\",\"used\":1},\"status\":\"active\"},\"available\":1,\"balance\":1,\"created_at\":\"2030-01-01T00:00:00Z\",\"email\":\"x\",\"free_credits_skipped\":\"disposable_address\",\"id\":\"x\",\"keep_response_bodies\":true,\"low_balance_threshold\":1,\"max_rps\":1,\"object\":\"account\",\"plan\":\"x\",\"status\":\"active\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        reply = json.loads("{\"data\":{\"api_key\":{\"confirm_above\":1,\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_key\":\"x\",\"created_by_user\":\"x\",\"dashboard\":true,\"expires_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"ip_allowlist\":[\"x\"],\"last_used_at\":\"2030-01-01T00:00:00Z\",\"name\":\"x\",\"object\":\"api_key\",\"prefix\":\"x\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"revoked_at\":\"2030-01-01T00:00:00Z\",\"scopes\":[\"endpoints\"],\"spend_limit\":{\"amount\":1,\"interval\":\"day\",\"resets_at\":\"2030-01-01T00:00:00Z\",\"used\":1},\"status\":\"active\"},\"available\":1,\"balance\":1,\"created_at\":\"2030-01-01T00:00:00Z\",\"email\":\"x\",\"free_credits_skipped\":\"disposable_address\",\"id\":\"x\",\"keep_response_bodies\":true,\"low_balance_threshold\":1,\"max_rps\":1,\"monitor_min_interval_s\":1,\"object\":\"account\",\"plan\":\"x\",\"status\":\"active\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
         self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
         res = self.sync.account.get()
 
@@ -468,7 +468,7 @@ class EndpointsTest(unittest.TestCase):
 
     def test_route_account_update(self) -> None:
         """account.update (PATCH /v1/account), sync and async."""
-        reply = json.loads("{\"data\":{\"api_key\":{\"confirm_above\":1,\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_key\":\"x\",\"created_by_user\":\"x\",\"dashboard\":true,\"expires_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"ip_allowlist\":[\"x\"],\"last_used_at\":\"2030-01-01T00:00:00Z\",\"name\":\"x\",\"object\":\"api_key\",\"prefix\":\"x\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"revoked_at\":\"2030-01-01T00:00:00Z\",\"scopes\":[\"endpoints\"],\"spend_limit\":{\"amount\":1,\"interval\":\"day\",\"resets_at\":\"2030-01-01T00:00:00Z\",\"used\":1},\"status\":\"active\"},\"available\":1,\"balance\":1,\"created_at\":\"2030-01-01T00:00:00Z\",\"email\":\"x\",\"free_credits_skipped\":\"disposable_address\",\"id\":\"x\",\"keep_response_bodies\":true,\"low_balance_threshold\":1,\"max_rps\":1,\"object\":\"account\",\"plan\":\"x\",\"status\":\"active\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        reply = json.loads("{\"data\":{\"api_key\":{\"confirm_above\":1,\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_key\":\"x\",\"created_by_user\":\"x\",\"dashboard\":true,\"expires_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"ip_allowlist\":[\"x\"],\"last_used_at\":\"2030-01-01T00:00:00Z\",\"name\":\"x\",\"object\":\"api_key\",\"prefix\":\"x\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"revoked_at\":\"2030-01-01T00:00:00Z\",\"scopes\":[\"endpoints\"],\"spend_limit\":{\"amount\":1,\"interval\":\"day\",\"resets_at\":\"2030-01-01T00:00:00Z\",\"used\":1},\"status\":\"active\"},\"available\":1,\"balance\":1,\"created_at\":\"2030-01-01T00:00:00Z\",\"email\":\"x\",\"free_credits_skipped\":\"disposable_address\",\"id\":\"x\",\"keep_response_bodies\":true,\"low_balance_threshold\":1,\"max_rps\":1,\"monitor_min_interval_s\":1,\"object\":\"account\",\"plan\":\"x\",\"status\":\"active\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
         self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
         res = self.sync.account.update(low_balance_threshold=1, keep_response_bodies=True)
 
@@ -1023,9 +1023,252 @@ class EndpointsTest(unittest.TestCase):
             self.assertRegex(req.headers[HEADERS["idempotency_key"]], r"^[0-9a-f-]{36}$")
             self.assertEqual(req.body, b"")
 
+    def test_route_monitors_create(self) -> None:
+        """monitors.create (POST /v1/monitors), sync and async."""
+        reply = json.loads("{\"data\":{\"api_key_id\":\"x\",\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"email\":true,\"endpoint\":\"x\",\"first_run\":\"baseline\",\"id\":\"x\",\"interval_s\":1,\"kind\":\"list\",\"last_run\":{\"changes\":{\"changed\":1,\"new\":1},\"credits_charged\":1,\"error\":{\"charged\":true,\"code\":\"x\",\"details\":{\"k\":{}},\"doc_url\":\"x\",\"message\":\"x\",\"param\":\"x\",\"remediation\":\"x\",\"request_id\":\"x\",\"retryable\":true,\"status\":1},\"finished_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"monitor_run\",\"pages\":1,\"request_ids\":[\"x\"],\"started_at\":\"2030-01-01T00:00:00Z\",\"status\":\"running\",\"trigger\":\"schedule\"},\"max_age\":1,\"metadata\":{\"k\":\"x\"},\"name\":\"x\",\"next_run_at\":\"2030-01-01T00:00:00Z\",\"object\":\"monitor\",\"pages_per_run\":1,\"params\":{\"k\":{}},\"paused_reason\":\"user\",\"status\":\"active\",\"totals\":{\"changes\":1,\"credits_charged\":1,\"runs\":1},\"updated_at\":\"2030-01-01T00:00:00Z\",\"watch\":[{\"above\":1.5,\"below\":1.5,\"field\":\"x\",\"min_change\":1.5,\"min_change_percent\":1.5}],\"webhook_endpoint_id\":\"x\",\"webhook_secret\":\"x\",\"webhook_url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        self.mock.reply(*[Reply(201, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.monitors.create(endpoint="x", params={"k": {}}, interval_s=300, name="x", watch=[{"above": 1.5, "below": 1.5, "field": "x", "min_change": 1.5, "min_change_percent": 1.5}], first_run="baseline", pages_per_run=1, max_age=1, webhook_url="x", webhook_secret="x", email=True, metadata={"k": "x"})
+
+        async def run() -> Any:
+            return await self.aio.monitors.create(endpoint="x", params={"k": {}}, interval_s=300, name="x", watch=[{"above": 1.5, "below": 1.5, "field": "x", "min_change": 1.5, "min_change_percent": 1.5}], first_run="baseline", pages_per_run=1, max_age=1, webhook_url="x", webhook_secret="x", email=True, metadata={"k": "x"})
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual(dataclasses.asdict(r.data), reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (201, True))
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("POST", "/v1/monitors"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertRegex(req.headers[HEADERS["idempotency_key"]], r"^[0-9a-f-]{36}$")
+            self.assertEqual(json.loads(req.body), json.loads("{\"email\":true,\"endpoint\":\"x\",\"first_run\":\"baseline\",\"interval_s\":300,\"max_age\":1,\"metadata\":{\"k\":\"x\"},\"name\":\"x\",\"pages_per_run\":1,\"params\":{\"k\":{}},\"watch\":[{\"above\":1.5,\"below\":1.5,\"field\":\"x\",\"min_change\":1.5,\"min_change_percent\":1.5}],\"webhook_secret\":\"x\",\"webhook_url\":\"x\"}"))
+
+    def test_route_monitors_list(self) -> None:
+        """monitors.list (GET /v1/monitors), sync and async."""
+        reply = json.loads("{\"data\":[{\"api_key_id\":\"x\",\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"email\":true,\"endpoint\":\"x\",\"first_run\":\"baseline\",\"id\":\"x\",\"interval_s\":1,\"kind\":\"list\",\"last_run\":{\"changes\":{\"changed\":1,\"new\":1},\"credits_charged\":1,\"error\":{\"charged\":true,\"code\":\"x\",\"details\":{\"k\":{}},\"doc_url\":\"x\",\"message\":\"x\",\"param\":\"x\",\"remediation\":\"x\",\"request_id\":\"x\",\"retryable\":true,\"status\":1},\"finished_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"monitor_run\",\"pages\":1,\"request_ids\":[\"x\"],\"started_at\":\"2030-01-01T00:00:00Z\",\"status\":\"running\",\"trigger\":\"schedule\"},\"max_age\":1,\"metadata\":{\"k\":\"x\"},\"name\":\"x\",\"next_run_at\":\"2030-01-01T00:00:00Z\",\"object\":\"monitor\",\"pages_per_run\":1,\"params\":{\"k\":{}},\"paused_reason\":\"user\",\"status\":\"active\",\"totals\":{\"changes\":1,\"credits_charged\":1,\"runs\":1},\"updated_at\":\"2030-01-01T00:00:00Z\",\"watch\":[{\"above\":1.5,\"below\":1.5,\"field\":\"x\",\"min_change\":1.5,\"min_change_percent\":1.5}],\"webhook_endpoint_id\":\"x\",\"webhook_secret\":\"x\",\"webhook_url\":\"x\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":\"end\",\"has_more\":false,\"next_cursor\":null,\"next_cursor_expires_at\":null}}")
+        self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.monitors.list(status="active", endpoint="x", limit=1, cursor="x")
+
+        async def run() -> Any:
+            return await self.aio.monitors.list(status="active", endpoint="x", limit=1, cursor="x")
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual([dataclasses.asdict(x) for x in r.data], reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (200, True))
+            self.assertEqual(dataclasses.asdict(r.page), reply["page"])
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("GET", "/v1/monitors"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertNotIn(HEADERS["idempotency_key"], req.headers)
+            self.assertEqual(req.param("status"), "active")
+            self.assertEqual(req.param("endpoint"), "x")
+            self.assertEqual(req.param("limit"), "1")
+            self.assertEqual(req.param("cursor"), "x")
+            self.assertEqual(req.body, b"")
+
+        more = json.loads("{\"data\":[{\"api_key_id\":\"x\",\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"email\":true,\"endpoint\":\"x\",\"first_run\":\"baseline\",\"id\":\"x\",\"interval_s\":1,\"kind\":\"list\",\"last_run\":{\"changes\":{\"changed\":1,\"new\":1},\"credits_charged\":1,\"error\":{\"charged\":true,\"code\":\"x\",\"details\":{\"k\":{}},\"doc_url\":\"x\",\"message\":\"x\",\"param\":\"x\",\"remediation\":\"x\",\"request_id\":\"x\",\"retryable\":true,\"status\":1},\"finished_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"monitor_run\",\"pages\":1,\"request_ids\":[\"x\"],\"started_at\":\"2030-01-01T00:00:00Z\",\"status\":\"running\",\"trigger\":\"schedule\"},\"max_age\":1,\"metadata\":{\"k\":\"x\"},\"name\":\"x\",\"next_run_at\":\"2030-01-01T00:00:00Z\",\"object\":\"monitor\",\"pages_per_run\":1,\"params\":{\"k\":{}},\"paused_reason\":\"user\",\"status\":\"active\",\"totals\":{\"changes\":1,\"credits_charged\":1,\"runs\":1},\"updated_at\":\"2030-01-01T00:00:00Z\",\"watch\":[{\"above\":1.5,\"below\":1.5,\"field\":\"x\",\"min_change\":1.5,\"min_change_percent\":1.5}],\"webhook_endpoint_id\":\"x\",\"webhook_secret\":\"x\",\"webhook_url\":\"x\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":null,\"has_more\":true,\"next_cursor\":\"c1.next\",\"next_cursor_expires_at\":\"2030-01-01T00:00:00Z\"}}")
+        self.mock.reply(Reply(200, more), Reply(200, reply))
+        it = self.sync.monitors.iterate(status="active", endpoint="x", limit=1, cursor="x")
+        self.assertEqual(len(it.to_list()), 2 * len(reply["data"]))
+        self.assertEqual((it.pages_fetched, it.stop_reason, self.mock.requests[3].param("cursor")), (2, "end", "c1.next"))
+
+    def test_route_monitors_get(self) -> None:
+        """monitors.get (GET /v1/monitors/{id}), sync and async."""
+        reply = json.loads("{\"data\":{\"api_key_id\":\"x\",\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"email\":true,\"endpoint\":\"x\",\"first_run\":\"baseline\",\"id\":\"x\",\"interval_s\":1,\"kind\":\"list\",\"last_run\":{\"changes\":{\"changed\":1,\"new\":1},\"credits_charged\":1,\"error\":{\"charged\":true,\"code\":\"x\",\"details\":{\"k\":{}},\"doc_url\":\"x\",\"message\":\"x\",\"param\":\"x\",\"remediation\":\"x\",\"request_id\":\"x\",\"retryable\":true,\"status\":1},\"finished_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"monitor_run\",\"pages\":1,\"request_ids\":[\"x\"],\"started_at\":\"2030-01-01T00:00:00Z\",\"status\":\"running\",\"trigger\":\"schedule\"},\"max_age\":1,\"metadata\":{\"k\":\"x\"},\"name\":\"x\",\"next_run_at\":\"2030-01-01T00:00:00Z\",\"object\":\"monitor\",\"pages_per_run\":1,\"params\":{\"k\":{}},\"paused_reason\":\"user\",\"status\":\"active\",\"totals\":{\"changes\":1,\"credits_charged\":1,\"runs\":1},\"updated_at\":\"2030-01-01T00:00:00Z\",\"watch\":[{\"above\":1.5,\"below\":1.5,\"field\":\"x\",\"min_change\":1.5,\"min_change_percent\":1.5}],\"webhook_endpoint_id\":\"x\",\"webhook_secret\":\"x\",\"webhook_url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.monitors.get("id 1")
+
+        async def run() -> Any:
+            return await self.aio.monitors.get("id 1")
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual(dataclasses.asdict(r.data), reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (200, True))
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("GET", "/v1/monitors/id%201"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertNotIn(HEADERS["idempotency_key"], req.headers)
+            self.assertEqual(req.body, b"")
+
+    def test_route_monitors_update(self) -> None:
+        """monitors.update (PATCH /v1/monitors/{id}), sync and async."""
+        reply = json.loads("{\"data\":{\"api_key_id\":\"x\",\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"email\":true,\"endpoint\":\"x\",\"first_run\":\"baseline\",\"id\":\"x\",\"interval_s\":1,\"kind\":\"list\",\"last_run\":{\"changes\":{\"changed\":1,\"new\":1},\"credits_charged\":1,\"error\":{\"charged\":true,\"code\":\"x\",\"details\":{\"k\":{}},\"doc_url\":\"x\",\"message\":\"x\",\"param\":\"x\",\"remediation\":\"x\",\"request_id\":\"x\",\"retryable\":true,\"status\":1},\"finished_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"monitor_run\",\"pages\":1,\"request_ids\":[\"x\"],\"started_at\":\"2030-01-01T00:00:00Z\",\"status\":\"running\",\"trigger\":\"schedule\"},\"max_age\":1,\"metadata\":{\"k\":\"x\"},\"name\":\"x\",\"next_run_at\":\"2030-01-01T00:00:00Z\",\"object\":\"monitor\",\"pages_per_run\":1,\"params\":{\"k\":{}},\"paused_reason\":\"user\",\"status\":\"active\",\"totals\":{\"changes\":1,\"credits_charged\":1,\"runs\":1},\"updated_at\":\"2030-01-01T00:00:00Z\",\"watch\":[{\"above\":1.5,\"below\":1.5,\"field\":\"x\",\"min_change\":1.5,\"min_change_percent\":1.5}],\"webhook_endpoint_id\":\"x\",\"webhook_secret\":\"x\",\"webhook_url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.monitors.update("id 1", name="x", interval_s=300, watch=[{"above": 1.5, "below": 1.5, "field": "x", "min_change": 1.5, "min_change_percent": 1.5}], pages_per_run=1, max_age=1, status="active", webhook_url="x", webhook_secret="x", email=True, metadata={"k": "x"})
+
+        async def run() -> Any:
+            return await self.aio.monitors.update("id 1", name="x", interval_s=300, watch=[{"above": 1.5, "below": 1.5, "field": "x", "min_change": 1.5, "min_change_percent": 1.5}], pages_per_run=1, max_age=1, status="active", webhook_url="x", webhook_secret="x", email=True, metadata={"k": "x"})
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual(dataclasses.asdict(r.data), reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (200, True))
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("PATCH", "/v1/monitors/id%201"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertNotIn(HEADERS["idempotency_key"], req.headers)
+            self.assertEqual(json.loads(req.body), json.loads("{\"email\":true,\"interval_s\":300,\"max_age\":1,\"metadata\":{\"k\":\"x\"},\"name\":\"x\",\"pages_per_run\":1,\"status\":\"active\",\"watch\":[{\"above\":1.5,\"below\":1.5,\"field\":\"x\",\"min_change\":1.5,\"min_change_percent\":1.5}],\"webhook_secret\":\"x\",\"webhook_url\":\"x\"}"))
+
+    def test_route_monitors_delete(self) -> None:
+        """monitors.delete (DELETE /v1/monitors/{id}), sync and async."""
+        reply = json.loads("{\"data\":{\"deleted\":true,\"id\":\"x\",\"object\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.monitors.delete("id 1")
+
+        async def run() -> Any:
+            return await self.aio.monitors.delete("id 1")
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual(dataclasses.asdict(r.data), reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (200, True))
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("DELETE", "/v1/monitors/id%201"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertNotIn(HEADERS["idempotency_key"], req.headers)
+            self.assertEqual(req.body, b"")
+
+    def test_route_monitors_run(self) -> None:
+        """monitors.run (POST /v1/monitors/{id}/run), sync and async."""
+        reply = json.loads("{\"data\":{\"changes\":{\"changed\":1,\"new\":1},\"credits_charged\":1,\"error\":{\"charged\":true,\"code\":\"x\",\"details\":{\"k\":{}},\"doc_url\":\"x\",\"message\":\"x\",\"param\":\"x\",\"remediation\":\"x\",\"request_id\":\"x\",\"retryable\":true,\"status\":1},\"finished_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"monitor_run\",\"pages\":1,\"request_ids\":[\"x\"],\"started_at\":\"2030-01-01T00:00:00Z\",\"status\":\"running\",\"trigger\":\"schedule\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.monitors.run("id 1", wait=1)
+
+        async def run() -> Any:
+            return await self.aio.monitors.run("id 1", wait=1)
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual(dataclasses.asdict(r.data), reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (200, True))
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("POST", "/v1/monitors/id%201/run"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertRegex(req.headers[HEADERS["idempotency_key"]], r"^[0-9a-f-]{36}$")
+            self.assertEqual(req.param("wait"), "1")
+            self.assertEqual(req.body, b"")
+
+    def test_route_monitors_runs_list(self) -> None:
+        """monitors.runs.list (GET /v1/monitors/{id}/runs), sync and async."""
+        reply = json.loads("{\"data\":[{\"changes\":{\"changed\":1,\"new\":1},\"credits_charged\":1,\"error\":{\"charged\":true,\"code\":\"x\",\"details\":{\"k\":{}},\"doc_url\":\"x\",\"message\":\"x\",\"param\":\"x\",\"remediation\":\"x\",\"request_id\":\"x\",\"retryable\":true,\"status\":1},\"finished_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"monitor_run\",\"pages\":1,\"request_ids\":[\"x\"],\"started_at\":\"2030-01-01T00:00:00Z\",\"status\":\"running\",\"trigger\":\"schedule\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":\"end\",\"has_more\":false,\"next_cursor\":null,\"next_cursor_expires_at\":null}}")
+        self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.monitors.runs.list("id 1", status="running", limit=1, cursor="x")
+
+        async def run() -> Any:
+            return await self.aio.monitors.runs.list("id 1", status="running", limit=1, cursor="x")
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual([dataclasses.asdict(x) for x in r.data], reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (200, True))
+            self.assertEqual(dataclasses.asdict(r.page), reply["page"])
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("GET", "/v1/monitors/id%201/runs"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertNotIn(HEADERS["idempotency_key"], req.headers)
+            self.assertEqual(req.param("status"), "running")
+            self.assertEqual(req.param("limit"), "1")
+            self.assertEqual(req.param("cursor"), "x")
+            self.assertEqual(req.body, b"")
+
+        more = json.loads("{\"data\":[{\"changes\":{\"changed\":1,\"new\":1},\"credits_charged\":1,\"error\":{\"charged\":true,\"code\":\"x\",\"details\":{\"k\":{}},\"doc_url\":\"x\",\"message\":\"x\",\"param\":\"x\",\"remediation\":\"x\",\"request_id\":\"x\",\"retryable\":true,\"status\":1},\"finished_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"monitor_run\",\"pages\":1,\"request_ids\":[\"x\"],\"started_at\":\"2030-01-01T00:00:00Z\",\"status\":\"running\",\"trigger\":\"schedule\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":null,\"has_more\":true,\"next_cursor\":\"c1.next\",\"next_cursor_expires_at\":\"2030-01-01T00:00:00Z\"}}")
+        self.mock.reply(Reply(200, more), Reply(200, reply))
+        it = self.sync.monitors.runs.iterate("id 1", status="running", limit=1, cursor="x")
+        self.assertEqual(len(it.to_list()), 2 * len(reply["data"]))
+        self.assertEqual((it.pages_fetched, it.stop_reason, self.mock.requests[3].param("cursor")), (2, "end", "c1.next"))
+
+    def test_route_monitors_changes_list(self) -> None:
+        """monitors.changes.list (GET /v1/monitors/{id}/changes), sync and async."""
+        reply = json.loads("{\"data\":[{\"detected_at\":\"2030-01-01T00:00:00Z\",\"endpoint\":\"x\",\"fields\":[{\"after\":{},\"before\":{},\"field\":\"x\"}],\"id\":\"x\",\"item\":{},\"item_key\":\"x\",\"kind\":\"new\",\"monitor_id\":\"x\",\"object\":\"monitor_change\",\"run_id\":\"x\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":\"end\",\"has_more\":false,\"next_cursor\":null,\"next_cursor_expires_at\":null}}")
+        self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.monitors.changes.list("id 1", since="2030-01-01T00:00:00Z", kind="new", limit=1, cursor="x")
+
+        async def run() -> Any:
+            return await self.aio.monitors.changes.list("id 1", since="2030-01-01T00:00:00Z", kind="new", limit=1, cursor="x")
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual([dataclasses.asdict(x) for x in r.data], reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (200, True))
+            self.assertEqual(dataclasses.asdict(r.page), reply["page"])
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("GET", "/v1/monitors/id%201/changes"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertNotIn(HEADERS["idempotency_key"], req.headers)
+            self.assertEqual(req.param("since"), "2030-01-01T00:00:00Z")
+            self.assertEqual(req.param("kind"), "new")
+            self.assertEqual(req.param("limit"), "1")
+            self.assertEqual(req.param("cursor"), "x")
+            self.assertEqual(req.body, b"")
+
+        more = json.loads("{\"data\":[{\"detected_at\":\"2030-01-01T00:00:00Z\",\"endpoint\":\"x\",\"fields\":[{\"after\":{},\"before\":{},\"field\":\"x\"}],\"id\":\"x\",\"item\":{},\"item_key\":\"x\",\"kind\":\"new\",\"monitor_id\":\"x\",\"object\":\"monitor_change\",\"run_id\":\"x\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":null,\"has_more\":true,\"next_cursor\":\"c1.next\",\"next_cursor_expires_at\":\"2030-01-01T00:00:00Z\"}}")
+        self.mock.reply(Reply(200, more), Reply(200, reply))
+        it = self.sync.monitors.changes.iterate("id 1", since="2030-01-01T00:00:00Z", kind="new", limit=1, cursor="x")
+        self.assertEqual(len(it.to_list()), 2 * len(reply["data"]))
+        self.assertEqual((it.pages_fetched, it.stop_reason, self.mock.requests[3].param("cursor")), (2, "end", "c1.next"))
+
+    def test_route_monitor_runs_get(self) -> None:
+        """monitor_runs.get (GET /v1/monitor_runs/{id}), sync and async."""
+        reply = json.loads("{\"data\":{\"changes\":{\"changed\":1,\"new\":1},\"credits_charged\":1,\"error\":{\"charged\":true,\"code\":\"x\",\"details\":{\"k\":{}},\"doc_url\":\"x\",\"message\":\"x\",\"param\":\"x\",\"remediation\":\"x\",\"request_id\":\"x\",\"retryable\":true,\"status\":1},\"finished_at\":\"2030-01-01T00:00:00Z\",\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"monitor_run\",\"pages\":1,\"request_ids\":[\"x\"],\"started_at\":\"2030-01-01T00:00:00Z\",\"status\":\"running\",\"trigger\":\"schedule\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.monitor_runs.get("id 1", wait=1)
+
+        async def run() -> Any:
+            return await self.aio.monitor_runs.get("id 1", wait=1)
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual(dataclasses.asdict(r.data), reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (200, True))
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("GET", "/v1/monitor_runs/id%201"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertNotIn(HEADERS["idempotency_key"], req.headers)
+            self.assertEqual(req.param("wait"), "1")
+            self.assertEqual(req.body, b"")
+
+    def test_route_monitor_runs_changes_list(self) -> None:
+        """monitor_runs.changes.list (GET /v1/monitor_runs/{id}/changes), sync and async."""
+        reply = json.loads("{\"data\":[{\"detected_at\":\"2030-01-01T00:00:00Z\",\"endpoint\":\"x\",\"fields\":[{\"after\":{},\"before\":{},\"field\":\"x\"}],\"id\":\"x\",\"item\":{},\"item_key\":\"x\",\"kind\":\"new\",\"monitor_id\":\"x\",\"object\":\"monitor_change\",\"run_id\":\"x\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":\"end\",\"has_more\":false,\"next_cursor\":null,\"next_cursor_expires_at\":null}}")
+        self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.monitor_runs.changes.list("id 1", limit=1, cursor="x")
+
+        async def run() -> Any:
+            return await self.aio.monitor_runs.changes.list("id 1", limit=1, cursor="x")
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual([dataclasses.asdict(x) for x in r.data], reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (200, True))
+            self.assertEqual(dataclasses.asdict(r.page), reply["page"])
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("GET", "/v1/monitor_runs/id%201/changes"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertNotIn(HEADERS["idempotency_key"], req.headers)
+            self.assertEqual(req.param("limit"), "1")
+            self.assertEqual(req.param("cursor"), "x")
+            self.assertEqual(req.body, b"")
+
+        more = json.loads("{\"data\":[{\"detected_at\":\"2030-01-01T00:00:00Z\",\"endpoint\":\"x\",\"fields\":[{\"after\":{},\"before\":{},\"field\":\"x\"}],\"id\":\"x\",\"item\":{},\"item_key\":\"x\",\"kind\":\"new\",\"monitor_id\":\"x\",\"object\":\"monitor_change\",\"run_id\":\"x\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":null,\"has_more\":true,\"next_cursor\":\"c1.next\",\"next_cursor_expires_at\":\"2030-01-01T00:00:00Z\"}}")
+        self.mock.reply(Reply(200, more), Reply(200, reply))
+        it = self.sync.monitor_runs.changes.iterate("id 1", limit=1, cursor="x")
+        self.assertEqual(len(it.to_list()), 2 * len(reply["data"]))
+        self.assertEqual((it.pages_fetched, it.stop_reason, self.mock.requests[3].param("cursor")), (2, "end", "c1.next"))
+
     def test_route_webhook_endpoints_create(self) -> None:
         """webhook_endpoints.create (POST /v1/webhook_endpoints), sync and async."""
-        reply = json.loads("{\"data\":{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        reply = json.loads("{\"data\":{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
         self.mock.reply(*[Reply(201, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
         res = self.sync.webhook_endpoints.create(url="x", events=["x"], description="x")
 
@@ -1045,7 +1288,7 @@ class EndpointsTest(unittest.TestCase):
 
     def test_route_webhook_endpoints_list(self) -> None:
         """webhook_endpoints.list (GET /v1/webhook_endpoints), sync and async."""
-        reply = json.loads("{\"data\":[{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":\"end\",\"has_more\":false,\"next_cursor\":null,\"next_cursor_expires_at\":null}}")
+        reply = json.loads("{\"data\":[{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":\"end\",\"has_more\":false,\"next_cursor\":null,\"next_cursor_expires_at\":null}}")
         self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
         res = self.sync.webhook_endpoints.list(limit=1, cursor="x")
 
@@ -1066,7 +1309,7 @@ class EndpointsTest(unittest.TestCase):
             self.assertEqual(req.param("cursor"), "x")
             self.assertEqual(req.body, b"")
 
-        more = json.loads("{\"data\":[{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":null,\"has_more\":true,\"next_cursor\":\"c1.next\",\"next_cursor_expires_at\":\"2030-01-01T00:00:00Z\"}}")
+        more = json.loads("{\"data\":[{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"}],\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]},\"page\":{\"end_reason\":null,\"has_more\":true,\"next_cursor\":\"c1.next\",\"next_cursor_expires_at\":\"2030-01-01T00:00:00Z\"}}")
         self.mock.reply(Reply(200, more), Reply(200, reply))
         it = self.sync.webhook_endpoints.iterate(limit=1, cursor="x")
         self.assertEqual(len(it.to_list()), 2 * len(reply["data"]))
@@ -1074,7 +1317,7 @@ class EndpointsTest(unittest.TestCase):
 
     def test_route_webhook_endpoints_get(self) -> None:
         """webhook_endpoints.get (GET /v1/webhook_endpoints/{id}), sync and async."""
-        reply = json.loads("{\"data\":{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        reply = json.loads("{\"data\":{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
         self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
         res = self.sync.webhook_endpoints.get("id 1")
 
@@ -1094,7 +1337,7 @@ class EndpointsTest(unittest.TestCase):
 
     def test_route_webhook_endpoints_update(self) -> None:
         """webhook_endpoints.update (PATCH /v1/webhook_endpoints/{id}), sync and async."""
-        reply = json.loads("{\"data\":{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        reply = json.loads("{\"data\":{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
         self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
         res = self.sync.webhook_endpoints.update("id 1", url="x", events=["x"], description="x", status="enabled")
 
@@ -1134,7 +1377,7 @@ class EndpointsTest(unittest.TestCase):
 
     def test_route_webhook_endpoints_rotate_secret(self) -> None:
         """webhook_endpoints.rotate_secret (POST /v1/webhook_endpoints/{id}/rotate_secret), sync and async."""
-        reply = json.loads("{\"data\":{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        reply = json.loads("{\"data\":{\"created_at\":\"2030-01-01T00:00:00Z\",\"created_by_user\":\"x\",\"description\":\"x\",\"disabled_reason\":\"gone\",\"events\":[\"x\"],\"id\":\"x\",\"monitor_id\":\"x\",\"object\":\"webhook_endpoint\",\"previous_secret_expires_at\":\"2030-01-01T00:00:00Z\",\"secret\":\"x\",\"status\":\"enabled\",\"updated_at\":\"2030-01-01T00:00:00Z\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
         self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
         res = self.sync.webhook_endpoints.rotate_secret("id 1", previous_secret_expires_in=1)
 

@@ -9,7 +9,7 @@ MCP_PATH: Optional[str] = "/mcp"
 MCP_PROTOCOL_VERSION = "2026-07-28"
 """The MCP revision of a tool call: the stateless one, so a call is one POST without a session."""
 
-DEFAULT_TOOLS: List[str] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "get_account", "buy_credits", "send_feedback"]
+DEFAULT_TOOLS: List[str] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "create_monitor", "list_monitors", "list_monitor_changes", "update_monitor", "delete_monitor", "get_account", "buy_credits", "send_feedback"]
 """The tools a model gets by default (the server's default toolset): finding an endpoint, the kinds of data most
 platforms have, call_endpoint for every other endpoint, the docs and the account."""
 
@@ -995,6 +995,385 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "destructive": False,
         "idempotent": True,
         "open_world": False,
+    },
+    {
+        "name": "create_monitor",
+        "title": "Monitor an endpoint for changes",
+        "description": "Create a monitor. Runs an endpoint on a schedule and records what changed: on a list, the items it hadn't seen (and changes to watched fields of those it had); on a single item, its watched fields. Each run is charged as a direct request of the endpoint, per page it reads; failed runs are free. An account has at most 1000 monitors (10 until it has paid). Use it when your user wants to know when something appears or changes: a profile's new posts, new results for a search, new comments, a follower count passing a number. Get the endpoint and params from find_endpoint (a match it can watch has monitor). Each run costs the endpoint's price; failed runs are free. Read what it finds with list_monitor_changes.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "description": "Email the account's owner what it finds, at most once per 1 hour (default false).",
+                    "type": "boolean",
+                },
+                "endpoint": {
+                    "description": "The endpoint ID (youtube.posts, instagram.profile): a list (each run finds new items) or a single item (each run checks its watched fields). Its reference page says whether it can be monitored. Any endpoint ID find_endpoint gives.",
+                    "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$",
+                    "type": "string",
+                },
+                "first_run": {
+                    "description": "baseline (default): the first run only remembers what is there. report: it reports every item it finds as new.",
+                    "enum": [
+                        "baseline",
+                        "report",
+                    ],
+                    "type": "string",
+                },
+                "interval_s": {
+                    "description": "Seconds between runs: whole minutes, from 5 minutes (1 hour until the account has paid) to 30 days. Each run is charged as one request of the endpoint per page it reads.",
+                    "maximum": 2592000,
+                    "minimum": 300,
+                    "type": "integer",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old (free), like the endpoints' max_age. Default: always fresh.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "metadata": {
+                    "additionalProperties": {
+                        "maxLength": 500,
+                        "type": "string",
+                    },
+                    "description": "Up to 16 string pairs of your own, returned with the monitor and in its events.",
+                    "type": "object",
+                },
+                "name": {
+                    "description": "Your label for it.",
+                    "maxLength": 100,
+                    "type": "string",
+                },
+                "pages_per_run": {
+                    "description": "Lists only: the most pages a run reads, walking on only while every item of a page is new (default 1). Each page is charged.",
+                    "maximum": 10,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "params": {
+                    "additionalProperties": {},
+                    "description": "The endpoint's query params, as you would send them to it (strings, numbers or booleans). Leave out cursor and fields.",
+                    "type": "object",
+                },
+                "watch": {
+                    "description": "Fields to watch: on a list, changes to items already seen are reported too; a single item needs at least one. Up to 16.",
+                    "items": {
+                        "properties": {
+                            "above": {
+                                "description": "Numbers only: report it each time it rises above this (from at or below it).",
+                                "type": "number",
+                            },
+                            "below": {
+                                "description": "Numbers only: report it each time it falls below this (from at or above it).",
+                                "type": "number",
+                            },
+                            "field": {
+                                "description": "The field's path in the item, as fields= names it (metrics.follower_count, author.username); its endpoint's reference page lists them.",
+                                "maxLength": 200,
+                                "minLength": 1,
+                                "type": "string",
+                            },
+                            "min_change": {
+                                "description": "Numbers only: report it when it moved at least this much since the value last reported.",
+                                "minimum": 0,
+                                "type": "number",
+                            },
+                            "min_change_percent": {
+                                "description": "Numbers only: report it when it moved at least this many percent of the value last reported.",
+                                "minimum": 0,
+                                "type": "number",
+                            },
+                        },
+                        "required": [
+                            "field",
+                        ],
+                        "type": "object",
+                    },
+                    "maxItems": 16,
+                    "type": "array",
+                },
+                "webhook_secret": {
+                    "description": "The secret that signs its webhook (whsec_ and 24 to 64 random bytes, base64). Default: one SocialTap makes, shown only in this answer.",
+                    "maxLength": 100,
+                    "type": "string",
+                },
+                "webhook_url": {
+                    "description": "An https URL that receives this monitor's events (monitor.changed, monitor.paused), signed per Standard Webhooks: the monitor's own webhook, deleted with it.",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "idempotency_key": {
+                    "description": "Makes a retry safe: the same key with the same arguments returns the first call's result (its current state), never runs it twice. Default: derived from the other arguments, so an identical retry is already safe; pass a new value to run the same arguments again.",
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "type": "string",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+            },
+            "required": [
+                "endpoint",
+                "interval_s",
+                "params",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": False,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": True,
+    },
+    {
+        "name": "list_monitors",
+        "title": "List monitors",
+        "description": "List monitors, newest first. Returns the account's monitors, newest first, each with its latest run. Use it to find a monitor's id, or to see which monitors run, are paused and why.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "description": "Only monitors in this status.",
+                    "enum": [
+                        "active",
+                        "paused",
+                    ],
+                    "type": "string",
+                },
+                "endpoint": {
+                    "description": "Only monitors of this endpoint ID.",
+                    "maxLength": 100,
+                    "type": "string",
+                },
+                "limit": {
+                    "description": "Monitors per page. Default: the maximum.",
+                    "maximum": 100,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "page.next_cursor of the previous page; omit to start from the newest.",
+                    "maxLength": 200,
+                    "type": "string",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+            },
+            "required": [],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": False,
+    },
+    {
+        "name": "list_monitor_changes",
+        "title": "List what a monitor found",
+        "description": "List what a monitor found, newest first. Returns a monitor's changes, newest first: each new item, and each item whose watched fields changed, with the item as that run read it. since returns what was found after a time (what happened since you last looked). Kept 30 days. Newest first. Pass since (the newest detected_at you already have) to get only what is new to you. Reading changes is free.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "Monitor ID (mon_…).",
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only changes detected after this time (RFC 3339): what happened since you last looked.",
+                    "type": "string",
+                },
+                "kind": {
+                    "description": "Only changes of this kind.",
+                    "enum": [
+                        "new",
+                        "changed",
+                    ],
+                    "type": "string",
+                },
+                "limit": {
+                    "description": "Changes per page. Default: the maximum.",
+                    "maximum": 100,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "page.next_cursor of the previous page; omit to start from the newest.",
+                    "maxLength": 200,
+                    "type": "string",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns each change's item with its endpoint's concise fields (as the endpoint tools do); full returns every field.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+            },
+            "required": [
+                "id",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": True,
+        "open_world": False,
+    },
+    {
+        "name": "update_monitor",
+        "title": "Update, pause or resume a monitor",
+        "description": "Update, pause or resume a monitor. Changes a monitor's interval, watched fields, webhook, email or metadata, or pauses and resumes it (status); fields left out keep their value. Its endpoint and params never change: create another monitor. Resuming it binds it to the key (or dashboard) that resumed it. status paused stops its runs, active resumes them; it can also change the interval, the watched fields and the name.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "Monitor ID (mon_…).",
+                    "type": "string",
+                },
+                "email": {
+                    "description": "Email the owner what it finds.",
+                    "type": "boolean",
+                },
+                "interval_s": {
+                    "description": "Seconds between runs (as on create).",
+                    "maximum": 2592000,
+                    "minimum": 300,
+                    "type": "integer",
+                },
+                "max_age": {
+                    "description": "Seconds a cached answer may be old; 0 for always fresh.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "metadata": {
+                    "additionalProperties": {
+                        "maxLength": 500,
+                        "type": "string",
+                    },
+                    "description": "Replaces your metadata; left out, it stays.",
+                    "type": "object",
+                },
+                "name": {
+                    "description": "Your label; an empty string removes it.",
+                    "maxLength": 100,
+                    "type": "string",
+                },
+                "pages_per_run": {
+                    "description": "Lists only: the most pages a run reads.",
+                    "maximum": 10,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "status": {
+                    "description": "paused stops its runs; active resumes it, from the key (or the dashboard) that resumes it.",
+                    "enum": [
+                        "active",
+                        "paused",
+                    ],
+                    "type": "string",
+                },
+                "watch": {
+                    "description": "Replaces the watched fields. A newly watched field is compared from its first value.",
+                    "items": {
+                        "properties": {
+                            "above": {
+                                "description": "Numbers only: report it each time it rises above this (from at or below it).",
+                                "type": "number",
+                            },
+                            "below": {
+                                "description": "Numbers only: report it each time it falls below this (from at or above it).",
+                                "type": "number",
+                            },
+                            "field": {
+                                "description": "The field's path in the item, as fields= names it (metrics.follower_count, author.username); its endpoint's reference page lists them.",
+                                "maxLength": 200,
+                                "minLength": 1,
+                                "type": "string",
+                            },
+                            "min_change": {
+                                "description": "Numbers only: report it when it moved at least this much since the value last reported.",
+                                "minimum": 0,
+                                "type": "number",
+                            },
+                            "min_change_percent": {
+                                "description": "Numbers only: report it when it moved at least this many percent of the value last reported.",
+                                "minimum": 0,
+                                "type": "number",
+                            },
+                        },
+                        "required": [
+                            "field",
+                        ],
+                        "type": "object",
+                    },
+                    "maxItems": 16,
+                    "type": "array",
+                },
+                "webhook_secret": {
+                    "description": "A new signing secret of yours (whsec_…); the previous one keeps signing for an hour.",
+                    "maxLength": 100,
+                    "type": "string",
+                },
+                "webhook_url": {
+                    "description": "Its own webhook's URL; an empty string removes the webhook.",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+            },
+            "required": [
+                "id",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": False,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
+    },
+    {
+        "name": "delete_monitor",
+        "title": "Delete a monitor",
+        "description": "Delete a monitor. Deletes a monitor, its runs, its changes and its own webhook. A run in progress finishes and is charged. Use it when your user no longer needs it: its runs stop and its changes are deleted.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "Monitor ID (mon_…).",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "id",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": False,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
     },
     {
         "name": "get_account",
