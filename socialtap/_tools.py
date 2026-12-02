@@ -38,6 +38,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "fandom",
                         "github",
                         "google",
+                        "googlemaps",
                         "hackernews",
                         "instagram",
                         "kick",
@@ -4974,6 +4975,68 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
+        "name": "get_place",
+        "title": "Place by link",
+        "description": "Places on a map or tagged in posts (venues, landmarks, areas), with their address, coordinates, rating, opening hours and post count. Pass url: its link or ID. Price per successful call: 1 credit.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "googlemaps",
+                        "instagram",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Only on Google Maps. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "type": "string",
+                },
+                "country": {
+                    "description": "Only on Google Maps. Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive).",
+                    "type": "string",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without categories, description, postal_code, phone, website_url, is_claimed, opening_hours, parent, images and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
+    },
+    {
         "name": "get_sound",
         "title": "Sound by link",
         "description": "Sounds posts use (catalog tracks or creators' original audio) with their artist, length, audio link and how many posts use them. Pass url: its link or ID. Price per successful call: 1 credit.",
@@ -5524,59 +5587,6 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
-        "name": "get_place",
-        "title": "Place by link",
-        "description": "Locations posts are tagged with (venues, landmarks, areas), with their address, coordinates and post count. Pass url: its link or ID. Price per successful call: 1 credit.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "platform": {
-                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
-                    "enum": [
-                        "instagram",
-                    ],
-                    "type": "string",
-                },
-                "url": {
-                    "description": "An Instagram location link (instagram.com/explore/locations/<id>/<name>/, as a post's location tag opens it, with any name or tab after the ID) or…",
-                    "maxLength": 2048,
-                    "type": "string",
-                },
-                "detail": {
-                    "default": "concise",
-                    "description": "concise (default) returns the fields that answer most questions, without description, postal_code, phone, website_url, images and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-                    "enum": [
-                        "concise",
-                        "full",
-                    ],
-                    "type": "string",
-                },
-                "max_age": {
-                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-                    "minimum": 0,
-                    "type": "integer",
-                },
-                "max_credits": {
-                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-                    "minimum": 1,
-                    "type": "integer",
-                },
-                "cursor": {
-                    "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
-                    "type": "string",
-                },
-            },
-            "required": [
-                "url",
-            ],
-            "additionalProperties": False,
-        },
-        "read_only": True,
-        "destructive": False,
-        "idempotent": False,
-        "open_world": True,
-    },
-    {
         "name": "get_podcast",
         "title": "Podcast by link",
         "description": "Podcasts with their publisher, description, cover, rating, categories, episode count and when the latest episode came out. Pass url: its link or ID. Price per successful call: 1 credit.",
@@ -6090,7 +6100,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "list_reviews",
         "title": "Reviews of a product",
-        "description": "The reviews of a product, a page per call: buyers' public reviews of a product, with their star rating, text, photos, the variant bought and whether the purchase was verified. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "description": "The reviews of a product, a page per call: public reviews of products and places: star rating, text, photos and reviewer, plus the variant bought, the verified purchase mark and the owner's replies. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -7067,6 +7077,99 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without description, cover_url and community_id; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
+    },
+    {
+        "name": "list_place_reviews",
+        "title": "Place reviews",
+        "description": "The place reviews, a page per call: public reviews of products and places: star rating, text, photos and reviewer, plus the variant bought, the verified purchase mark and the owner's replies. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "googlemaps",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A Google Maps place link (google.com/maps/place/…, maps.app.goo.gl/… share links, maps.google.com/?cid=…, g.page/…), or the place's ID: a…",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "sort": {
+                    "default": "relevance",
+                    "description": "Order of the results.",
+                    "enum": [
+                        "relevance",
+                        "newest",
+                        "rating_desc",
+                        "rating_asc",
+                    ],
+                    "type": "string",
+                },
+                "contains": {
+                    "description": "Only reviews that mention these words, as Maps' Search reviews box finds them; with sort relevance only.",
+                    "maxLength": 200,
+                    "type": "string",
+                },
+                "topic": {
+                    "description": "Only reviews about one of the place's review topics: its name as the Google Maps Place API returns it in platform_specific.googlemaps.review_topics…",
+                    "maxLength": 100,
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 5,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 5,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
                     "enum": [
                         "concise",
                         "full",

@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any, Mapping, Optional
 
 from ._core import AsyncCore, SyncCore
-from ._resources import AccountResource, Amazon, ApiKeysResource, AppleMusic, AsyncAccountResource, AsyncAmazon, AsyncApiKeysResource, AsyncAppleMusic, AsyncBillingResource, AsyncBluesky, AsyncCosmos, AsyncCreditTransactionsResource, AsyncEventsResource, AsyncFacebook, AsyncFandom, AsyncGitHub, AsyncGoogle, AsyncHackerNews, AsyncInstagram, AsyncJobsResource, AsyncKick, AsyncKomi, AsyncKwai, AsyncLinkedIn, AsyncLinkme, AsyncLinktree, AsyncLnkBio, AsyncNotificationPreferencesResource, AsyncPillar, AsyncPinterest, AsyncReddit, AsyncRequestsResource, AsyncRumble, AsyncSnapchat, AsyncSoundCloud, AsyncSpotify, AsyncTelegram, AsyncThreads, AsyncTikTok, AsyncTikTokShop, AsyncTruthSocial, AsyncTwitch, AsyncUsageResource, AsyncWebhookEndpointsResource, AsyncX, AsyncYelp, AsyncYouTube, BillingResource, Bluesky, Cosmos, CreditTransactionsResource, EventsResource, Facebook, Fandom, GitHub, Google, HackerNews, Instagram, JobsResource, Kick, Komi, Kwai, LinkedIn, Linkme, Linktree, LnkBio, NotificationPreferencesResource, Pillar, Pinterest, Reddit, RequestsResource, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, TikTokShop, TruthSocial, Twitch, UsageResource, WebhookEndpointsResource, X, Yelp, YouTube
+from ._resources import AccountResource, Amazon, ApiKeysResource, AppleMusic, AsyncAccountResource, AsyncAmazon, AsyncApiKeysResource, AsyncAppleMusic, AsyncBillingResource, AsyncBluesky, AsyncCosmos, AsyncCreditTransactionsResource, AsyncEventsResource, AsyncFacebook, AsyncFandom, AsyncGitHub, AsyncGoogle, AsyncGoogleMaps, AsyncHackerNews, AsyncInstagram, AsyncJobsResource, AsyncKick, AsyncKomi, AsyncKwai, AsyncLinkedIn, AsyncLinkme, AsyncLinktree, AsyncLnkBio, AsyncNotificationPreferencesResource, AsyncPillar, AsyncPinterest, AsyncReddit, AsyncRequestsResource, AsyncRumble, AsyncSnapchat, AsyncSoundCloud, AsyncSpotify, AsyncTelegram, AsyncThreads, AsyncTikTok, AsyncTikTokShop, AsyncTruthSocial, AsyncTwitch, AsyncUsageResource, AsyncWebhookEndpointsResource, AsyncX, AsyncYelp, AsyncYouTube, BillingResource, Bluesky, Cosmos, CreditTransactionsResource, EventsResource, Facebook, Fandom, GitHub, Google, GoogleMaps, HackerNews, Instagram, JobsResource, Kick, Komi, Kwai, LinkedIn, Linkme, Linktree, LnkBio, NotificationPreferencesResource, Pillar, Pinterest, Reddit, RequestsResource, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, TikTokShop, TruthSocial, Twitch, UsageResource, WebhookEndpointsResource, X, Yelp, YouTube
 from ._webhooks import Webhooks
 
 
@@ -21,18 +21,18 @@ class SocialTap(SyncCore):
     calendars on GitHub; downloads on TikTok and YouTube; effects on TikTok; embeds on Instagram; engagement stats
     on Facebook, Instagram, LinkedIn, Reddit, Rumble, TikTok, X and YouTube; events on Facebook; hashtags on
     Instagram and TikTok; issues on GitHub; jobs on Hacker News and LinkedIn; livestreams on TikTok, Twitch and X;
-    offers on Amazon; places on Facebook and Instagram; playlists on Amazon, Apple Music, Cosmos, Instagram,
-    Pinterest, Spotify, TikTok, X and YouTube; podcasts on Spotify; posts on Amazon, Apple Music, Bluesky, Cosmos,
-    Facebook, Fandom, Hacker News, Instagram, Kick, Kwai, LinkedIn, Pinterest, Reddit, Rumble, Snapchat,
-    SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; products on Amazon,
-    Facebook and TikTok Shop; profiles on Amazon, Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google, Hacker
-    News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar, Pinterest, Reddit, Rumble, Snapchat,
-    SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; readmes on GitHub;
-    relationships on X; releases on GitHub; repositories on GitHub; reviews on Amazon and TikTok Shop; sounds on
-    Instagram and TikTok; suggestions on Google, Instagram, TikTok and YouTube; topics on Instagram and Pinterest;
-    transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, TikTok, Twitch, X and YouTube; trends on
-    Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web results on Facebook, Instagram,
-    LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
+    offers on Amazon; places on Facebook, Google Maps and Instagram; playlists on Amazon, Apple Music, Cosmos,
+    Instagram, Pinterest, Spotify, TikTok, X and YouTube; podcasts on Spotify; posts on Amazon, Apple Music,
+    Bluesky, Cosmos, Facebook, Fandom, Hacker News, Instagram, Kick, Kwai, LinkedIn, Pinterest, Reddit, Rumble,
+    Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; products on
+    Amazon, Facebook and TikTok Shop; profiles on Amazon, Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google,
+    Hacker News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar, Pinterest, Reddit, Rumble,
+    Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; readmes on
+    GitHub; relationships on X; releases on GitHub; repositories on GitHub; reviews on Amazon, Google Maps and
+    TikTok Shop; sounds on Instagram and TikTok; suggestions on Google, Instagram, TikTok and YouTube; topics on
+    Instagram and Pinterest; transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, TikTok, Twitch, X
+    and YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web results on
+    Facebook, Instagram, LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
 
     Args:
         api_key: API key (default: the SOCIALTAP_API_KEY environment variable).
@@ -59,6 +59,8 @@ class SocialTap(SyncCore):
     """GitHub endpoints."""
     google: Google
     """Google endpoints."""
+    googlemaps: GoogleMaps
+    """Google Maps endpoints."""
     hackernews: HackerNews
     """Hacker News endpoints."""
     instagram: Instagram
@@ -153,6 +155,7 @@ class SocialTap(SyncCore):
         self.fandom = Fandom(self)
         self.github = GitHub(self)
         self.google = Google(self)
+        self.googlemaps = GoogleMaps(self)
         self.hackernews = HackerNews(self)
         self.instagram = Instagram(self)
         self.kick = Kick(self)
@@ -203,18 +206,18 @@ class AsyncSocialTap(AsyncCore):
     calendars on GitHub; downloads on TikTok and YouTube; effects on TikTok; embeds on Instagram; engagement stats
     on Facebook, Instagram, LinkedIn, Reddit, Rumble, TikTok, X and YouTube; events on Facebook; hashtags on
     Instagram and TikTok; issues on GitHub; jobs on Hacker News and LinkedIn; livestreams on TikTok, Twitch and X;
-    offers on Amazon; places on Facebook and Instagram; playlists on Amazon, Apple Music, Cosmos, Instagram,
-    Pinterest, Spotify, TikTok, X and YouTube; podcasts on Spotify; posts on Amazon, Apple Music, Bluesky, Cosmos,
-    Facebook, Fandom, Hacker News, Instagram, Kick, Kwai, LinkedIn, Pinterest, Reddit, Rumble, Snapchat,
-    SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; products on Amazon,
-    Facebook and TikTok Shop; profiles on Amazon, Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google, Hacker
-    News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar, Pinterest, Reddit, Rumble, Snapchat,
-    SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; readmes on GitHub;
-    relationships on X; releases on GitHub; repositories on GitHub; reviews on Amazon and TikTok Shop; sounds on
-    Instagram and TikTok; suggestions on Google, Instagram, TikTok and YouTube; topics on Instagram and Pinterest;
-    transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, TikTok, Twitch, X and YouTube; trends on
-    Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web results on Facebook, Instagram,
-    LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
+    offers on Amazon; places on Facebook, Google Maps and Instagram; playlists on Amazon, Apple Music, Cosmos,
+    Instagram, Pinterest, Spotify, TikTok, X and YouTube; podcasts on Spotify; posts on Amazon, Apple Music,
+    Bluesky, Cosmos, Facebook, Fandom, Hacker News, Instagram, Kick, Kwai, LinkedIn, Pinterest, Reddit, Rumble,
+    Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; products on
+    Amazon, Facebook and TikTok Shop; profiles on Amazon, Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google,
+    Hacker News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar, Pinterest, Reddit, Rumble,
+    Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; readmes on
+    GitHub; relationships on X; releases on GitHub; repositories on GitHub; reviews on Amazon, Google Maps and
+    TikTok Shop; sounds on Instagram and TikTok; suggestions on Google, Instagram, TikTok and YouTube; topics on
+    Instagram and Pinterest; transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, TikTok, Twitch, X
+    and YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web results on
+    Facebook, Instagram, LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
 
     Args:
         api_key: API key (default: the SOCIALTAP_API_KEY environment variable).
@@ -241,6 +244,8 @@ class AsyncSocialTap(AsyncCore):
     """GitHub endpoints."""
     google: AsyncGoogle
     """Google endpoints."""
+    googlemaps: AsyncGoogleMaps
+    """Google Maps endpoints."""
     hackernews: AsyncHackerNews
     """Hacker News endpoints."""
     instagram: AsyncInstagram
@@ -335,6 +340,7 @@ class AsyncSocialTap(AsyncCore):
         self.fandom = AsyncFandom(self)
         self.github = AsyncGitHub(self)
         self.google = AsyncGoogle(self)
+        self.googlemaps = AsyncGoogleMaps(self)
         self.hackernews = AsyncHackerNews(self)
         self.instagram = AsyncInstagram(self)
         self.kick = AsyncKick(self)
