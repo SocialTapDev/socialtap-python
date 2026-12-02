@@ -688,7 +688,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "search",
         "title": "Search by query",
-        "description": "Search a platform by query for ads, advertisers, albums, businesses, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions, top or wiki_pages. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; cosmos: playlists, posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; fandom: wiki_pages; github: issues, profiles, repositories; google: ads, profiles, suggestions; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; yelp: businesses; youtube: playlists, posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, Cosmos, Fandom, GitHub, Google, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, Yelp, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
+        "description": "Search a platform by query for ads, advertisers, albums, businesses, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions, top or wiki_pages. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; cosmos: playlists, posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; fandom: wiki_pages; github: issues, profiles, repositories; google: ads, profiles, suggestions; googlemaps: places; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; yelp: businesses; youtube: playlists, posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, Cosmos, Fandom, GitHub, Google, Google Maps, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, Yelp, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -703,6 +703,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "fandom",
                         "github",
                         "google",
+                        "googlemaps",
                         "hackernews",
                         "instagram",
                         "linkedin",
@@ -775,7 +776,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "lang": {
-                    "description": "Only for Apple Music (every type), Bluesky posts, Facebook ads, Fandom wiki_pages, Spotify (every type), YouTube suggestions. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "description": "Only on some platforms (find_endpoint lists which). Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
                     "type": "string",
                 },
                 "since": {
@@ -1799,6 +1800,83 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
+        "name": "list_place_posts",
+        "title": "Place posts",
+        "description": "The place posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "googlemaps",
+                        "instagram",
+                        "tiktok",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "sort": {
+                    "description": "Only on Instagram. Order of the results.",
+                    "enum": [
+                        "newest",
+                        "popular",
+                    ],
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only on Instagram or TikTok. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only on Instagram or TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "limit": {
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 30,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
+    },
+    {
         "name": "list_sound_posts",
         "title": "Sound posts",
         "description": "The sound posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
@@ -2233,82 +2311,6 @@ TOOL_DATA: List[Dict[str, Any]] = [
             },
             "required": [
                 "handle",
-            ],
-            "additionalProperties": False,
-        },
-        "read_only": True,
-        "destructive": False,
-        "idempotent": False,
-        "open_world": True,
-    },
-    {
-        "name": "list_place_posts",
-        "title": "Place posts",
-        "description": "The place posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "platform": {
-                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
-                    "enum": [
-                        "instagram",
-                        "tiktok",
-                    ],
-                    "type": "string",
-                },
-                "url": {
-                    "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
-                    "maxLength": 2048,
-                    "type": "string",
-                },
-                "sort": {
-                    "description": "Only on Instagram. Order of the results.",
-                    "enum": [
-                        "newest",
-                        "popular",
-                    ],
-                    "type": "string",
-                },
-                "since": {
-                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
-                    "type": "string",
-                },
-                "until": {
-                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
-                    "type": "string",
-                },
-                "limit": {
-                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-                    "maximum": 30,
-                    "minimum": 1,
-                    "type": "integer",
-                },
-                "detail": {
-                    "default": "concise",
-                    "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-                    "enum": [
-                        "concise",
-                        "full",
-                    ],
-                    "type": "string",
-                },
-                "max_age": {
-                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-                    "minimum": 0,
-                    "type": "integer",
-                },
-                "max_credits": {
-                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-                    "minimum": 1,
-                    "type": "integer",
-                },
-                "cursor": {
-                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
-                    "type": "string",
-                },
-            },
-            "required": [
-                "url",
             ],
             "additionalProperties": False,
         },
@@ -2757,6 +2759,66 @@ TOOL_DATA: List[Dict[str, Any]] = [
             },
             "required": [
                 "handle",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
+    },
+    {
+        "name": "list_place_photos",
+        "title": "Place photos",
+        "description": "The place photos, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional: a link names its platform. Needed only for a bare ID.",
+                    "enum": [
+                        "googlemaps",
+                    ],
+                    "type": "string",
+                },
+                "url": {
+                    "description": "A Google Maps place link (google.com/maps/place/…, maps.app.goo.gl/… share links, maps.google.com/?cid=…, g.page/…), or the place's ID: a…",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 10,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 10,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "url",
             ],
             "additionalProperties": False,
         },

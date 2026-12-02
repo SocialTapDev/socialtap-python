@@ -23,16 +23,16 @@ class SocialTap(SyncCore):
     Instagram and TikTok; issues on GitHub; jobs on Hacker News and LinkedIn; livestreams on TikTok, Twitch and X;
     offers on Amazon; places on Facebook, Google Maps and Instagram; playlists on Amazon, Apple Music, Cosmos,
     Instagram, Pinterest, Spotify, TikTok, X and YouTube; podcasts on Spotify; posts on Amazon, Apple Music,
-    Bluesky, Cosmos, Facebook, Fandom, Hacker News, Instagram, Kick, Kwai, LinkedIn, Pinterest, Reddit, Rumble,
-    Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; products on
-    Amazon, Facebook and TikTok Shop; profiles on Amazon, Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google,
-    Hacker News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar, Pinterest, Reddit, Rumble,
-    Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; readmes on
-    GitHub; relationships on X; releases on GitHub; repositories on GitHub; reviews on Amazon, Google Maps and
-    TikTok Shop; sounds on Instagram and TikTok; suggestions on Google, Instagram, TikTok and YouTube; topics on
-    Instagram and Pinterest; transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, TikTok, Twitch, X
-    and YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web results on
-    Facebook, Instagram, LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
+    Bluesky, Cosmos, Facebook, Fandom, Google Maps, Hacker News, Instagram, Kick, Kwai, LinkedIn, Pinterest,
+    Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube;
+    products on Amazon, Facebook and TikTok Shop; profiles on Amazon, Apple Music, Bluesky, Cosmos, Facebook,
+    GitHub, Google, Hacker News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar, Pinterest,
+    Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube;
+    readmes on GitHub; relationships on X; releases on GitHub; repositories on GitHub; reviews on Amazon, Google
+    Maps and TikTok Shop; sounds on Instagram and TikTok; suggestions on Google, Instagram, TikTok and YouTube;
+    topics on Instagram and Pinterest; transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, TikTok,
+    Twitch, X and YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web
+    results on Facebook, Instagram, LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
 
     Args:
         api_key: API key (default: the SOCIALTAP_API_KEY environment variable).
@@ -214,16 +214,16 @@ class AsyncSocialTap(AsyncCore):
     Instagram and TikTok; issues on GitHub; jobs on Hacker News and LinkedIn; livestreams on TikTok, Twitch and X;
     offers on Amazon; places on Facebook, Google Maps and Instagram; playlists on Amazon, Apple Music, Cosmos,
     Instagram, Pinterest, Spotify, TikTok, X and YouTube; podcasts on Spotify; posts on Amazon, Apple Music,
-    Bluesky, Cosmos, Facebook, Fandom, Hacker News, Instagram, Kick, Kwai, LinkedIn, Pinterest, Reddit, Rumble,
-    Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; products on
-    Amazon, Facebook and TikTok Shop; profiles on Amazon, Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google,
-    Hacker News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar, Pinterest, Reddit, Rumble,
-    Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube; readmes on
-    GitHub; relationships on X; releases on GitHub; repositories on GitHub; reviews on Amazon, Google Maps and
-    TikTok Shop; sounds on Instagram and TikTok; suggestions on Google, Instagram, TikTok and YouTube; topics on
-    Instagram and Pinterest; transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, TikTok, Twitch, X
-    and YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web results on
-    Facebook, Instagram, LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
+    Bluesky, Cosmos, Facebook, Fandom, Google Maps, Hacker News, Instagram, Kick, Kwai, LinkedIn, Pinterest,
+    Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube;
+    products on Amazon, Facebook and TikTok Shop; profiles on Amazon, Apple Music, Bluesky, Cosmos, Facebook,
+    GitHub, Google, Hacker News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar, Pinterest,
+    Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube;
+    readmes on GitHub; relationships on X; releases on GitHub; repositories on GitHub; reviews on Amazon, Google
+    Maps and TikTok Shop; sounds on Instagram and TikTok; suggestions on Google, Instagram, TikTok and YouTube;
+    topics on Instagram and Pinterest; transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, TikTok,
+    Twitch, X and YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web
+    results on Facebook, Instagram, LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
 
     Args:
         api_key: API key (default: the SOCIALTAP_API_KEY environment variable).
