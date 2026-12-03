@@ -2,10 +2,14 @@
 
 # SocialTap for Python
 
+[![PyPI](https://img.shields.io/pypi/v/socialtap)](https://pypi.org/project/socialtap/)
+
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.678.62). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.678.63). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-python). Source: https://github.com/SocialTapDev/socialtap-python.
+
+Every account starts with 100 free credits: [create an account](https://socialtap.dev/signup/?ref=gh-socialtap-python).
 
 ## Install
 
@@ -41,7 +45,7 @@ asyncio.run(main())
 ## Authenticate
 
 The client reads your API key from `SOCIALTAP_API_KEY`, or takes it as an option. Requests send it in the
-`x-api-key` header. Get a key at https://socialtap.dev/signup/?ref=sdk: every account starts with 100 free credits.
+`x-api-key` header. Get a key at [socialtap.dev/signup/](https://socialtap.dev/signup/?ref=gh-socialtap-python).
 
 ## First call
 
