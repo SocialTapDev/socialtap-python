@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.673.60). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.677.60). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-python.
 
 ## Install
 
@@ -208,10 +208,13 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `google.search_ads` | `client.google.search_ads.list()` | 1 credit |
 | `google.search_advertisers` | `client.google.search_advertisers.list()` | 1 credit |
 | `google.search_suggestions` | `client.google.search_suggestions.list()` | 1 credit |
+| `googlemaps.contributor` | `client.googlemaps.contributor.get()` | 1 credit |
+| `googlemaps.contributor_reviews` | `client.googlemaps.contributor_reviews.list()` | 1 credit |
 | `googlemaps.place` | `client.googlemaps.place.get()` | 1 credit |
 | `googlemaps.place_photos` | `client.googlemaps.place_photos.list()` | 1 credit |
 | `googlemaps.place_posts` | `client.googlemaps.place_posts.list()` | 1 credit |
 | `googlemaps.place_reviews` | `client.googlemaps.place_reviews.list()` | 1 credit |
+| `googlemaps.post` | `client.googlemaps.post.get()` | 1 credit |
 | `googlemaps.search_places` | `client.googlemaps.search_places.list()` | 1 credit |
 | `hackernews.comment` | `client.hackernews.comment.get()` | 1 credit |
 | `hackernews.comments` | `client.hackernews.comments.list()` | 1 credit |
@@ -731,6 +734,7 @@ print(r.is_error, r.output)
 | `list_products` | Products of a profile |
 | `list_profile_groups` | Profile groups |
 | `list_profile_pull_requests` | Profile pull requests |
+| `list_profile_reviews` | Profile reviews |
 | `list_releases` | Releases of a repository |
 | `list_repositories` | Repositories of a profile |
 | `list_schedule` | Schedule of a profile |

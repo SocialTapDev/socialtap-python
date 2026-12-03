@@ -100,6 +100,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "cosmos",
                         "facebook",
                         "fandom",
+                        "googlemaps",
                         "hackernews",
                         "instagram",
                         "kick",
@@ -296,7 +297,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "get_profile",
         "title": "Profile by handle",
-        "description": "Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and post counts. Pass handle: a profile link, @handle, username or ID. Price per successful call: Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google, Hacker News, Instagram, Komi, Kwai, Lnk.Bio, Linkme, Linktree, Pillar, Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X, YouTube: 1 credit. LinkedIn: 1 credit (public page or web search) or 5 credits (data partner).",
+        "description": "Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and post counts. Pass handle: a profile link, @handle, username or ID. Price per successful call: Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google, Google Maps, Hacker News, Instagram, Komi, Kwai, Lnk.Bio, Linkme, Linktree, Pillar, Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X, YouTube: 1 credit. LinkedIn: 1 credit (public page or web search) or 5 credits (data partner).",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -309,6 +310,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "facebook",
                         "github",
                         "google",
+                        "googlemaps",
                         "hackernews",
                         "instagram",
                         "komi",
@@ -7889,6 +7891,78 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "handle",
+            ],
+            "additionalProperties": False,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
+    },
+    {
+        "name": "list_profile_reviews",
+        "title": "Profile reviews",
+        "description": "The profile reviews, a page per call: public reviews of products and places: star rating, text, photos and reviewer, plus the variant bought, the verified purchase mark and the owner's replies. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+                    "enum": [
+                        "googlemaps",
+                    ],
+                    "type": "string",
+                },
+                "handle": {
+                    "description": "A Google Maps contributor: their profile link (google.com/maps/contrib/<id>, with /reviews, /photos or a map after it, on any Google country domain)…",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "lang": {
+                    "description": "Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 10,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 10,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
                     "enum": [
                         "concise",
                         "full",

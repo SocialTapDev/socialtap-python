@@ -26,13 +26,13 @@ class SocialTap(SyncCore):
     Bluesky, Cosmos, Facebook, Fandom, Google Maps, Hacker News, Instagram, Kick, Kwai, LinkedIn, Pinterest,
     Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube;
     products on Amazon, Facebook and TikTok Shop; profiles on Amazon, Apple Music, Bluesky, Cosmos, Facebook,
-    GitHub, Google, Hacker News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar, Pinterest,
-    Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube;
-    readmes on GitHub; relationships on X; releases on GitHub; repositories on GitHub; reviews on Amazon, Google
-    Maps and TikTok Shop; sounds on Instagram and TikTok; suggestions on Google, Instagram, TikTok and YouTube;
-    topics on Instagram and Pinterest; transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, TikTok,
-    Twitch, X and YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web
-    results on Facebook, Instagram, LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
+    GitHub, Google, Google Maps, Hacker News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar,
+    Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X
+    and YouTube; readmes on GitHub; relationships on X; releases on GitHub; repositories on GitHub; reviews on
+    Amazon, Google Maps and TikTok Shop; sounds on Instagram and TikTok; suggestions on Google, Instagram, TikTok
+    and YouTube; topics on Instagram and Pinterest; transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit,
+    Rumble, TikTok, Twitch, X and YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on
+    Pinterest; web results on Facebook, Instagram, LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
 
     Args:
         api_key: API key (default: the SOCIALTAP_API_KEY environment variable).
@@ -217,13 +217,13 @@ class AsyncSocialTap(AsyncCore):
     Bluesky, Cosmos, Facebook, Fandom, Google Maps, Hacker News, Instagram, Kick, Kwai, LinkedIn, Pinterest,
     Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube;
     products on Amazon, Facebook and TikTok Shop; profiles on Amazon, Apple Music, Bluesky, Cosmos, Facebook,
-    GitHub, Google, Hacker News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar, Pinterest,
-    Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X and YouTube;
-    readmes on GitHub; relationships on X; releases on GitHub; repositories on GitHub; reviews on Amazon, Google
-    Maps and TikTok Shop; sounds on Instagram and TikTok; suggestions on Google, Instagram, TikTok and YouTube;
-    topics on Instagram and Pinterest; transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, TikTok,
-    Twitch, X and YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web
-    results on Facebook, Instagram, LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
+    GitHub, Google, Google Maps, Hacker News, Instagram, Komi, Kwai, LinkedIn, Linkme, Linktree, Lnk.Bio, Pillar,
+    Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X
+    and YouTube; readmes on GitHub; relationships on X; releases on GitHub; repositories on GitHub; reviews on
+    Amazon, Google Maps and TikTok Shop; sounds on Instagram and TikTok; suggestions on Google, Instagram, TikTok
+    and YouTube; topics on Instagram and Pinterest; transcripts on Facebook, Instagram, Kick, LinkedIn, Reddit,
+    Rumble, TikTok, Twitch, X and YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on
+    Pinterest; web results on Facebook, Instagram, LinkedIn, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
 
     Args:
         api_key: API key (default: the SOCIALTAP_API_KEY environment variable).
