@@ -10,6 +10,186 @@ from . import _parse as _p
 
 
 @dataclass(frozen=True)
+class BrandInput:
+
+    name: str
+    """The brand's name."""
+
+    aliases: List[str]
+    """Other ways it is written (product names, abbreviations)."""
+
+    handles: List[str]
+    """Its accounts' handles (@notionhq)."""
+
+    domains: List[str]
+    """Its websites' domains (notion.so)."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> BrandInput:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            name=_p.field(d, "name", _p.as_str),
+            aliases=_p.field(d, "aliases", lambda v: _p.array(v, _p.as_str)),
+            handles=_p.field(d, "handles", lambda v: _p.array(v, _p.as_str)),
+            domains=_p.field(d, "domains", lambda v: _p.array(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
+class CriterionResult:
+
+    question: str
+    """The caller's question, as given."""
+
+    value: bool
+    """The answer."""
+
+    probability: float
+    """How likely the answer is right, from 0 to 1."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> CriterionResult:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            question=_p.field(d, "question", _p.as_str),
+            value=_p.field(d, "value", _p.as_bool),
+            probability=_p.field(d, "probability", _p.as_float),
+        )
+
+
+@dataclass(frozen=True)
+class Entity:
+
+    name: str
+    """As written in the item."""
+
+    kind: str
+    """What it is. Known values: person, organization, product, place, event, work."""
+
+    probability: float
+    """How likely the kind is right, from 0 to 1."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> Entity:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            name=_p.field(d, "name", _p.as_str),
+            kind=_p.field(d, "kind", _p.as_str),
+            probability=_p.field(d, "probability", _p.as_float),
+        )
+
+
+@dataclass(frozen=True)
+class BrandMention:
+
+    brand: str
+    """The brand's name, as the caller gave it."""
+
+    is_mentioned: bool
+    """The item mentions this brand (not another thing of the same name)."""
+
+    sentiment: Optional[str]
+    """How the item speaks of it; null when it doesn't mention it. Known values: positive, negative, neutral."""
+
+    probability: float
+    """How likely is_mentioned and sentiment are right, from 0 to 1."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> BrandMention:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            brand=_p.field(d, "brand", _p.as_str),
+            is_mentioned=_p.field(d, "is_mentioned", _p.as_bool),
+            sentiment=_p.field(d, "sentiment", lambda v: _p.opt(v, _p.as_str)),
+            probability=_p.field(d, "probability", _p.as_float),
+        )
+
+
+@dataclass(frozen=True)
+class BrandSafetyLevel:
+
+    category: str
+    """The category. Known values: adult_explicit, arms_ammunition, crime, death_injury_conflict, online_piracy,
+    hate_speech, obscenity_profanity, drugs_alcohol_tobacco, spam_harmful, terrorism, sensitive_social_issues,
+    misinformation.
+    """
+
+    level: str
+    """Its risk: none, low, medium, high, or floor (never suitable for ads). Known values: none, low, medium, high,
+    floor.
+    """
+
+    probability: float
+    """How likely the level is right, from 0 to 1."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> BrandSafetyLevel:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            category=_p.field(d, "category", _p.as_str),
+            level=_p.field(d, "level", _p.as_str),
+            probability=_p.field(d, "probability", _p.as_float),
+        )
+
+
+@dataclass(frozen=True)
+class Aspect:
+
+    aspect: str
+    """What the review judges. Known values: quality, value, customer_service, delivery, ease_of_use, durability,
+    size_fit, food, cleanliness, atmosphere, wait_time, location.
+    """
+
+    sentiment: str
+    """How it judges it. Known values: positive, negative, mixed."""
+
+    probability: float
+    """How likely the sentiment is right, from 0 to 1."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> Aspect:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            aspect=_p.field(d, "aspect", _p.as_str),
+            sentiment=_p.field(d, "sentiment", _p.as_str),
+            probability=_p.field(d, "probability", _p.as_float),
+        )
+
+
+@dataclass(frozen=True)
+class TranscriptSegment:
+
+    kind: str
+    """What the span is. Known values: sponsor, self_promotion, interaction, intro, outro."""
+
+    start_ms: int
+    """Where it starts, in milliseconds from the start."""
+
+    end_ms: int
+    """Where it ends, in milliseconds from the start."""
+
+    probability: float
+    """How likely the kind is right, from 0 to 1 (the span's least sure part)."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> TranscriptSegment:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            kind=_p.field(d, "kind", _p.as_str),
+            start_ms=_p.field(d, "start_ms", _p.as_int),
+            end_ms=_p.field(d, "end_ms", _p.as_int),
+            probability=_p.field(d, "probability", _p.as_float),
+        )
+
+
+@dataclass(frozen=True)
 class ProfileRef:
 
     id: Optional[str]
@@ -1410,6 +1590,99 @@ class AdPlatformSpecific:
 
 
 @dataclass(frozen=True)
+class AdAnalysis:
+
+    criteria: Optional[List[CriterionResult]]
+    """The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+    with its probability.
+    """
+
+    entities: Optional[List[Entity]]
+    """The people, organizations, products, places, events and works the item names, each with what it is and the
+    probability that is right.
+    """
+
+    format: Optional[str]
+    """The video's format: talking to camera, tutorial, product demo, unboxing, review, vlog, skit, meme, music or
+    dance, slideshow, screen recording, interview or podcast, news, gameplay, animation, a produced ad, or other.
+    Known values: talking_to_camera, tutorial, product_demo, unboxing, review, vlog, skit, meme, music_dance,
+    slideshow, screen_recording, interview_podcast, news, gameplay, animation, ad, other.
+    """
+
+    format_probability: Optional[float]
+    """How likely format is right, from 0 to 1."""
+
+    image_safety_labels: Optional[List[str]]
+    """What a moderator would flag in the item's images: sexual content, violence, self-harm, hate, harassment,
+    drugs, weapons, profanity or a scam; each that applies, with its probability. Known values: sexual, violence,
+    self_harm, hate, harassment, drugs, weapons, profanity, scam.
+    """
+
+    image_safety_labels_probability: Optional[Dict[str, float]]
+    """How likely each value of image_safety_labels is right, from 0 to 1, by value."""
+
+    labels: Optional[List[str]]
+    """Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+    with its probability.
+    """
+
+    labels_probability: Optional[Dict[str, float]]
+    """How likely each value of labels is right, from 0 to 1, by value."""
+
+    language: Optional[str]
+    """The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+    words; null when too short to tell.
+    """
+
+    near_duplicate_of: Optional[str]
+    """The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+    when the page holds none.
+    """
+
+    topics: Optional[List[str]]
+    """What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+    three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+    education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+    home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+    real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+    television, travel, video_gaming.
+    """
+
+    topics_probability: Optional[Dict[str, float]]
+    """How likely each value of topics is right, from 0 to 1, by value."""
+
+    video_safety_labels: Optional[List[str]]
+    """What a moderator would flag in the item's video (what it shows, writes and says): sexual content, violence,
+    self-harm, hate, harassment, drugs, weapons, profanity or a scam; each that applies, with its probability.
+    Known values: sexual, violence, self_harm, hate, harassment, drugs, weapons, profanity, scam.
+    """
+
+    video_safety_labels_probability: Optional[Dict[str, float]]
+    """How likely each value of video_safety_labels is right, from 0 to 1, by value."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> AdAnalysis:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            criteria=_p.field(d, "criteria", lambda v: _p.opt(v, lambda v: _p.array(v, CriterionResult.from_dict))),
+            entities=_p.field(d, "entities", lambda v: _p.opt(v, lambda v: _p.array(v, Entity.from_dict))),
+            format=_p.field(d, "format", lambda v: _p.opt(v, _p.as_str)),
+            format_probability=_p.field(d, "format_probability", lambda v: _p.opt(v, _p.as_float)),
+            image_safety_labels=_p.field(d, "image_safety_labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            image_safety_labels_probability=_p.field(d, "image_safety_labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            labels=_p.field(d, "labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            labels_probability=_p.field(d, "labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            language=_p.field(d, "language", lambda v: _p.opt(v, _p.as_str)),
+            near_duplicate_of=_p.field(d, "near_duplicate_of", lambda v: _p.opt(v, _p.as_str)),
+            topics=_p.field(d, "topics", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            topics_probability=_p.field(d, "topics_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            video_safety_labels=_p.field(d, "video_safety_labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            video_safety_labels_probability=_p.field(d, "video_safety_labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+        )
+
+
+@dataclass(frozen=True)
 class Ad:
     """Public ad library entries with their advertiser, creatives, run dates, placements and, where disclosed, reach
     and spend ranges.
@@ -1490,6 +1763,11 @@ class Ad:
     known.
     """
 
+    analysis: Optional[AdAnalysis]
+    """The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+    null when unknown, with an analysis_unavailable warning saying why.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> Ad:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -1516,6 +1794,7 @@ class Ad:
             platform_specific=_p.field(d, "platform_specific", AdPlatformSpecific.from_dict),
             approximate_fields=_p.field(d, "approximate_fields", lambda v: _p.array(v, _p.as_str)),
             unknown_fields=_p.field(d, "unknown_fields", lambda v: _p.array(v, _p.as_str)),
+            analysis=_p.field(d, "analysis", lambda v: _p.opt(v, AdAnalysis.from_dict)),
         )
 
 
@@ -3312,6 +3591,146 @@ class CommentPlatformSpecific:
 
 
 @dataclass(frozen=True)
+class CommentAnalysis:
+
+    attack_target: Optional[str]
+    """Whom the item attacks, if anyone: an individual, an identity group (by race, religion, gender, sexuality,
+    nationality or disability), an organization, another group, or none. Known values: none, individual,
+    identity_group, organization, other_group.
+    """
+
+    attack_target_probability: Optional[float]
+    """How likely attack_target is right, from 0 to 1."""
+
+    brand_mentions: Optional[List[BrandMention]]
+    """For each of the caller's brands (brand=Notion,Linear, or JSON with aliases, handles and domains): whether the
+    item mentions it, not something else of that name, and how it speaks of it.
+    """
+
+    brand_safety: Optional[List[BrandSafetyLevel]]
+    """The item's risk for an advertiser in each of the 12 categories of GARM's brand safety framework, every
+    category with its level (none, low, medium, high, floor) and the probability that is right.
+    """
+
+    buying_intent: Optional[float]
+    """How likely the author is looking to buy, hire or switch to a product or service (0 to 1); with about, one like
+    the caller's.
+    """
+
+    comment_kind: Optional[str]
+    """What kind of comment it is: a genuine reaction or question, a low-effort generic one, self-promotion, spam, or
+    a scam. Known values: genuine, low_effort, self_promotion, spam, scam.
+    """
+
+    comment_kind_probability: Optional[float]
+    """How likely comment_kind is right, from 0 to 1."""
+
+    criteria: Optional[List[CriterionResult]]
+    """The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+    with its probability.
+    """
+
+    entities: Optional[List[Entity]]
+    """The people, organizations, products, places, events and works the item names, each with what it is and the
+    probability that is right.
+    """
+
+    labels: Optional[List[str]]
+    """Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+    with its probability.
+    """
+
+    labels_probability: Optional[Dict[str, float]]
+    """How likely each value of labels is right, from 0 to 1, by value."""
+
+    language: Optional[str]
+    """The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+    words; null when too short to tell.
+    """
+
+    near_duplicate_of: Optional[str]
+    """The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+    when the page holds none.
+    """
+
+    relevance: Optional[float]
+    """How likely the item is about what the caller's about describes: the same need, problem or kind of product (0
+    to 1).
+    """
+
+    safety_labels: Optional[List[str]]
+    """What a moderator would flag in the item's words: sexual content, violence, self-harm, hate, harassment, drugs,
+    weapons, profanity or a scam; each that applies, with its probability. Known values: sexual, violence,
+    self_harm, hate, harassment, drugs, weapons, profanity, scam.
+    """
+
+    safety_labels_probability: Optional[Dict[str, float]]
+    """How likely each value of safety_labels is right, from 0 to 1, by value."""
+
+    sentiment: Optional[str]
+    """The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+    positive, negative, neutral, mixed.
+    """
+
+    sentiment_probability: Optional[float]
+    """How likely sentiment is right, from 0 to 1."""
+
+    themes: Optional[List[str]]
+    """What the item does: a pain point, a request for a fix or advice, money talk, an idea, praise, news or
+    self-promotion; each that applies, with its probability. Known values: pain_point, solution_request,
+    advice_request, money_talk, idea, praise, news, self_promotion.
+    """
+
+    themes_probability: Optional[Dict[str, float]]
+    """How likely each value of themes is right, from 0 to 1, by value."""
+
+    topics: Optional[List[str]]
+    """What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+    three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+    education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+    home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+    real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+    television, travel, video_gaming.
+    """
+
+    topics_probability: Optional[Dict[str, float]]
+    """How likely each value of topics is right, from 0 to 1, by value."""
+
+    toxicity: Optional[float]
+    """How likely the item is rude, insulting, harassing, hateful, threatening or profane toward someone (0 to 1)."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> CommentAnalysis:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            attack_target=_p.field(d, "attack_target", lambda v: _p.opt(v, _p.as_str)),
+            attack_target_probability=_p.field(d, "attack_target_probability", lambda v: _p.opt(v, _p.as_float)),
+            brand_mentions=_p.field(d, "brand_mentions", lambda v: _p.opt(v, lambda v: _p.array(v, BrandMention.from_dict))),
+            brand_safety=_p.field(d, "brand_safety", lambda v: _p.opt(v, lambda v: _p.array(v, BrandSafetyLevel.from_dict))),
+            buying_intent=_p.field(d, "buying_intent", lambda v: _p.opt(v, _p.as_float)),
+            comment_kind=_p.field(d, "comment_kind", lambda v: _p.opt(v, _p.as_str)),
+            comment_kind_probability=_p.field(d, "comment_kind_probability", lambda v: _p.opt(v, _p.as_float)),
+            criteria=_p.field(d, "criteria", lambda v: _p.opt(v, lambda v: _p.array(v, CriterionResult.from_dict))),
+            entities=_p.field(d, "entities", lambda v: _p.opt(v, lambda v: _p.array(v, Entity.from_dict))),
+            labels=_p.field(d, "labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            labels_probability=_p.field(d, "labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            language=_p.field(d, "language", lambda v: _p.opt(v, _p.as_str)),
+            near_duplicate_of=_p.field(d, "near_duplicate_of", lambda v: _p.opt(v, _p.as_str)),
+            relevance=_p.field(d, "relevance", lambda v: _p.opt(v, _p.as_float)),
+            safety_labels=_p.field(d, "safety_labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            safety_labels_probability=_p.field(d, "safety_labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            sentiment=_p.field(d, "sentiment", lambda v: _p.opt(v, _p.as_str)),
+            sentiment_probability=_p.field(d, "sentiment_probability", lambda v: _p.opt(v, _p.as_float)),
+            themes=_p.field(d, "themes", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            themes_probability=_p.field(d, "themes_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            topics=_p.field(d, "topics", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            topics_probability=_p.field(d, "topics_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            toxicity=_p.field(d, "toxicity", lambda v: _p.opt(v, _p.as_float)),
+        )
+
+
+@dataclass(frozen=True)
 class Comment:
     """Public comments and replies with their author, text, place in the thread, and like and reply counts."""
 
@@ -3376,6 +3795,11 @@ class Comment:
     known.
     """
 
+    analysis: Optional[CommentAnalysis]
+    """The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+    null when unknown, with an analysis_unavailable warning saying why.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> Comment:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -3398,6 +3822,7 @@ class Comment:
             platform_specific=_p.field(d, "platform_specific", CommentPlatformSpecific.from_dict),
             approximate_fields=_p.field(d, "approximate_fields", lambda v: _p.array(v, _p.as_str)),
             unknown_fields=_p.field(d, "unknown_fields", lambda v: _p.array(v, _p.as_str)),
+            analysis=_p.field(d, "analysis", lambda v: _p.opt(v, CommentAnalysis.from_dict)),
         )
 
 
@@ -8481,6 +8906,88 @@ class ProfilePlatformSpecific:
 
 
 @dataclass(frozen=True)
+class ProfileAnalysis:
+
+    account_kind: Optional[str]
+    """Who runs the account: a creator, a brand, a local business, a media publisher, a public figure, an
+    organization, a fan or aggregator page, or a private person. Known values: creator, brand, local_business,
+    media_publisher, public_figure, organization, fan_or_aggregator, personal.
+    """
+
+    account_kind_probability: Optional[float]
+    """How likely account_kind is right, from 0 to 1."""
+
+    criteria: Optional[List[CriterionResult]]
+    """The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+    with its probability.
+    """
+
+    entities: Optional[List[Entity]]
+    """The people, organizations, products, places, events and works the item names, each with what it is and the
+    probability that is right.
+    """
+
+    labels: Optional[List[str]]
+    """Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+    with its probability.
+    """
+
+    labels_probability: Optional[Dict[str, float]]
+    """How likely each value of labels is right, from 0 to 1, by value."""
+
+    language: Optional[str]
+    """The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+    words; null when too short to tell.
+    """
+
+    near_duplicate_of: Optional[str]
+    """The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+    when the page holds none.
+    """
+
+    niches: Optional[List[str]]
+    """The content niches the account works in (beauty, fitness, food, gaming, tech, finance, …), each that applies,
+    with its probability. Known values: beauty, fashion, fitness, food, travel, gaming, tech, finance, education,
+    comedy, music, dance, parenting, pets, sports, lifestyle, art_design, automotive, home_diy, health_wellness,
+    news_politics, books.
+    """
+
+    niches_probability: Optional[Dict[str, float]]
+    """How likely each value of niches is right, from 0 to 1, by value."""
+
+    topics: Optional[List[str]]
+    """What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+    three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+    education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+    home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+    real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+    television, travel, video_gaming.
+    """
+
+    topics_probability: Optional[Dict[str, float]]
+    """How likely each value of topics is right, from 0 to 1, by value."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> ProfileAnalysis:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            account_kind=_p.field(d, "account_kind", lambda v: _p.opt(v, _p.as_str)),
+            account_kind_probability=_p.field(d, "account_kind_probability", lambda v: _p.opt(v, _p.as_float)),
+            criteria=_p.field(d, "criteria", lambda v: _p.opt(v, lambda v: _p.array(v, CriterionResult.from_dict))),
+            entities=_p.field(d, "entities", lambda v: _p.opt(v, lambda v: _p.array(v, Entity.from_dict))),
+            labels=_p.field(d, "labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            labels_probability=_p.field(d, "labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            language=_p.field(d, "language", lambda v: _p.opt(v, _p.as_str)),
+            near_duplicate_of=_p.field(d, "near_duplicate_of", lambda v: _p.opt(v, _p.as_str)),
+            niches=_p.field(d, "niches", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            niches_probability=_p.field(d, "niches_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            topics=_p.field(d, "topics", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            topics_probability=_p.field(d, "topics_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+        )
+
+
+@dataclass(frozen=True)
 class Profile:
     """Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and
     post counts.
@@ -8556,6 +9063,11 @@ class Profile:
     known.
     """
 
+    analysis: Optional[ProfileAnalysis]
+    """The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+    null when unknown, with an analysis_unavailable warning saying why.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> Profile:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -8581,6 +9093,7 @@ class Profile:
             platform_specific=_p.field(d, "platform_specific", ProfilePlatformSpecific.from_dict),
             approximate_fields=_p.field(d, "approximate_fields", lambda v: _p.array(v, _p.as_str)),
             unknown_fields=_p.field(d, "unknown_fields", lambda v: _p.array(v, _p.as_str)),
+            analysis=_p.field(d, "analysis", lambda v: _p.opt(v, ProfileAnalysis.from_dict)),
         )
 
 
@@ -12270,6 +12783,203 @@ class PostPlatformSpecific:
 
 
 @dataclass(frozen=True)
+class PostAnalysis:
+
+    attack_target: Optional[str]
+    """Whom the item attacks, if anyone: an individual, an identity group (by race, religion, gender, sexuality,
+    nationality or disability), an organization, another group, or none. Known values: none, individual,
+    identity_group, organization, other_group.
+    """
+
+    attack_target_probability: Optional[float]
+    """How likely attack_target is right, from 0 to 1."""
+
+    brand_mentions: Optional[List[BrandMention]]
+    """For each of the caller's brands (brand=Notion,Linear, or JSON with aliases, handles and domains): whether the
+    item mentions it, not something else of that name, and how it speaks of it.
+    """
+
+    brand_safety: Optional[List[BrandSafetyLevel]]
+    """The item's risk for an advertiser in each of the 12 categories of GARM's brand safety framework, every
+    category with its level (none, low, medium, high, floor) and the probability that is right.
+    """
+
+    buying_intent: Optional[float]
+    """How likely the author is looking to buy, hire or switch to a product or service (0 to 1); with about, one like
+    the caller's.
+    """
+
+    criteria: Optional[List[CriterionResult]]
+    """The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+    with its probability.
+    """
+
+    disclosure: Optional[bool]
+    """Whether the item clearly discloses a commercial relationship (#ad, #sponsored, paid partnership, affiliate
+    link, gifted), with its probability; read with promotion_type, an undisclosed promotion.
+    """
+
+    disclosure_probability: Optional[float]
+    """How likely disclosure is right, from 0 to 1."""
+
+    entities: Optional[List[Entity]]
+    """The people, organizations, products, places, events and works the item names, each with what it is and the
+    probability that is right.
+    """
+
+    format: Optional[str]
+    """The video's format: talking to camera, tutorial, product demo, unboxing, review, vlog, skit, meme, music or
+    dance, slideshow, screen recording, interview or podcast, news, gameplay, animation, a produced ad, or other.
+    Known values: talking_to_camera, tutorial, product_demo, unboxing, review, vlog, skit, meme, music_dance,
+    slideshow, screen_recording, interview_podcast, news, gameplay, animation, ad, other.
+    """
+
+    format_probability: Optional[float]
+    """How likely format is right, from 0 to 1."""
+
+    image_safety_labels: Optional[List[str]]
+    """What a moderator would flag in the item's images: sexual content, violence, self-harm, hate, harassment,
+    drugs, weapons, profanity or a scam; each that applies, with its probability. Known values: sexual, violence,
+    self_harm, hate, harassment, drugs, weapons, profanity, scam.
+    """
+
+    image_safety_labels_probability: Optional[Dict[str, float]]
+    """How likely each value of image_safety_labels is right, from 0 to 1, by value."""
+
+    labels: Optional[List[str]]
+    """Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+    with its probability.
+    """
+
+    labels_probability: Optional[Dict[str, float]]
+    """How likely each value of labels is right, from 0 to 1, by value."""
+
+    language: Optional[str]
+    """The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+    words; null when too short to tell.
+    """
+
+    near_duplicate_of: Optional[str]
+    """The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+    when the page holds none.
+    """
+
+    outlier_score: Optional[float]
+    """The post's views divided by the median views of its creator's latest posts: 1 is typical, 5 is five times
+    their usual; null when views aren't shown. Fetches the creator's latest posts once per creator, charged as
+    that page.
+    """
+
+    promotion_type: Optional[str]
+    """What the item promotes, if anything: a paid partnership, affiliate links or codes, a gifted product, the
+    author's own business, or none. Known values: none, paid_partnership, affiliate, gifted, own_business.
+    """
+
+    promotion_type_probability: Optional[float]
+    """How likely promotion_type is right, from 0 to 1."""
+
+    relevance: Optional[float]
+    """How likely the item is about what the caller's about describes: the same need, problem or kind of product (0
+    to 1).
+    """
+
+    safety_labels: Optional[List[str]]
+    """What a moderator would flag in the item's words: sexual content, violence, self-harm, hate, harassment, drugs,
+    weapons, profanity or a scam; each that applies, with its probability. Known values: sexual, violence,
+    self_harm, hate, harassment, drugs, weapons, profanity, scam.
+    """
+
+    safety_labels_probability: Optional[Dict[str, float]]
+    """How likely each value of safety_labels is right, from 0 to 1, by value."""
+
+    sentiment: Optional[str]
+    """The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+    positive, negative, neutral, mixed.
+    """
+
+    sentiment_probability: Optional[float]
+    """How likely sentiment is right, from 0 to 1."""
+
+    themes: Optional[List[str]]
+    """What the item does: a pain point, a request for a fix or advice, money talk, an idea, praise, news or
+    self-promotion; each that applies, with its probability. Known values: pain_point, solution_request,
+    advice_request, money_talk, idea, praise, news, self_promotion.
+    """
+
+    themes_probability: Optional[Dict[str, float]]
+    """How likely each value of themes is right, from 0 to 1, by value."""
+
+    topics: Optional[List[str]]
+    """What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+    three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+    education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+    home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+    real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+    television, travel, video_gaming.
+    """
+
+    topics_probability: Optional[Dict[str, float]]
+    """How likely each value of topics is right, from 0 to 1, by value."""
+
+    toxicity: Optional[float]
+    """How likely the item is rude, insulting, harassing, hateful, threatening or profane toward someone (0 to 1)."""
+
+    video_brand_safety: Optional[List[BrandSafetyLevel]]
+    """The video's risk for an advertiser (what it shows, writes and says) in each of the 12 categories of GARM's
+    brand safety framework, every category with its level and the probability that is right.
+    """
+
+    video_safety_labels: Optional[List[str]]
+    """What a moderator would flag in the item's video (what it shows, writes and says): sexual content, violence,
+    self-harm, hate, harassment, drugs, weapons, profanity or a scam; each that applies, with its probability.
+    Known values: sexual, violence, self_harm, hate, harassment, drugs, weapons, profanity, scam.
+    """
+
+    video_safety_labels_probability: Optional[Dict[str, float]]
+    """How likely each value of video_safety_labels is right, from 0 to 1, by value."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> PostAnalysis:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            attack_target=_p.field(d, "attack_target", lambda v: _p.opt(v, _p.as_str)),
+            attack_target_probability=_p.field(d, "attack_target_probability", lambda v: _p.opt(v, _p.as_float)),
+            brand_mentions=_p.field(d, "brand_mentions", lambda v: _p.opt(v, lambda v: _p.array(v, BrandMention.from_dict))),
+            brand_safety=_p.field(d, "brand_safety", lambda v: _p.opt(v, lambda v: _p.array(v, BrandSafetyLevel.from_dict))),
+            buying_intent=_p.field(d, "buying_intent", lambda v: _p.opt(v, _p.as_float)),
+            criteria=_p.field(d, "criteria", lambda v: _p.opt(v, lambda v: _p.array(v, CriterionResult.from_dict))),
+            disclosure=_p.field(d, "disclosure", lambda v: _p.opt(v, _p.as_bool)),
+            disclosure_probability=_p.field(d, "disclosure_probability", lambda v: _p.opt(v, _p.as_float)),
+            entities=_p.field(d, "entities", lambda v: _p.opt(v, lambda v: _p.array(v, Entity.from_dict))),
+            format=_p.field(d, "format", lambda v: _p.opt(v, _p.as_str)),
+            format_probability=_p.field(d, "format_probability", lambda v: _p.opt(v, _p.as_float)),
+            image_safety_labels=_p.field(d, "image_safety_labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            image_safety_labels_probability=_p.field(d, "image_safety_labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            labels=_p.field(d, "labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            labels_probability=_p.field(d, "labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            language=_p.field(d, "language", lambda v: _p.opt(v, _p.as_str)),
+            near_duplicate_of=_p.field(d, "near_duplicate_of", lambda v: _p.opt(v, _p.as_str)),
+            outlier_score=_p.field(d, "outlier_score", lambda v: _p.opt(v, _p.as_float)),
+            promotion_type=_p.field(d, "promotion_type", lambda v: _p.opt(v, _p.as_str)),
+            promotion_type_probability=_p.field(d, "promotion_type_probability", lambda v: _p.opt(v, _p.as_float)),
+            relevance=_p.field(d, "relevance", lambda v: _p.opt(v, _p.as_float)),
+            safety_labels=_p.field(d, "safety_labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            safety_labels_probability=_p.field(d, "safety_labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            sentiment=_p.field(d, "sentiment", lambda v: _p.opt(v, _p.as_str)),
+            sentiment_probability=_p.field(d, "sentiment_probability", lambda v: _p.opt(v, _p.as_float)),
+            themes=_p.field(d, "themes", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            themes_probability=_p.field(d, "themes_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            topics=_p.field(d, "topics", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            topics_probability=_p.field(d, "topics_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            toxicity=_p.field(d, "toxicity", lambda v: _p.opt(v, _p.as_float)),
+            video_brand_safety=_p.field(d, "video_brand_safety", lambda v: _p.opt(v, lambda v: _p.array(v, BrandSafetyLevel.from_dict))),
+            video_safety_labels=_p.field(d, "video_safety_labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            video_safety_labels_probability=_p.field(d, "video_safety_labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+        )
+
+
+@dataclass(frozen=True)
 class Post:
     """Public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and
     views, likes and comments.
@@ -12370,6 +13080,11 @@ class Post:
     known.
     """
 
+    analysis: Optional[PostAnalysis]
+    """The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+    null when unknown, with an analysis_unavailable warning saying why.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> Post:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -12401,6 +13116,7 @@ class Post:
             platform_specific=_p.field(d, "platform_specific", PostPlatformSpecific.from_dict),
             approximate_fields=_p.field(d, "approximate_fields", lambda v: _p.array(v, _p.as_str)),
             unknown_fields=_p.field(d, "unknown_fields", lambda v: _p.array(v, _p.as_str)),
+            analysis=_p.field(d, "analysis", lambda v: _p.opt(v, PostAnalysis.from_dict)),
         )
 
 
@@ -13267,6 +13983,75 @@ class IssuePlatformSpecific:
 
 
 @dataclass(frozen=True)
+class IssueAnalysis:
+
+    criteria: Optional[List[CriterionResult]]
+    """The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+    with its probability.
+    """
+
+    entities: Optional[List[Entity]]
+    """The people, organizations, products, places, events and works the item names, each with what it is and the
+    probability that is right.
+    """
+
+    labels: Optional[List[str]]
+    """Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+    with its probability.
+    """
+
+    labels_probability: Optional[Dict[str, float]]
+    """How likely each value of labels is right, from 0 to 1, by value."""
+
+    language: Optional[str]
+    """The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+    words; null when too short to tell.
+    """
+
+    near_duplicate_of: Optional[str]
+    """The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+    when the page holds none.
+    """
+
+    sentiment: Optional[str]
+    """The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+    positive, negative, neutral, mixed.
+    """
+
+    sentiment_probability: Optional[float]
+    """How likely sentiment is right, from 0 to 1."""
+
+    topics: Optional[List[str]]
+    """What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+    three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+    education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+    home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+    real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+    television, travel, video_gaming.
+    """
+
+    topics_probability: Optional[Dict[str, float]]
+    """How likely each value of topics is right, from 0 to 1, by value."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> IssueAnalysis:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            criteria=_p.field(d, "criteria", lambda v: _p.opt(v, lambda v: _p.array(v, CriterionResult.from_dict))),
+            entities=_p.field(d, "entities", lambda v: _p.opt(v, lambda v: _p.array(v, Entity.from_dict))),
+            labels=_p.field(d, "labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            labels_probability=_p.field(d, "labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            language=_p.field(d, "language", lambda v: _p.opt(v, _p.as_str)),
+            near_duplicate_of=_p.field(d, "near_duplicate_of", lambda v: _p.opt(v, _p.as_str)),
+            sentiment=_p.field(d, "sentiment", lambda v: _p.opt(v, _p.as_str)),
+            sentiment_probability=_p.field(d, "sentiment_probability", lambda v: _p.opt(v, _p.as_float)),
+            topics=_p.field(d, "topics", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            topics_probability=_p.field(d, "topics_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+        )
+
+
+@dataclass(frozen=True)
 class Issue:
     """Issues and pull requests with state, labels, author, assignees and comment counts, and for pull requests the
     branches, merge time and lines changed.
@@ -13382,6 +14167,11 @@ class Issue:
     known.
     """
 
+    analysis: Optional[IssueAnalysis]
+    """The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+    null when unknown, with an analysis_unavailable warning saying why.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> Issue:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -13416,6 +14206,7 @@ class Issue:
             platform_specific=_p.field(d, "platform_specific", IssuePlatformSpecific.from_dict),
             approximate_fields=_p.field(d, "approximate_fields", lambda v: _p.array(v, _p.as_str)),
             unknown_fields=_p.field(d, "unknown_fields", lambda v: _p.array(v, _p.as_str)),
+            analysis=_p.field(d, "analysis", lambda v: _p.opt(v, IssueAnalysis.from_dict)),
         )
 
 
@@ -14662,6 +15453,30 @@ class PlacePlatformSpecific:
 
 
 @dataclass(frozen=True)
+class PlaceAnalysis:
+
+    owner_response_rate: Optional[float]
+    """The share of the place's newest reviews its owner replied to, from 0 to 1 (the newest page of reviews the
+    platform shows anyone); null without reviews. Fetches that page, charged as it.
+    """
+
+    rating_trend: Optional[float]
+    """The average rating of the place's newest reviews minus its overall rating, in stars: -0.8 means recent
+    reviewers rate it 0.8 stars below its average; null without both. Fetches the newest page of reviews, charged
+    as it.
+    """
+
+    @classmethod
+    def from_dict(cls, data: Any) -> PlaceAnalysis:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            owner_response_rate=_p.field(d, "owner_response_rate", lambda v: _p.opt(v, _p.as_float)),
+            rating_trend=_p.field(d, "rating_trend", lambda v: _p.opt(v, _p.as_float)),
+        )
+
+
+@dataclass(frozen=True)
 class Place:
     """Places on a map or tagged in posts (venues, landmarks, areas), with their address, coordinates, rating,
     opening hours and post count.
@@ -14778,6 +15593,11 @@ class Place:
     known.
     """
 
+    analysis: Optional[PlaceAnalysis]
+    """The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+    null when unknown, with an analysis_unavailable warning saying why.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> Place:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -14812,6 +15632,7 @@ class Place:
             platform_specific=_p.field(d, "platform_specific", PlacePlatformSpecific.from_dict),
             approximate_fields=_p.field(d, "approximate_fields", lambda v: _p.array(v, _p.as_str)),
             unknown_fields=_p.field(d, "unknown_fields", lambda v: _p.array(v, _p.as_str)),
+            analysis=_p.field(d, "analysis", lambda v: _p.opt(v, PlaceAnalysis.from_dict)),
         )
 
 
@@ -16645,6 +17466,24 @@ class RepositoryPlatformSpecific:
 
 
 @dataclass(frozen=True)
+class RepositoryAnalysis:
+
+    maintenance_status: Optional[str]
+    """Whether the repository is archived, active (pushed to within 30 days), maintained (within 6 months), stale (6
+    months to 2 years) or abandoned (over 2 years); null when the platform shows neither. Known values: archived,
+    active, maintained, stale, abandoned.
+    """
+
+    @classmethod
+    def from_dict(cls, data: Any) -> RepositoryAnalysis:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            maintenance_status=_p.field(d, "maintenance_status", lambda v: _p.opt(v, _p.as_str)),
+        )
+
+
+@dataclass(frozen=True)
 class Repository:
     """Code repositories with their owner, description, language, topics, license, stars, forks, watchers, open
     issues and when they were last pushed to.
@@ -16753,6 +17592,11 @@ class Repository:
     is known.
     """
 
+    analysis: Optional[RepositoryAnalysis]
+    """The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+    null when unknown, with an analysis_unavailable warning saying why.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> Repository:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -16783,6 +17627,7 @@ class Repository:
             platform_specific=_p.field(d, "platform_specific", RepositoryPlatformSpecific.from_dict),
             approximate_fields=_p.field(d, "approximate_fields", lambda v: _p.array(v, _p.as_str)),
             unknown_fields=_p.field(d, "unknown_fields", lambda v: _p.array(v, _p.as_str)),
+            analysis=_p.field(d, "analysis", lambda v: _p.opt(v, RepositoryAnalysis.from_dict)),
         )
 
 
@@ -16962,6 +17807,105 @@ class ReviewPlatformSpecific:
 
 
 @dataclass(frozen=True)
+class ReviewAnalysis:
+
+    aspects: Optional[List[Aspect]]
+    """The aspects a review judges (quality, value, customer service, delivery, food, cleanliness, …), each with its
+    sentiment and the probability that is right.
+    """
+
+    authenticity_risk: Optional[float]
+    """How likely the review is fake, paid or incentivized rather than a customer's own experience (0 to 1): generic
+    praise or attack with no specifics, marketing language, a rating its words contradict, or a product received
+    free.
+    """
+
+    brand_mentions: Optional[List[BrandMention]]
+    """For each of the caller's brands (brand=Notion,Linear, or JSON with aliases, handles and domains): whether the
+    item mentions it, not something else of that name, and how it speaks of it.
+    """
+
+    criteria: Optional[List[CriterionResult]]
+    """The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+    with its probability.
+    """
+
+    entities: Optional[List[Entity]]
+    """The people, organizations, products, places, events and works the item names, each with what it is and the
+    probability that is right.
+    """
+
+    image_safety_labels: Optional[List[str]]
+    """What a moderator would flag in the item's images: sexual content, violence, self-harm, hate, harassment,
+    drugs, weapons, profanity or a scam; each that applies, with its probability. Known values: sexual, violence,
+    self_harm, hate, harassment, drugs, weapons, profanity, scam.
+    """
+
+    image_safety_labels_probability: Optional[Dict[str, float]]
+    """How likely each value of image_safety_labels is right, from 0 to 1, by value."""
+
+    labels: Optional[List[str]]
+    """Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+    with its probability.
+    """
+
+    labels_probability: Optional[Dict[str, float]]
+    """How likely each value of labels is right, from 0 to 1, by value."""
+
+    language: Optional[str]
+    """The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+    words; null when too short to tell.
+    """
+
+    near_duplicate_of: Optional[str]
+    """The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+    when the page holds none.
+    """
+
+    sentiment: Optional[str]
+    """The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+    positive, negative, neutral, mixed.
+    """
+
+    sentiment_probability: Optional[float]
+    """How likely sentiment is right, from 0 to 1."""
+
+    topics: Optional[List[str]]
+    """What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+    three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+    education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+    home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+    real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+    television, travel, video_gaming.
+    """
+
+    topics_probability: Optional[Dict[str, float]]
+    """How likely each value of topics is right, from 0 to 1, by value."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> ReviewAnalysis:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            aspects=_p.field(d, "aspects", lambda v: _p.opt(v, lambda v: _p.array(v, Aspect.from_dict))),
+            authenticity_risk=_p.field(d, "authenticity_risk", lambda v: _p.opt(v, _p.as_float)),
+            brand_mentions=_p.field(d, "brand_mentions", lambda v: _p.opt(v, lambda v: _p.array(v, BrandMention.from_dict))),
+            criteria=_p.field(d, "criteria", lambda v: _p.opt(v, lambda v: _p.array(v, CriterionResult.from_dict))),
+            entities=_p.field(d, "entities", lambda v: _p.opt(v, lambda v: _p.array(v, Entity.from_dict))),
+            image_safety_labels=_p.field(d, "image_safety_labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            image_safety_labels_probability=_p.field(d, "image_safety_labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            labels=_p.field(d, "labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            labels_probability=_p.field(d, "labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            language=_p.field(d, "language", lambda v: _p.opt(v, _p.as_str)),
+            near_duplicate_of=_p.field(d, "near_duplicate_of", lambda v: _p.opt(v, _p.as_str)),
+            sentiment=_p.field(d, "sentiment", lambda v: _p.opt(v, _p.as_str)),
+            sentiment_probability=_p.field(d, "sentiment_probability", lambda v: _p.opt(v, _p.as_float)),
+            topics=_p.field(d, "topics", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            topics_probability=_p.field(d, "topics_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+        )
+
+
+@dataclass(frozen=True)
 class Review:
     """Public reviews of products and places: star rating, text, photos and reviewer, plus the variant bought, the
     verified purchase mark and the owner's replies.
@@ -17047,6 +17991,11 @@ class Review:
     every list is known.
     """
 
+    analysis: Optional[ReviewAnalysis]
+    """The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+    null when unknown, with an analysis_unavailable warning saying why.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> Review:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -17074,6 +18023,7 @@ class Review:
             platform_specific=_p.field(d, "platform_specific", ReviewPlatformSpecific.from_dict),
             approximate_fields=_p.field(d, "approximate_fields", lambda v: _p.array(v, _p.as_str)),
             unknown_fields=_p.field(d, "unknown_fields", lambda v: _p.array(v, _p.as_str)),
+            analysis=_p.field(d, "analysis", lambda v: _p.opt(v, ReviewAnalysis.from_dict)),
         )
 
 
@@ -17884,6 +18834,113 @@ class TranscriptPlatformSpecific:
 
 
 @dataclass(frozen=True)
+class TranscriptAnalysis:
+
+    brand_mentions: Optional[List[BrandMention]]
+    """For each of the caller's brands (brand=Notion,Linear, or JSON with aliases, handles and domains): whether the
+    item mentions it, not something else of that name, and how it speaks of it.
+    """
+
+    brand_safety: Optional[List[BrandSafetyLevel]]
+    """The item's risk for an advertiser in each of the 12 categories of GARM's brand safety framework, every
+    category with its level (none, low, medium, high, floor) and the probability that is right.
+    """
+
+    criteria: Optional[List[CriterionResult]]
+    """The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+    with its probability.
+    """
+
+    disclosure: Optional[bool]
+    """Whether the item clearly discloses a commercial relationship (#ad, #sponsored, paid partnership, affiliate
+    link, gifted), with its probability; read with promotion_type, an undisclosed promotion.
+    """
+
+    disclosure_probability: Optional[float]
+    """How likely disclosure is right, from 0 to 1."""
+
+    entities: Optional[List[Entity]]
+    """The people, organizations, products, places, events and works the item names, each with what it is and the
+    probability that is right.
+    """
+
+    labels: Optional[List[str]]
+    """Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+    with its probability.
+    """
+
+    labels_probability: Optional[Dict[str, float]]
+    """How likely each value of labels is right, from 0 to 1, by value."""
+
+    language: Optional[str]
+    """The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+    words; null when too short to tell.
+    """
+
+    near_duplicate_of: Optional[str]
+    """The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+    when the page holds none.
+    """
+
+    promotion_type: Optional[str]
+    """What the item promotes, if anything: a paid partnership, affiliate links or codes, a gifted product, the
+    author's own business, or none. Known values: none, paid_partnership, affiliate, gifted, own_business.
+    """
+
+    promotion_type_probability: Optional[float]
+    """How likely promotion_type is right, from 0 to 1."""
+
+    segments: Optional[List[TranscriptSegment]]
+    """The spans of a transcript that aren't the video's own content: sponsor reads, self-promotion, reminders to
+    like and subscribe, intros and outros, each with its start and end and its probability.
+    """
+
+    sentiment: Optional[str]
+    """The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+    positive, negative, neutral, mixed.
+    """
+
+    sentiment_probability: Optional[float]
+    """How likely sentiment is right, from 0 to 1."""
+
+    topics: Optional[List[str]]
+    """What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+    three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+    education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+    home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+    real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+    television, travel, video_gaming.
+    """
+
+    topics_probability: Optional[Dict[str, float]]
+    """How likely each value of topics is right, from 0 to 1, by value."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> TranscriptAnalysis:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            brand_mentions=_p.field(d, "brand_mentions", lambda v: _p.opt(v, lambda v: _p.array(v, BrandMention.from_dict))),
+            brand_safety=_p.field(d, "brand_safety", lambda v: _p.opt(v, lambda v: _p.array(v, BrandSafetyLevel.from_dict))),
+            criteria=_p.field(d, "criteria", lambda v: _p.opt(v, lambda v: _p.array(v, CriterionResult.from_dict))),
+            disclosure=_p.field(d, "disclosure", lambda v: _p.opt(v, _p.as_bool)),
+            disclosure_probability=_p.field(d, "disclosure_probability", lambda v: _p.opt(v, _p.as_float)),
+            entities=_p.field(d, "entities", lambda v: _p.opt(v, lambda v: _p.array(v, Entity.from_dict))),
+            labels=_p.field(d, "labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            labels_probability=_p.field(d, "labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            language=_p.field(d, "language", lambda v: _p.opt(v, _p.as_str)),
+            near_duplicate_of=_p.field(d, "near_duplicate_of", lambda v: _p.opt(v, _p.as_str)),
+            promotion_type=_p.field(d, "promotion_type", lambda v: _p.opt(v, _p.as_str)),
+            promotion_type_probability=_p.field(d, "promotion_type_probability", lambda v: _p.opt(v, _p.as_float)),
+            segments=_p.field(d, "segments", lambda v: _p.opt(v, lambda v: _p.array(v, TranscriptSegment.from_dict))),
+            sentiment=_p.field(d, "sentiment", lambda v: _p.opt(v, _p.as_str)),
+            sentiment_probability=_p.field(d, "sentiment_probability", lambda v: _p.opt(v, _p.as_float)),
+            topics=_p.field(d, "topics", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            topics_probability=_p.field(d, "topics_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+        )
+
+
+@dataclass(frozen=True)
 class Transcript:
     """Timed transcripts of public videos: the platform's caption track, or speech-to-text on the audio when there is
     none.
@@ -17924,6 +18981,11 @@ class Transcript:
     platform_specific: TranscriptPlatformSpecific
     """Fields only this platform has, under its ID (platform_specific.<platform>); each null when unknown."""
 
+    analysis: Optional[TranscriptAnalysis]
+    """The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+    null when unknown, with an analysis_unavailable warning saying why.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> Transcript:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -17940,6 +19002,7 @@ class Transcript:
             segments=_p.field(d, "segments", lambda v: _p.array(v, Segment.from_dict)),
             text=_p.field(d, "text", _p.as_str),
             platform_specific=_p.field(d, "platform_specific", TranscriptPlatformSpecific.from_dict),
+            analysis=_p.field(d, "analysis", lambda v: _p.opt(v, TranscriptAnalysis.from_dict)),
         )
 
 
@@ -18863,6 +19926,87 @@ class WebResultPlatformSpecific:
 
 
 @dataclass(frozen=True)
+class WebResultAnalysis:
+
+    brand_mentions: Optional[List[BrandMention]]
+    """For each of the caller's brands (brand=Notion,Linear, or JSON with aliases, handles and domains): whether the
+    item mentions it, not something else of that name, and how it speaks of it.
+    """
+
+    criteria: Optional[List[CriterionResult]]
+    """The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+    with its probability.
+    """
+
+    entities: Optional[List[Entity]]
+    """The people, organizations, products, places, events and works the item names, each with what it is and the
+    probability that is right.
+    """
+
+    labels: Optional[List[str]]
+    """Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+    with its probability.
+    """
+
+    labels_probability: Optional[Dict[str, float]]
+    """How likely each value of labels is right, from 0 to 1, by value."""
+
+    language: Optional[str]
+    """The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+    words; null when too short to tell.
+    """
+
+    near_duplicate_of: Optional[str]
+    """The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+    when the page holds none.
+    """
+
+    relevance: Optional[float]
+    """How likely the item is about what the caller's about describes: the same need, problem or kind of product (0
+    to 1).
+    """
+
+    sentiment: Optional[str]
+    """The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+    positive, negative, neutral, mixed.
+    """
+
+    sentiment_probability: Optional[float]
+    """How likely sentiment is right, from 0 to 1."""
+
+    topics: Optional[List[str]]
+    """What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+    three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+    education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+    home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+    real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+    television, travel, video_gaming.
+    """
+
+    topics_probability: Optional[Dict[str, float]]
+    """How likely each value of topics is right, from 0 to 1, by value."""
+
+    @classmethod
+    def from_dict(cls, data: Any) -> WebResultAnalysis:
+        """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
+        d = _p.obj(data)
+        return cls(
+            brand_mentions=_p.field(d, "brand_mentions", lambda v: _p.opt(v, lambda v: _p.array(v, BrandMention.from_dict))),
+            criteria=_p.field(d, "criteria", lambda v: _p.opt(v, lambda v: _p.array(v, CriterionResult.from_dict))),
+            entities=_p.field(d, "entities", lambda v: _p.opt(v, lambda v: _p.array(v, Entity.from_dict))),
+            labels=_p.field(d, "labels", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            labels_probability=_p.field(d, "labels_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+            language=_p.field(d, "language", lambda v: _p.opt(v, _p.as_str)),
+            near_duplicate_of=_p.field(d, "near_duplicate_of", lambda v: _p.opt(v, _p.as_str)),
+            relevance=_p.field(d, "relevance", lambda v: _p.opt(v, _p.as_float)),
+            sentiment=_p.field(d, "sentiment", lambda v: _p.opt(v, _p.as_str)),
+            sentiment_probability=_p.field(d, "sentiment_probability", lambda v: _p.opt(v, _p.as_float)),
+            topics=_p.field(d, "topics", lambda v: _p.opt(v, lambda v: _p.array(v, _p.as_str))),
+            topics_probability=_p.field(d, "topics_probability", lambda v: _p.opt(v, lambda v: _p.record(v, _p.as_float))),
+        )
+
+
+@dataclass(frozen=True)
 class WebResult:
     """Profiles, posts and other platform pages found through a web search engine: what the result shows and, on
     request, the platform's own record.
@@ -18949,6 +20093,11 @@ class WebResult:
     unknown_fields: List[str]
     """JSON paths of lists whose [] means unknown, not none; [] when every list is known (a result has none yet)."""
 
+    analysis: Optional[WebResultAnalysis]
+    """The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+    null when unknown, with an analysis_unavailable warning saying why.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> WebResult:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -18971,6 +20120,7 @@ class WebResult:
             platform_specific=_p.field(d, "platform_specific", WebResultPlatformSpecific.from_dict),
             approximate_fields=_p.field(d, "approximate_fields", lambda v: _p.array(v, _p.as_str)),
             unknown_fields=_p.field(d, "unknown_fields", lambda v: _p.array(v, _p.as_str)),
+            analysis=_p.field(d, "analysis", lambda v: _p.opt(v, WebResultAnalysis.from_dict)),
         )
 
 
@@ -22118,6 +23268,11 @@ class AmazonDealProductsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _AmazonDealProductsJobRequestRequired(TypedDict):
@@ -22176,6 +23331,11 @@ class AmazonOffersParams(_AmazonOffersParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _AmazonOffersJobRequestRequired(TypedDict):
@@ -22293,6 +23453,30 @@ class AmazonReviewsParams(_AmazonReviewsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
+    near_duplicate_of, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _AmazonReviewsJobRequestRequired(TypedDict):
@@ -22355,6 +23539,11 @@ class AmazonSearchProductsParams(_AmazonSearchProductsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _AmazonSearchProductsJobRequestRequired(TypedDict):
@@ -22407,6 +23596,20 @@ class AmazonSellerParams(_AmazonSellerParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _AmazonSellerJobRequestRequired(TypedDict):
@@ -22456,6 +23659,20 @@ class AmazonShopParams(_AmazonShopParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -22513,6 +23730,11 @@ class AmazonShopListsParams(_AmazonShopListsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _AmazonShopListsJobRequestRequired(TypedDict):
@@ -22573,6 +23795,33 @@ class AmazonShopPostsParams(_AmazonShopPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _AmazonShopPostsJobRequestRequired(TypedDict):
@@ -22637,6 +23886,11 @@ class AmazonTopProductsParams(_AmazonTopProductsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _AmazonTopProductsJobRequestRequired(TypedDict):
@@ -22748,6 +24002,20 @@ class AppleMusicArtistParams(_AppleMusicArtistParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _AppleMusicArtistJobRequestRequired(TypedDict):
@@ -22808,6 +24076,11 @@ class AppleMusicSearchAlbumsParams(_AppleMusicSearchAlbumsParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _AppleMusicSearchAlbumsJobRequestRequired(TypedDict):
@@ -22868,6 +24141,25 @@ class AppleMusicSearchArtistsParams(_AppleMusicSearchArtistsParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _AppleMusicSearchArtistsJobRequestRequired(TypedDict):
@@ -22933,6 +24225,11 @@ class AppleMusicSearchPlaylistsParams(_AppleMusicSearchPlaylistsParamsRequired, 
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _AppleMusicSearchPlaylistsJobRequestRequired(TypedDict):
@@ -22999,6 +24296,33 @@ class AppleMusicSearchTracksParams(_AppleMusicSearchTracksParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _AppleMusicSearchTracksJobRequestRequired(TypedDict):
@@ -23059,6 +24383,11 @@ class AppleMusicTopAlbumsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _AppleMusicTopAlbumsJobRequestRequired(TypedDict):
@@ -23112,6 +24441,11 @@ class AppleMusicTopPlaylistsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _AppleMusicTopPlaylistsJobRequestRequired(TypedDict):
@@ -23176,6 +24510,33 @@ class AppleMusicTopTracksParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _AppleMusicTopTracksJobRequestRequired(TypedDict):
@@ -23232,6 +24593,28 @@ class AppleMusicTrackParams(_AppleMusicTrackParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -23296,6 +24679,32 @@ class BlueskyCommentsParams(_BlueskyCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _BlueskyCommentsJobRequestRequired(TypedDict):
@@ -23340,6 +24749,28 @@ class BlueskyPostParams(_BlueskyPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -23406,6 +24837,33 @@ class BlueskyPostsParams(_BlueskyPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _BlueskyPostsJobRequestRequired(TypedDict):
@@ -23450,6 +24908,20 @@ class BlueskyProfileParams(_BlueskyProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -23536,6 +25008,33 @@ class BlueskySearchPostsParams(_BlueskySearchPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _BlueskySearchPostsJobRequestRequired(TypedDict):
@@ -23632,6 +25131,33 @@ class CosmosCollectionPostsParams(_CosmosCollectionPostsParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _CosmosCollectionPostsJobRequestRequired(TypedDict):
@@ -23683,6 +25209,11 @@ class CosmosCollectionsParams(_CosmosCollectionsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _CosmosCollectionsJobRequestRequired(TypedDict):
@@ -23727,6 +25258,28 @@ class CosmosPostParams(_CosmosPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -23787,6 +25340,33 @@ class CosmosPostsParams(_CosmosPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _CosmosPostsJobRequestRequired(TypedDict):
@@ -23831,6 +25411,20 @@ class CosmosProfileParams(_CosmosProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -23883,6 +25477,11 @@ class CosmosSearchCollectionsParams(_CosmosSearchCollectionsParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _CosmosSearchCollectionsJobRequestRequired(TypedDict):
@@ -23955,6 +25554,33 @@ class CosmosSearchPostsParams(_CosmosSearchPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _CosmosSearchPostsJobRequestRequired(TypedDict):
@@ -23999,6 +25625,21 @@ class FacebookAdParams(_FacebookAdParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -24055,6 +25696,25 @@ class FacebookAdTranscriptParams(_FacebookAdTranscriptParamsRequired, total=Fals
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -24135,6 +25795,26 @@ class FacebookAdsParams(_FacebookAdsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookAdsJobRequestRequired(TypedDict):
@@ -24179,6 +25859,20 @@ class FacebookAdvertiserParams(_FacebookAdvertiserParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -24246,6 +25940,32 @@ class FacebookCommentsParams(_FacebookCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookCommentsJobRequestRequired(TypedDict):
@@ -24400,6 +26120,11 @@ class FacebookEventsParams(_FacebookEventsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _FacebookEventsJobRequestRequired(TypedDict):
@@ -24502,6 +26227,33 @@ class FacebookGroupPostsParams(_FacebookGroupPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookGroupPostsJobRequestRequired(TypedDict):
@@ -24611,6 +26363,33 @@ class FacebookPhotosParams(_FacebookPhotosParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookPhotosJobRequestRequired(TypedDict):
@@ -24675,6 +26454,11 @@ class FacebookPlaceEventsParams(_FacebookPlaceEventsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _FacebookPlaceEventsJobRequestRequired(TypedDict):
@@ -24721,6 +26505,28 @@ class FacebookPostParams(_FacebookPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -24781,6 +26587,33 @@ class FacebookPostsParams(_FacebookPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookPostsJobRequestRequired(TypedDict):
@@ -24825,6 +26658,20 @@ class FacebookProfileParams(_FacebookProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -24885,6 +26732,33 @@ class FacebookReelsParams(_FacebookReelsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookReelsJobRequestRequired(TypedDict):
@@ -24950,6 +26824,32 @@ class FacebookRepliesParams(_FacebookRepliesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookRepliesJobRequestRequired(TypedDict):
@@ -25020,6 +26920,26 @@ class FacebookSearchAdsParams(_FacebookSearchAdsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookSearchAdsJobRequestRequired(TypedDict):
@@ -25075,6 +26995,25 @@ class FacebookSearchAdvertisersParams(_FacebookSearchAdvertisersParamsRequired, 
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookSearchAdvertisersJobRequestRequired(TypedDict):
@@ -25139,6 +27078,11 @@ class FacebookSearchEventsParams(_FacebookSearchEventsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _FacebookSearchEventsJobRequestRequired(TypedDict):
@@ -25200,6 +27144,31 @@ class FacebookSearchGroupsParams(_FacebookSearchGroupsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookSearchGroupsJobRequestRequired(TypedDict):
@@ -25297,6 +27266,11 @@ class FacebookSearchListingsParams(_FacebookSearchListingsParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _FacebookSearchListingsJobRequestRequired(TypedDict):
@@ -25358,6 +27332,11 @@ class FacebookSearchPlacesParams(_FacebookSearchPlacesParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _FacebookSearchPlacesJobRequestRequired(TypedDict):
@@ -25431,6 +27410,31 @@ class FacebookSearchPostsParams(_FacebookSearchPostsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookSearchPostsJobRequestRequired(TypedDict):
@@ -25497,6 +27501,31 @@ class FacebookSearchProfilesParams(_FacebookSearchProfilesParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FacebookSearchProfilesJobRequestRequired(TypedDict):
@@ -25548,6 +27577,25 @@ class FacebookTranscriptParams(_FacebookTranscriptParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -25611,6 +27659,32 @@ class FandomCommentsParams(_FandomCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FandomCommentsJobRequestRequired(TypedDict):
@@ -25657,6 +27731,28 @@ class FandomPostParams(_FandomPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -25720,6 +27816,11 @@ class FandomSearchWikiPagesParams(_FandomSearchWikiPagesParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _FandomSearchWikiPagesJobRequestRequired(TypedDict):
@@ -25840,6 +27941,11 @@ class FandomWikiActivityParams(_FandomWikiActivityParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _FandomWikiActivityJobRequestRequired(TypedDict):
@@ -25950,6 +28056,32 @@ class FandomWikiPageCommentsParams(_FandomWikiPageCommentsParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FandomWikiPageCommentsJobRequestRequired(TypedDict):
@@ -26020,6 +28152,11 @@ class FandomWikiPagesParams(_FandomWikiPagesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _FandomWikiPagesJobRequestRequired(TypedDict):
@@ -26088,6 +28225,33 @@ class FandomWikiPostsParams(_FandomWikiPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FandomWikiPostsJobRequestRequired(TypedDict):
@@ -26151,6 +28315,33 @@ class FandomWikiRecentPostsParams(_FandomWikiRecentPostsParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _FandomWikiRecentPostsJobRequestRequired(TypedDict):
@@ -26215,6 +28406,11 @@ class GitHubActivityParams(_GitHubActivityParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _GitHubActivityJobRequestRequired(TypedDict):
@@ -26316,6 +28512,25 @@ class GitHubFollowersParams(_GitHubFollowersParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GitHubFollowersJobRequestRequired(TypedDict):
@@ -26368,6 +28583,25 @@ class GitHubFollowingParams(_GitHubFollowingParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GitHubFollowingJobRequestRequired(TypedDict):
@@ -26413,6 +28647,20 @@ class GitHubIssueParams(_GitHubIssueParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -26473,6 +28721,32 @@ class GitHubIssueCommentsParams(_GitHubIssueCommentsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GitHubIssueCommentsJobRequestRequired(TypedDict):
@@ -26547,6 +28821,21 @@ class GitHubIssuesParams(_GitHubIssuesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GitHubIssuesJobRequestRequired(TypedDict):
@@ -26598,6 +28887,17 @@ class GitHubPinnedRepositoriesParams(_GitHubPinnedRepositoriesParamsRequired, to
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers maintenance_status.
+    """
 
 
 class _GitHubPinnedRepositoriesJobRequestRequired(TypedDict):
@@ -26643,6 +28943,20 @@ class GitHubProfileParams(_GitHubProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -26714,6 +29028,25 @@ class GitHubProfilePullRequestsParams(_GitHubProfilePullRequestsParamsRequired, 
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GitHubProfilePullRequestsJobRequestRequired(TypedDict):
@@ -26820,6 +29153,11 @@ class GitHubReleasesParams(_GitHubReleasesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _GitHubReleasesJobRequestRequired(TypedDict):
@@ -26886,6 +29224,17 @@ class GitHubRepositoriesParams(_GitHubRepositoriesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers maintenance_status.
+    """
 
 
 class _GitHubRepositoriesJobRequestRequired(TypedDict):
@@ -26931,6 +29280,12 @@ class GitHubRepositoryParams(_GitHubRepositoryParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers maintenance_status.
     """
 
 
@@ -26984,6 +29339,25 @@ class GitHubRepositoryContributorsParams(_GitHubRepositoryContributorsParamsRequ
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GitHubRepositoryContributorsJobRequestRequired(TypedDict):
@@ -27060,6 +29434,25 @@ class GitHubSearchIssuesParams(_GitHubSearchIssuesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GitHubSearchIssuesJobRequestRequired(TypedDict):
@@ -27116,6 +29509,25 @@ class GitHubSearchProfilesParams(_GitHubSearchProfilesParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GitHubSearchProfilesJobRequestRequired(TypedDict):
@@ -27180,6 +29592,17 @@ class GitHubSearchRepositoriesParams(_GitHubSearchRepositoriesParamsRequired, to
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers maintenance_status.
+    """
 
 
 class _GitHubSearchRepositoriesJobRequestRequired(TypedDict):
@@ -27231,6 +29654,25 @@ class GitHubTrendingProfilesParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GitHubTrendingProfilesJobRequestRequired(TypedDict):
@@ -27288,6 +29730,17 @@ class GitHubTrendingRepositoriesParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers maintenance_status.
+    """
 
 
 class _GitHubTrendingRepositoriesJobRequestRequired(TypedDict):
@@ -27333,6 +29786,21 @@ class GoogleAdParams(_GoogleAdParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -27415,6 +29883,26 @@ class GoogleAdsParams(_GoogleAdsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GoogleAdsJobRequestRequired(TypedDict):
@@ -27463,6 +29951,20 @@ class GoogleAdvertiserParams(_GoogleAdvertiserParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -27546,6 +30048,26 @@ class GoogleSearchAdsParams(_GoogleSearchAdsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GoogleSearchAdsJobRequestRequired(TypedDict):
@@ -27606,6 +30128,25 @@ class GoogleSearchAdvertisersParams(_GoogleSearchAdvertisersParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GoogleSearchAdvertisersJobRequestRequired(TypedDict):
@@ -27661,6 +30202,11 @@ class GoogleSearchSuggestionsParams(_GoogleSearchSuggestionsParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _GoogleSearchSuggestionsJobRequestRequired(TypedDict):
@@ -27705,6 +30251,20 @@ class GoogleMapsContributorParams(_GoogleMapsContributorParamsRequired, total=Fa
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -27769,6 +30329,30 @@ class GoogleMapsContributorReviewsParams(_GoogleMapsContributorReviewsParamsRequ
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
+    near_duplicate_of, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GoogleMapsContributorReviewsJobRequestRequired(TypedDict):
@@ -27823,6 +30407,12 @@ class GoogleMapsPlaceParams(_GoogleMapsPlaceParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers owner_response_rate, rating_trend.
+    """
 
 
 class _GoogleMapsPlaceJobRequestRequired(TypedDict):
@@ -27874,6 +30464,33 @@ class GoogleMapsPlacePhotosParams(_GoogleMapsPlacePhotosParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GoogleMapsPlacePhotosJobRequestRequired(TypedDict):
@@ -27925,6 +30542,33 @@ class GoogleMapsPlacePostsParams(_GoogleMapsPlacePostsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GoogleMapsPlacePostsJobRequestRequired(TypedDict):
@@ -28002,6 +30646,30 @@ class GoogleMapsPlaceReviewsParams(_GoogleMapsPlaceReviewsParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
+    near_duplicate_of, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _GoogleMapsPlaceReviewsJobRequestRequired(TypedDict):
@@ -28047,6 +30715,28 @@ class GoogleMapsPostParams(_GoogleMapsPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -28122,6 +30812,17 @@ class GoogleMapsSearchPlacesParams(_GoogleMapsSearchPlacesParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers owner_response_rate, rating_trend.
+    """
 
 
 class _GoogleMapsSearchPlacesJobRequestRequired(TypedDict):
@@ -28166,6 +30867,27 @@ class HackerNewsCommentParams(_HackerNewsCommentParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -28230,6 +30952,32 @@ class HackerNewsCommentsParams(_HackerNewsCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _HackerNewsCommentsJobRequestRequired(TypedDict):
@@ -28284,6 +31032,33 @@ class HackerNewsFeedStoriesParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _HackerNewsFeedStoriesJobRequestRequired(TypedDict):
@@ -28357,6 +31132,32 @@ class HackerNewsSearchCommentsParams(_HackerNewsSearchCommentsParamsRequired, to
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _HackerNewsSearchCommentsJobRequestRequired(TypedDict):
@@ -28440,6 +31241,33 @@ class HackerNewsSearchStoriesParams(_HackerNewsSearchStoriesParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _HackerNewsSearchStoriesJobRequestRequired(TypedDict):
@@ -28485,6 +31313,28 @@ class HackerNewsStoryParams(_HackerNewsStoryParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _HackerNewsStoryJobRequestRequired(TypedDict):
@@ -28529,6 +31379,20 @@ class HackerNewsUserParams(_HackerNewsUserParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -28588,6 +31452,32 @@ class HackerNewsUserCommentsParams(_HackerNewsUserCommentsParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _HackerNewsUserCommentsJobRequestRequired(TypedDict):
@@ -28639,6 +31529,33 @@ class HackerNewsUserFavoritesParams(_HackerNewsUserFavoritesParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _HackerNewsUserFavoritesJobRequestRequired(TypedDict):
@@ -28702,6 +31619,33 @@ class HackerNewsUserStoriesParams(_HackerNewsUserStoriesParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _HackerNewsUserStoriesJobRequestRequired(TypedDict):
@@ -28756,6 +31700,11 @@ class HackerNewsWhoishiringJobsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _HackerNewsWhoishiringJobsJobRequestRequired(TypedDict):
@@ -28805,6 +31754,27 @@ class InstagramCommentParams(_InstagramCommentParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -28865,6 +31835,32 @@ class InstagramCommentsParams(_InstagramCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramCommentsJobRequestRequired(TypedDict):
@@ -29069,6 +32065,33 @@ class InstagramHashtagPostsParams(_InstagramHashtagPostsParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramHashtagPostsJobRequestRequired(TypedDict):
@@ -29120,6 +32143,11 @@ class InstagramHighlightsParams(_InstagramHighlightsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _InstagramHighlightsJobRequestRequired(TypedDict):
@@ -29228,6 +32256,33 @@ class InstagramPlacePostsParams(_InstagramPlacePostsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramPlacePostsJobRequestRequired(TypedDict):
@@ -29288,6 +32343,33 @@ class InstagramPlaylistStoriesParams(_InstagramPlaylistStoriesParamsRequired, to
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramPlaylistStoriesJobRequestRequired(TypedDict):
@@ -29338,6 +32420,11 @@ class InstagramPopularTrendsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _InstagramPopularTrendsJobRequestRequired(TypedDict):
@@ -29382,6 +32469,28 @@ class InstagramPostParams(_InstagramPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -29441,6 +32550,33 @@ class InstagramPostsParams(_InstagramPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramPostsJobRequestRequired(TypedDict):
@@ -29486,6 +32622,20 @@ class InstagramProfileParams(_InstagramProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -29545,6 +32695,33 @@ class InstagramReelsParams(_InstagramReelsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramReelsJobRequestRequired(TypedDict):
@@ -29595,6 +32772,11 @@ class InstagramSearchHashtagsParams(_InstagramSearchHashtagsParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _InstagramSearchHashtagsJobRequestRequired(TypedDict):
@@ -29656,6 +32838,31 @@ class InstagramSearchPlacesParams(_InstagramSearchPlacesParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramSearchPlacesJobRequestRequired(TypedDict):
@@ -29713,6 +32920,33 @@ class InstagramSearchPostsParams(_InstagramSearchPostsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramSearchPostsJobRequestRequired(TypedDict):
@@ -29774,6 +33008,31 @@ class InstagramSearchProfilesParams(_InstagramSearchProfilesParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramSearchProfilesJobRequestRequired(TypedDict):
@@ -29835,6 +33094,31 @@ class InstagramSearchSoundsParams(_InstagramSearchSoundsParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramSearchSoundsJobRequestRequired(TypedDict):
@@ -29886,6 +33170,11 @@ class InstagramSearchSuggestionsParams(_InstagramSearchSuggestionsParamsRequired
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _InstagramSearchSuggestionsJobRequestRequired(TypedDict):
@@ -29937,6 +33226,25 @@ class InstagramSimilarProfilesParams(_InstagramSimilarProfilesParamsRequired, to
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramSimilarProfilesJobRequestRequired(TypedDict):
@@ -30040,6 +33348,33 @@ class InstagramSoundPostsParams(_InstagramSoundPostsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramSoundPostsJobRequestRequired(TypedDict):
@@ -30085,6 +33420,28 @@ class InstagramStoryParams(_InstagramStoryParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -30184,6 +33541,25 @@ class InstagramTranscriptParams(_InstagramTranscriptParamsRequired, total=False)
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramTranscriptJobRequestRequired(TypedDict):
@@ -30234,6 +33610,33 @@ class InstagramTrendingPostsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _InstagramTrendingPostsJobRequestRequired(TypedDict):
@@ -30324,6 +33727,28 @@ class KickPostParams(_KickPostParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _KickPostJobRequestRequired(TypedDict):
@@ -30380,6 +33805,25 @@ class KickTranscriptParams(_KickTranscriptParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _KickTranscriptJobRequestRequired(TypedDict):
@@ -30423,6 +33867,20 @@ class KomiPageParams(_KomiPageParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -30469,6 +33927,28 @@ class KwaiPostParams(_KwaiPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -30529,6 +34009,33 @@ class KwaiPostsParams(_KwaiPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _KwaiPostsJobRequestRequired(TypedDict):
@@ -30575,6 +34082,20 @@ class KwaiProfileParams(_KwaiProfileParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _KwaiProfileJobRequestRequired(TypedDict):
@@ -30618,6 +34139,20 @@ class LnkBioProfileParams(_LnkBioProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -30664,6 +34199,21 @@ class LinkedInAdParams(_LinkedInAdParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -30718,6 +34268,32 @@ class LinkedInCommentsParams(_LinkedInCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInCommentsJobRequestRequired(TypedDict):
@@ -30773,6 +34349,25 @@ class LinkedInEmployeesParams(_LinkedInEmployeesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInEmployeesJobRequestRequired(TypedDict):
@@ -30874,6 +34469,25 @@ class LinkedInFollowingParams(_LinkedInFollowingParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInFollowingJobRequestRequired(TypedDict):
@@ -30974,6 +34588,11 @@ class LinkedInJobRelatedJobsParams(_LinkedInJobRelatedJobsParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _LinkedInJobRelatedJobsJobRequestRequired(TypedDict):
@@ -31040,6 +34659,11 @@ class LinkedInJobsParams(_LinkedInJobsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _LinkedInJobsJobRequestRequired(TypedDict):
@@ -31099,6 +34723,33 @@ class LinkedInLikedPostsParams(_LinkedInLikedPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInLikedPostsJobRequestRequired(TypedDict):
@@ -31144,6 +34795,28 @@ class LinkedInPostParams(_LinkedInPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -31203,6 +34876,25 @@ class LinkedInPostReactionsParams(_LinkedInPostReactionsParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInPostReactionsJobRequestRequired(TypedDict):
@@ -31263,6 +34955,33 @@ class LinkedInPostRepostsParams(_LinkedInPostRepostsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInPostRepostsJobRequestRequired(TypedDict):
@@ -31328,6 +35047,33 @@ class LinkedInPostsParams(_LinkedInPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInPostsJobRequestRequired(TypedDict):
@@ -31373,6 +35119,20 @@ class LinkedInProfileParams(_LinkedInProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -31433,6 +35193,32 @@ class LinkedInProfileCommentsParams(_LinkedInProfileCommentsParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInProfileCommentsJobRequestRequired(TypedDict):
@@ -31484,6 +35270,11 @@ class LinkedInProfileGroupsParams(_LinkedInProfileGroupsParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _LinkedInProfileGroupsJobRequestRequired(TypedDict):
@@ -31569,6 +35360,26 @@ class LinkedInSearchAdsParams(_LinkedInSearchAdsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInSearchAdsJobRequestRequired(TypedDict):
@@ -31637,6 +35448,11 @@ class LinkedInSearchJobsParams(_LinkedInSearchJobsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _LinkedInSearchJobsJobRequestRequired(TypedDict):
@@ -31698,6 +35514,31 @@ class LinkedInSearchPostsParams(_LinkedInSearchPostsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInSearchPostsJobRequestRequired(TypedDict):
@@ -31764,6 +35605,31 @@ class LinkedInSearchProfilesParams(_LinkedInSearchProfilesParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInSearchProfilesJobRequestRequired(TypedDict):
@@ -31816,6 +35682,25 @@ class LinkedInTranscriptParams(_LinkedInTranscriptParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinkedInTranscriptJobRequestRequired(TypedDict):
@@ -31860,6 +35745,20 @@ class LinkmeProfileParams(_LinkmeProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -31906,6 +35805,20 @@ class LinktreeProfileParams(_LinktreeProfileParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _LinktreeProfileJobRequestRequired(TypedDict):
@@ -31950,6 +35863,20 @@ class PillarPageParams(_PillarPageParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -32049,6 +35976,33 @@ class PinterestBoardPinsParams(_PinterestBoardPinsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _PinterestBoardPinsJobRequestRequired(TypedDict):
@@ -32101,6 +36055,11 @@ class PinterestBoardsParams(_PinterestBoardsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _PinterestBoardsJobRequestRequired(TypedDict):
@@ -32146,6 +36105,28 @@ class PinterestPinParams(_PinterestPinParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -32211,6 +36192,33 @@ class PinterestPinsParams(_PinterestPinsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _PinterestPinsJobRequestRequired(TypedDict):
@@ -32255,6 +36263,20 @@ class PinterestProfileParams(_PinterestProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -32306,6 +36328,33 @@ class PinterestSearchPinsParams(_PinterestSearchPinsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _PinterestSearchPinsJobRequestRequired(TypedDict):
@@ -32378,6 +36427,11 @@ class PinterestTopTrendsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _PinterestTopTrendsJobRequestRequired(TypedDict):
@@ -32538,6 +36592,32 @@ class RedditCommentsParams(_RedditCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RedditCommentsJobRequestRequired(TypedDict):
@@ -32629,6 +36709,28 @@ class RedditPostParams(_RedditPostParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RedditPostJobRequestRequired(TypedDict):
@@ -32694,6 +36796,33 @@ class RedditPostsParams(_RedditPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RedditPostsJobRequestRequired(TypedDict):
@@ -32738,6 +36867,20 @@ class RedditProfileParams(_RedditProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -32803,6 +36946,32 @@ class RedditProfileCommentsParams(_RedditProfileCommentsParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RedditProfileCommentsJobRequestRequired(TypedDict):
@@ -32869,6 +37038,32 @@ class RedditSearchCommentsParams(_RedditSearchCommentsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RedditSearchCommentsJobRequestRequired(TypedDict):
@@ -32945,6 +37140,33 @@ class RedditSearchPostsParams(_RedditSearchPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RedditSearchPostsJobRequestRequired(TypedDict):
@@ -32996,6 +37218,25 @@ class RedditSearchProfilesParams(_RedditSearchProfilesParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RedditSearchProfilesJobRequestRequired(TypedDict):
@@ -33047,6 +37288,11 @@ class RedditSearchSubredditsParams(_RedditSearchSubredditsParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _RedditSearchSubredditsJobRequestRequired(TypedDict):
@@ -33156,6 +37402,33 @@ class RedditSubredditPostsParams(_RedditSubredditPostsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RedditSubredditPostsJobRequestRequired(TypedDict):
@@ -33212,6 +37485,25 @@ class RedditTranscriptParams(_RedditTranscriptParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -33276,6 +37568,32 @@ class RumbleCommentsParams(_RumbleCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RumbleCommentsJobRequestRequired(TypedDict):
@@ -33372,6 +37690,28 @@ class RumblePostParams(_RumblePostParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RumblePostJobRequestRequired(TypedDict):
@@ -33446,6 +37786,33 @@ class RumblePostsParams(_RumblePostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RumblePostsJobRequestRequired(TypedDict):
@@ -33491,6 +37858,20 @@ class RumbleProfileParams(_RumbleProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -33560,6 +37941,33 @@ class RumbleSearchPostsParams(_RumbleSearchPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _RumbleSearchPostsJobRequestRequired(TypedDict):
@@ -33615,6 +38023,25 @@ class RumbleTranscriptParams(_RumbleTranscriptParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -33680,6 +38107,32 @@ class SnapchatCommentsParams(_SnapchatCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _SnapchatCommentsJobRequestRequired(TypedDict):
@@ -33724,6 +38177,20 @@ class SnapchatProfileParams(_SnapchatProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -33771,6 +38238,28 @@ class SnapchatSpotlightParams(_SnapchatSpotlightParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _SnapchatSpotlightJobRequestRequired(TypedDict):
@@ -33817,6 +38306,20 @@ class SoundCloudArtistParams(_SoundCloudArtistParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _SoundCloudArtistJobRequestRequired(TypedDict):
@@ -33862,6 +38365,28 @@ class SoundCloudTrackParams(_SoundCloudTrackParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -33924,6 +38449,33 @@ class SoundCloudTracksParams(_SoundCloudTracksParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _SoundCloudTracksJobRequestRequired(TypedDict):
@@ -34017,6 +38569,20 @@ class SpotifyArtistParams(_SpotifyArtistParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -34118,6 +38684,33 @@ class SpotifyPlaylistTracksParams(_SpotifyPlaylistTracksParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _SpotifyPlaylistTracksJobRequestRequired(TypedDict):
@@ -34225,6 +38818,33 @@ class SpotifyPodcastEpisodesParams(_SpotifyPodcastEpisodesParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _SpotifyPodcastEpisodesJobRequestRequired(TypedDict):
@@ -34281,6 +38901,11 @@ class SpotifySearchAlbumsParams(_SpotifySearchAlbumsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _SpotifySearchAlbumsJobRequestRequired(TypedDict):
@@ -34341,6 +38966,25 @@ class SpotifySearchArtistsParams(_SpotifySearchArtistsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _SpotifySearchArtistsJobRequestRequired(TypedDict):
@@ -34397,6 +39041,11 @@ class SpotifySearchPlaylistsParams(_SpotifySearchPlaylistsParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _SpotifySearchPlaylistsJobRequestRequired(TypedDict):
@@ -34451,6 +39100,11 @@ class SpotifySearchPodcastsParams(_SpotifySearchPodcastsParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _SpotifySearchPodcastsJobRequestRequired(TypedDict):
@@ -34511,6 +39165,33 @@ class SpotifySearchTracksParams(_SpotifySearchTracksParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _SpotifySearchTracksJobRequestRequired(TypedDict):
@@ -34559,6 +39240,28 @@ class SpotifyTrackParams(_SpotifyTrackParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _SpotifyTrackJobRequestRequired(TypedDict):
@@ -34603,6 +39306,20 @@ class TelegramChannelParams(_TelegramChannelParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -34668,6 +39385,33 @@ class TelegramChannelPostsParams(_TelegramChannelPostsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TelegramChannelPostsJobRequestRequired(TypedDict):
@@ -34713,6 +39457,28 @@ class TelegramPostParams(_TelegramPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -34783,6 +39549,31 @@ class TelegramSearchChannelsParams(_TelegramSearchChannelsParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TelegramSearchChannelsJobRequestRequired(TypedDict):
@@ -34841,6 +39632,32 @@ class ThreadsCommentsParams(_ThreadsCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _ThreadsCommentsJobRequestRequired(TypedDict):
@@ -34885,6 +39702,28 @@ class ThreadsPostParams(_ThreadsPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -34944,6 +39783,33 @@ class ThreadsPostsParams(_ThreadsPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _ThreadsPostsJobRequestRequired(TypedDict):
@@ -34988,6 +39854,20 @@ class ThreadsProfileParams(_ThreadsProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -35052,6 +39932,33 @@ class ThreadsSearchPostsParams(_ThreadsSearchPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _ThreadsSearchPostsJobRequestRequired(TypedDict):
@@ -35102,6 +40009,25 @@ class ThreadsSearchProfilesParams(_ThreadsSearchProfilesParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _ThreadsSearchProfilesJobRequestRequired(TypedDict):
@@ -35145,6 +40071,21 @@ class TikTokAdParams(_TikTokAdParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -35242,6 +40183,27 @@ class TikTokCommentParams(_TikTokCommentParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokCommentJobRequestRequired(TypedDict):
@@ -35300,6 +40262,32 @@ class TikTokCommentsParams(_TikTokCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokCommentsJobRequestRequired(TypedDict):
@@ -35448,6 +40436,33 @@ class TikTokEffectPostsParams(_TikTokEffectPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokEffectPostsJobRequestRequired(TypedDict):
@@ -35544,6 +40559,25 @@ class TikTokFollowersParams(_TikTokFollowersParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokFollowersJobRequestRequired(TypedDict):
@@ -35595,6 +40629,25 @@ class TikTokFollowingParams(_TikTokFollowingParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokFollowingJobRequestRequired(TypedDict):
@@ -35698,6 +40751,33 @@ class TikTokHashtagPostsParams(_TikTokHashtagPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokHashtagPostsJobRequestRequired(TypedDict):
@@ -35757,6 +40837,33 @@ class TikTokLikedPostsParams(_TikTokLikedPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokLikedPostsJobRequestRequired(TypedDict):
@@ -35859,6 +40966,33 @@ class TikTokPlacePostsParams(_TikTokPlacePostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokPlacePostsJobRequestRequired(TypedDict):
@@ -35917,6 +41051,33 @@ class TikTokPlaylistPostsParams(_TikTokPlaylistPostsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokPlaylistPostsJobRequestRequired(TypedDict):
@@ -35968,6 +41129,11 @@ class TikTokPlaylistsParams(_TikTokPlaylistsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _TikTokPlaylistsJobRequestRequired(TypedDict):
@@ -36012,6 +41178,28 @@ class TikTokPostParams(_TikTokPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -36071,6 +41259,33 @@ class TikTokPostsParams(_TikTokPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokPostsJobRequestRequired(TypedDict):
@@ -36115,6 +41330,20 @@ class TikTokProfileParams(_TikTokProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -36172,6 +41401,32 @@ class TikTokRepliesParams(_TikTokRepliesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokRepliesJobRequestRequired(TypedDict):
@@ -36253,6 +41508,26 @@ class TikTokSearchAdsParams(_TikTokSearchAdsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokSearchAdsJobRequestRequired(TypedDict):
@@ -36313,6 +41588,31 @@ class TikTokSearchHashtagsParams(_TikTokSearchHashtagsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokSearchHashtagsJobRequestRequired(TypedDict):
@@ -36374,6 +41674,33 @@ class TikTokSearchPostsParams(_TikTokSearchPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokSearchPostsJobRequestRequired(TypedDict):
@@ -36435,6 +41762,31 @@ class TikTokSearchProfilesParams(_TikTokSearchProfilesParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokSearchProfilesJobRequestRequired(TypedDict):
@@ -36496,6 +41848,31 @@ class TikTokSearchSoundsParams(_TikTokSearchSoundsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokSearchSoundsJobRequestRequired(TypedDict):
@@ -36551,6 +41928,11 @@ class TikTokSearchSuggestionsParams(_TikTokSearchSuggestionsParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _TikTokSearchSuggestionsJobRequestRequired(TypedDict):
@@ -36611,6 +41993,31 @@ class TikTokSearchTopParams(_TikTokSearchTopParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokSearchTopJobRequestRequired(TypedDict):
@@ -36716,6 +42123,33 @@ class TikTokSoundPostsParams(_TikTokSoundPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokSoundPostsJobRequestRequired(TypedDict):
@@ -36788,6 +42222,26 @@ class TikTokTopAdsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+    video_safety_labels.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokTopAdsJobRequestRequired(TypedDict):
@@ -36856,6 +42310,33 @@ class TikTokTopPostsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokTopPostsJobRequestRequired(TypedDict):
@@ -36911,6 +42392,25 @@ class TikTokTranscriptParams(_TikTokTranscriptParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -36970,6 +42470,11 @@ class TikTokTrendingHashtagsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _TikTokTrendingHashtagsJobRequestRequired(TypedDict):
@@ -37025,6 +42530,33 @@ class TikTokTrendingPostsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokTrendingPostsJobRequestRequired(TypedDict):
@@ -37123,6 +42655,11 @@ class TikTokShopProductsParams(_TikTokShopProductsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _TikTokShopProductsJobRequestRequired(TypedDict):
@@ -37175,6 +42712,30 @@ class TikTokShopReviewsParams(_TikTokShopReviewsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
+    near_duplicate_of, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TikTokShopReviewsJobRequestRequired(TypedDict):
@@ -37225,6 +42786,11 @@ class TikTokShopSearchProductsParams(_TikTokShopSearchProductsParamsRequired, to
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _TikTokShopSearchProductsJobRequestRequired(TypedDict):
@@ -37270,6 +42836,28 @@ class TruthSocialPostParams(_TruthSocialPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -37329,6 +42917,33 @@ class TruthSocialPostsParams(_TruthSocialPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TruthSocialPostsJobRequestRequired(TypedDict):
@@ -37374,6 +42989,20 @@ class TruthSocialProfileParams(_TruthSocialProfileParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TruthSocialProfileJobRequestRequired(TypedDict):
@@ -37418,6 +43047,20 @@ class TwitchProfileParams(_TwitchProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -37470,6 +43113,11 @@ class TwitchScheduleParams(_TwitchScheduleParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _TwitchScheduleJobRequestRequired(TypedDict):
@@ -37528,6 +43176,25 @@ class TwitchTranscriptParams(_TwitchTranscriptParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TwitchTranscriptJobRequestRequired(TypedDict):
@@ -37572,6 +43239,28 @@ class TwitchVideoParams(_TwitchVideoParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -37640,6 +43329,33 @@ class TwitchVideosParams(_TwitchVideosParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _TwitchVideosJobRequestRequired(TypedDict):
@@ -37699,6 +43415,32 @@ class XCommentsParams(_XCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _XCommentsJobRequestRequired(TypedDict):
@@ -37806,6 +43548,33 @@ class XCommunityPostsParams(_XCommunityPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _XCommunityPostsJobRequestRequired(TypedDict):
@@ -37998,6 +43767,25 @@ class XListFollowersParams(_XListFollowersParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _XListFollowersJobRequestRequired(TypedDict):
@@ -38043,6 +43831,28 @@ class XPostParams(_XPostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -38111,6 +43921,33 @@ class XPostsParams(_XPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _XPostsJobRequestRequired(TypedDict):
@@ -38156,6 +43993,20 @@ class XProfileParams(_XProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -38217,6 +44068,33 @@ class XProfileMentionsParams(_XProfileMentionsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _XProfileMentionsJobRequestRequired(TypedDict):
@@ -38278,6 +44156,31 @@ class XSearchCommunitiesParams(_XSearchCommunitiesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _XSearchCommunitiesJobRequestRequired(TypedDict):
@@ -38333,6 +44236,31 @@ class XSearchHashtagsParams(_XSearchHashtagsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _XSearchHashtagsJobRequestRequired(TypedDict):
@@ -38402,6 +44330,31 @@ class XSearchPostsParams(_XSearchPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _XSearchPostsJobRequestRequired(TypedDict):
@@ -38463,6 +44416,31 @@ class XSearchProfilesParams(_XSearchProfilesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _XSearchProfilesJobRequestRequired(TypedDict):
@@ -38569,6 +44547,25 @@ class XTranscriptParams(_XTranscriptParamsRequired, total=False):
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
     """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _XTranscriptJobRequestRequired(TypedDict):
@@ -38629,6 +44626,31 @@ class YelpSearchBusinessesParams(_YelpSearchBusinessesParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YelpSearchBusinessesJobRequestRequired(TypedDict):
@@ -38689,6 +44711,33 @@ class YouTubeChannelPostsParams(_YouTubeChannelPostsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubeChannelPostsJobRequestRequired(TypedDict):
@@ -38753,6 +44802,32 @@ class YouTubeCommentsParams(_YouTubeCommentsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubeCommentsJobRequestRequired(TypedDict):
@@ -38910,6 +44985,33 @@ class YouTubeHashtagPostsParams(_YouTubeHashtagPostsParamsRequired, total=False)
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubeHashtagPostsJobRequestRequired(TypedDict):
@@ -39008,6 +45110,33 @@ class YouTubePlaylistPostsParams(_YouTubePlaylistPostsParamsRequired, total=Fals
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubePlaylistPostsJobRequestRequired(TypedDict):
@@ -39064,6 +45193,11 @@ class YouTubePlaylistsParams(_YouTubePlaylistsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _YouTubePlaylistsJobRequestRequired(TypedDict):
@@ -39115,6 +45249,28 @@ class YouTubePostParams(_YouTubePostParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -39182,6 +45338,33 @@ class YouTubePostRelatedPostsParams(_YouTubePostRelatedPostsParamsRequired, tota
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubePostRelatedPostsJobRequestRequired(TypedDict):
@@ -39257,6 +45440,33 @@ class YouTubePostsParams(_YouTubePostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubePostsJobRequestRequired(TypedDict):
@@ -39302,6 +45512,20 @@ class YouTubeProfileParams(_YouTubeProfileParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -39369,6 +45593,32 @@ class YouTubeRepliesParams(_YouTubeRepliesParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubeRepliesJobRequestRequired(TypedDict):
@@ -39429,6 +45679,11 @@ class YouTubeSearchPlaylistsParams(_YouTubeSearchPlaylistsParamsRequired, total=
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _YouTubeSearchPlaylistsJobRequestRequired(TypedDict):
@@ -39505,6 +45760,33 @@ class YouTubeSearchPostsParams(_YouTubeSearchPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubeSearchPostsJobRequestRequired(TypedDict):
@@ -39555,6 +45837,25 @@ class YouTubeSearchProfilesParams(_YouTubeSearchProfilesParamsRequired, total=Fa
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubeSearchProfilesJobRequestRequired(TypedDict):
@@ -39616,6 +45917,11 @@ class YouTubeSearchSuggestionsParams(_YouTubeSearchSuggestionsParamsRequired, to
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
 
 
 class _YouTubeSearchSuggestionsJobRequestRequired(TypedDict):
@@ -39667,6 +45973,33 @@ class YouTubeSoundPostsParams(_YouTubeSoundPostsParamsRequired, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubeSoundPostsJobRequestRequired(TypedDict):
@@ -39730,6 +46063,33 @@ class YouTubeTopPostsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubeTopPostsJobRequestRequired(TypedDict):
@@ -39786,6 +46146,25 @@ class YouTubeTranscriptParams(_YouTubeTranscriptParamsRequired, total=False):
     """Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
     parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
     meta are always whole.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+    promotion_type, segments, sentiment, topics.
+    """
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
     """
 
 
@@ -39847,6 +46226,33 @@ class YouTubeTrendingPostsParams(TypedDict, total=False):
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
+    where: str
+    """Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+    (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+    fetched is charged.
+    """
+    analysis: str
+    """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+    data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    """
+    about: str
+    """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
+    brand: str
+    """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+    "aliases", "handles", "domains"} objects.
+    """
+    labels: str
+    """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+    fit.
+    """
+    criteria: str
+    """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+    item gets true or false per question, with its probability.
+    """
 
 
 class _YouTubeTrendingPostsJobRequestRequired(TypedDict):
@@ -39879,4 +46285,4 @@ EnvelopePage = PageInfo
 EnvelopeRouteMeta = RouteMeta
 """The meta object of the gateway's own routes (account, keys, jobs, webhook endpoints, events, …)."""
 
-__all__ = ["ProfileRef", "ActivityRepository", "ActivityTarget", "ActivityMetrics", "GitHubActivitySpecific", "FandomActivitySpecific", "ActivityPlatformSpecific", "Activity", "Media", "AdCreative", "Range", "MoneyRange", "TikTokAdReachSegment", "TikTokAdCountryTargeting", "TikTokAdTargeting", "TikTokAdSpecific", "GoogleAdServiceImpressions", "GoogleAdRegion", "GoogleAdLocation", "GoogleAdTargetingCriterion", "GoogleAdTargeting", "GoogleAdSpecific", "FacebookAdLocation", "FacebookAdAgeGenderReach", "FacebookAdCountryReach", "FacebookAdTargeting", "FacebookAdAgeGenderShare", "FacebookAdRegionShare", "FacebookAdImpressionShares", "FacebookAdSpecific", "LinkedInAdCountry", "LinkedInAdSegments", "LinkedInAdCriterion", "LinkedInAdTargeting", "LinkedInAdMessage", "LinkedInAdJob", "LinkedInAdEvent", "LinkedInAdDocument", "LinkedInAdCompany", "LinkedInAdSpecific", "AdPlatformSpecific", "Ad", "AlbumCopyright", "AlbumTrackMetrics", "AlbumTrack", "AlbumMetrics", "SoundcloudAlbumMetrics", "SoundcloudAlbumSpecific", "SpotifyAlbumSpecific", "ApplemusicItem", "ApplemusicAlbumSpecific", "AlbumPlatformSpecific", "Album", "AudienceCountryMetrics", "AudienceCountry", "AudienceMember", "AudienceMetrics", "AudiencePlatformSpecific", "Audience", "CommentMetrics", "TikTokCommentSpecific", "RumbleCommentSpecific", "ThreadsCommentSpecific", "RedditSubredditRef", "RedditCommentPost", "RedditCommentSpecific", "InstagramCommentSpecific", "FacebookReaction", "FacebookCommentSpecific", "BlueskyLinkCard", "PostMetrics", "BlueskyEmbeddedPost", "BlueskyCommentSpecific", "SnapchatCommentSpecific", "GitHubReactions", "GitHubCommentSpecific", "LinkedInCommentPost", "LinkedInCommentSpecific", "HackernewsCommentStory", "HackernewsCommentSpecific", "Link", "XMediaVariant", "ProfileMetrics", "XEmbeddedPost", "XCard", "XPollChoice", "XPoll", "XCommentSpecific", "FandomCommentSpecific", "CommentPlatformSpecific", "Comment", "CommunityRule", "CommunityMetrics", "FacebookCommunitySpecific", "FandomForum", "FandomCommunitySpecific", "RedditCommunitySpecific", "XCommunitySpecific", "CommunityPlatformSpecific", "Community", "ContributionDayMetrics", "ContributionDay", "ContributionCalendarMetrics", "GitHubContributionCalendarSpecific", "ContributionCalendarPlatformSpecific", "ContributionCalendar", "DownloadFile", "TikTokDownloadSpecific", "DownloadPlatformSpecific", "Download", "EffectMetrics", "TikTokEffectSpecific", "EffectPlatformSpecific", "Effect", "EmbedPlatformSpecific", "Embed", "YouTubeProfileSpecific", "InstagramProfileSpecific", "RumbleProfileSpecific", "ThreadsProfileSpecific", "TikTokProfileSpecific", "RedditTrophy", "RedditProfileSpecific", "GoogleRegulatoryID", "GoogleElectionAdvertiser", "GoogleProfileSpecific", "FacebookBusinessPeriod", "FacebookBusinessDay", "FacebookAdminCountry", "FacebookNameChange", "FacebookProfileSpecific", "TruthsocialProfileSpecific", "PillarSocial", "PillarLink", "PillarProduct", "PillarVideo", "PillarChannel", "PillarProfileSpecific", "LinktreeLink", "LinktreeSocialLink", "LinktreeProfileSpecific", "LinkbioSocialLink", "LinkbioProfileSpecific", "LinkmeSocialLink", "LinkmeLinkPlatform", "LinkmeFeaturedLink", "LinkmeProfileSpecific", "XAffiliation", "XProfileSpecific", "LinkedInAddress", "LinkedInLocation", "LinkedInPageRef", "LinkedInPosition", "LinkedInEducation", "LinkedInVolunteering", "LinkedInProject", "LinkedInPublication", "LinkedInHonor", "LinkedInCertification", "LinkedInPatent", "LinkedInCourse", "LinkedInOrganization", "LinkedInLanguage", "LinkedInTestScore", "LinkedInRecommendation", "LinkedInMemberRef", "LinkedInProfileSpecific", "KomiSocialLink", "KomiItemLink", "KomiPageItem", "KomiProfileSpecific", "BlueskyVerification", "BlueskyProfileSpecific", "SoundcloudSocialLink", "SoundcloudProfileSpecific", "SnapchatSnap", "SnapchatStory", "SnapchatHighlight", "SnapchatSpotlightMetrics", "SnapchatSpotlightSummary", "SnapchatProfileSpecific", "KwaiProfileSpecific", "TwitchCategory", "TwitchStream", "TwitchBroadcast", "TwitchTeam", "TwitchProfileSpecific", "TelegramProfileSpecific", "SpotifyTopCity", "SpotifyArtistTrack", "SpotifyRelease", "SpotifyReleases", "SpotifyConcert", "SpotifyPlaylistRef", "SpotifyPinnedItem", "SpotifyProfileSpecific", "ApplemusicProfileSpecific", "PinterestProfileSpecific", "RatingDistribution", "AmazonSellerRatings", "AmazonSellerFeedback", "AmazonSellerBusiness", "AmazonCuration", "AmazonTrendingPick", "AmazonStorefront", "AmazonProfileSpecific", "GithubPopularRepository", "GithubProfileSpecific", "HackernewsProfileSpecific", "CosmosProfileSpecific", "GoogleMapsContributions", "GoogleMapsProfileSpecific", "ProfilePlatformSpecific", "Profile", "SoundMetrics", "SoundRef", "TikTokPostLocation", "TikTokPostMusic", "TikTokPostBoard", "TikTokPostSpecific", "YouTubeChapter", "YouTubePollChoice", "YouTubePoll", "YouTubeEmbeddedPost", "YouTubePlaylistRef", "YouTubePostSpecific", "RumbleCaptionTrack", "RumbleFile", "RumblePostSpecific", "InstagramPostLocation", "InstagramLink", "InstagramPostSpecific", "FacebookSharedPost", "FacebookLink", "FacebookPostGroup", "FacebookPostListing", "FacebookPostSpecific", "ThreadsQuotedPost", "ThreadsLink", "ThreadsPostSpecific", "RedditPostSpecific", "TruthsocialPostRef", "TruthsocialGroup", "TruthsocialLink", "TruthsocialPollOption", "TruthsocialPoll", "TruthsocialPostSpecific", "KickCategory", "KickVOD", "KickPostSpecific", "XArticle", "XPostCommunity", "XPostSpecific", "TelegramForward", "TelegramReply", "TelegramReaction", "TelegramLinkPreview", "TelegramPollOption", "TelegramPoll", "TelegramDocument", "TelegramButton", "TelegramPostSpecific", "LinkedInLink", "LinkedInDocument", "LinkedInResharedPost", "LinkedInPostComment", "LinkedInArticleCard", "LinkedInReaction", "LinkedInPostSpecific", "BlueskyPostSpecific", "SoundcloudTranscoding", "SoundcloudPostSpecific", "SnapchatLensCredit", "SnapchatPlaceCredit", "SnapchatPostSpecific", "KwaiTaggedAccount", "KwaiPlace", "KwaiDuetSource", "KwaiPostSpecific", "TwitchChapter", "TwitchSourceVideo", "TwitchRendition", "TwitchPostSpecific", "SpotifyCredit", "SpotifyPostSpecific", "ApplemusicPostSpecific", "PinterestBoardRef", "PinterestPostSpecific", "AmazonProductRef", "AmazonCaptionTrack", "AmazonPostSpecific", "HackernewsPollOption", "HackernewsPostSpecific", "CosmosSourceAuthor", "CosmosProduct", "CosmosPostSpecific", "FandomForumRef", "FandomPageRef", "FandomPollAnswer", "FandomPoll", "FandomPostSpecific", "PlaceRef", "GoogleMapsPostSpecific", "PostPlatformSpecific", "Post", "EngagementPost", "EngagementFormat", "EngagementMetrics", "EngagementPlatformSpecific", "Engagement", "EventMetrics", "FacebookEventMetrics", "FacebookEventSpecific", "EventPlatformSpecific", "ScheduledEvent", "HashtagMetrics", "TikTokHashtagTrendPoint", "TikTokHashtagSpecific", "InstagramHashtagSpecific", "YouTubeHashtagSpecific", "ThreadsHashtagSpecific", "HashtagPlatformSpecific", "Hashtag", "RepositoryRef", "IssueMilestone", "IssueMetrics", "GitHubIssueSpecific", "IssuePlatformSpecific", "Issue", "JobPostingLocation", "JobPostingSalary", "JobPostingMetrics", "LinkedInJobPostingSpecific", "HackernewsJobThread", "HackernewsJobPostingSpecific", "JobPostingPlatformSpecific", "JobPosting", "LiveStream", "LiveMetrics", "TikTokLiveSpecific", "TwitchScheduleBreak", "TwitchLiveSpecific", "XLiveMetrics", "XLiveSpecific", "LivePlatformSpecific", "Live", "OfferShipping", "OfferMetrics", "AmazonOfferSpecific", "OfferPlatformSpecific", "Offer", "PlacePeriod", "PlaceHours", "PlaceMetrics", "TikTokPlaceSpecific", "InstagramPlaceSpecific", "FacebookPlaceSpecific", "GoogleMapsReviewTopic", "GoogleMapsAttribute", "GoogleMapsOtherHours", "GoogleMapsPlaceSpecific", "PlacePlatformSpecific", "Place", "PlaylistMetrics", "YouTubePlaylistSpecific", "SpotifyPlaylistSpecific", "ApplemusicPlaylistSpecific", "PinterestPlaylistSpecific", "AmazonPlaylistSpecific", "XPlaylistSpecific", "CosmosPlaylistSpecific", "PlaylistPlatformSpecific", "Playlist", "PodcastMetrics", "PodcastPlatformSpecific", "Podcast", "ProductAttribute", "ProductShipping", "AmazonContributor", "AmazonProductMetrics", "AmazonCategory", "AmazonRank", "ProductVariantOption", "ProductVariant", "AmazonDeal", "AmazonProductSpecific", "FacebookProductSpecific", "TikTokShopProductMetrics", "TikTokShopShopMetrics", "TikTokShopShop", "TikTokShopProductSpecific", "ProductPlatformSpecific", "Product", "ReadmePlatformSpecific", "Readme", "XRelationshipSpecific", "RelationshipPlatformSpecific", "Relationship", "ReleaseAssetMetrics", "ReleaseAsset", "ReleaseMetrics", "GitHubReleaseSpecific", "ReleasePlatformSpecific", "Release", "RepositoryLicense", "RepositoryMetrics", "GitHubRepositorySpecific", "RepositoryPlatformSpecific", "Repository", "ReviewReply", "ReviewMetrics", "GoogleMapsReviewer", "GoogleMapsAspectRating", "GoogleMapsVisitDetail", "GoogleMapsReviewSpecific", "ReviewPlatformSpecific", "Review", "StreamingLink", "TikTokMatchedSong", "TikTokSoundSpecific", "InstagramSoundSourcePost", "InstagramSoundSpecific", "SoundPlatformSpecific", "Sound", "HashtagRef", "TikTokSuggestionSpecific", "InstagramSuggestionSpecific", "GoogleSuggestionSpecific", "YouTubeSuggestionEntity", "YouTubeSuggestionSpecific", "SuggestionPlatformSpecific", "Suggestion", "InstagramTopicSpecific", "PinterestTopicRef", "PinterestRefinement", "PinterestTopicSpecific", "TopicPlatformSpecific", "Topic", "Segment", "RedditTranscriptSpecific", "RumbleTranscriptSpecific", "XTranscriptSpecific", "TranscriptPlatformSpecific", "Transcript", "GoogleTrendMetrics", "TrendPoint", "GoogleTrendSpecific", "PinterestTrendSpecific", "InstagramTrendMetrics", "InstagramTrendSpecific", "TrendPlatformSpecific", "Trend", "UsernamePlatformSpecific", "Username", "WebPageMetrics", "WebPagePlatformSpecific", "WebPage", "ProfileSummary", "PostSummary", "HashtagSummary", "SoundSummary", "PlaceSummary", "CommunitySummary", "WebResultDetails", "FacebookWebResultSpecific", "LinkedInWebResultSpecific", "YelpWebResultSpecific", "WebResultPlatformSpecific", "WebResult", "WikiRef", "WikiSection", "FandomLanguageLink", "FandomInfoboxImage", "FandomInfoboxField", "FandomInfobox", "FandomWikiFile", "FandomWikiPageSpecific", "WikiPagePlatformSpecific", "WikiPage", "InputRef", "Warning", "ResponseMeta", "PageInfo", "RouteMeta", "SpendLimitState", "APIKey", "Account", "UsageLatencyBucket", "UsageLatency", "UsageResult", "UsageBucket", "UsageRateBucket", "CreditTransaction", "CheckoutSession", "Subscription", "PaymentMethodSummary", "AutoTopupCharge", "AutoTopup", "Purchase", "PurchaseReceipt", "ResponseBodyState", "RequestLogError", "RequestLogEntry", "RequestResponse", "APIKeyCreated", "APIKeyRef", "APIKeyRevoked", "JobRequestCounts", "JobCredits", "Job", "ResultEnvelope", "ErrorDetail", "JobResult", "JobWaitResults", "MonitorWatchRule", "MonitorChangeCounts", "MonitorRun", "MonitorTotals", "Monitor", "Deleted", "MonitorFieldChange", "MonitorChange", "WebhookEndpoint", "Event", "WebhookDelivery", "NotificationPreference", "NotificationPreferences", "JobEventData", "CreditsLowData", "CreditsDepletedData", "PlanEventData", "EventSpendLimit", "SpendLimitReachedData", "APIKeyEventData", "MonitorRef", "MonitorChangedData", "MonitorPausedData", "WebhookTestData", "SpendLimitParam", "MonitorWatchRuleParam", "NotificationPreferenceUpdateParam", "AmazonDealProductsParams", "AmazonDealProductsJobRequest", "AmazonOffersParams", "AmazonOffersJobRequest", "AmazonProductParams", "AmazonProductJobRequest", "AmazonReviewsParams", "AmazonReviewsJobRequest", "AmazonSearchProductsParams", "AmazonSearchProductsJobRequest", "AmazonSellerParams", "AmazonSellerJobRequest", "AmazonShopParams", "AmazonShopJobRequest", "AmazonShopListsParams", "AmazonShopListsJobRequest", "AmazonShopPostsParams", "AmazonShopPostsJobRequest", "AmazonTopProductsParams", "AmazonTopProductsJobRequest", "AppleMusicAlbumParams", "AppleMusicAlbumJobRequest", "AppleMusicArtistParams", "AppleMusicArtistJobRequest", "AppleMusicSearchAlbumsParams", "AppleMusicSearchAlbumsJobRequest", "AppleMusicSearchArtistsParams", "AppleMusicSearchArtistsJobRequest", "AppleMusicSearchPlaylistsParams", "AppleMusicSearchPlaylistsJobRequest", "AppleMusicSearchTracksParams", "AppleMusicSearchTracksJobRequest", "AppleMusicTopAlbumsParams", "AppleMusicTopAlbumsJobRequest", "AppleMusicTopPlaylistsParams", "AppleMusicTopPlaylistsJobRequest", "AppleMusicTopTracksParams", "AppleMusicTopTracksJobRequest", "AppleMusicTrackParams", "AppleMusicTrackJobRequest", "BlueskyCommentsParams", "BlueskyCommentsJobRequest", "BlueskyPostParams", "BlueskyPostJobRequest", "BlueskyPostsParams", "BlueskyPostsJobRequest", "BlueskyProfileParams", "BlueskyProfileJobRequest", "BlueskySearchPostsParams", "BlueskySearchPostsJobRequest", "CosmosCollectionParams", "CosmosCollectionJobRequest", "CosmosCollectionPostsParams", "CosmosCollectionPostsJobRequest", "CosmosCollectionsParams", "CosmosCollectionsJobRequest", "CosmosPostParams", "CosmosPostJobRequest", "CosmosPostsParams", "CosmosPostsJobRequest", "CosmosProfileParams", "CosmosProfileJobRequest", "CosmosSearchCollectionsParams", "CosmosSearchCollectionsJobRequest", "CosmosSearchPostsParams", "CosmosSearchPostsJobRequest", "FacebookAdParams", "FacebookAdJobRequest", "FacebookAdTranscriptParams", "FacebookAdTranscriptJobRequest", "FacebookAdsParams", "FacebookAdsJobRequest", "FacebookAdvertiserParams", "FacebookAdvertiserJobRequest", "FacebookCommentsParams", "FacebookCommentsJobRequest", "FacebookEngagementParams", "FacebookEngagementJobRequest", "FacebookEventParams", "FacebookEventJobRequest", "FacebookEventsParams", "FacebookEventsJobRequest", "FacebookGroupParams", "FacebookGroupJobRequest", "FacebookGroupPostsParams", "FacebookGroupPostsJobRequest", "FacebookListingParams", "FacebookListingJobRequest", "FacebookPhotosParams", "FacebookPhotosJobRequest", "FacebookPlaceEventsParams", "FacebookPlaceEventsJobRequest", "FacebookPostParams", "FacebookPostJobRequest", "FacebookPostsParams", "FacebookPostsJobRequest", "FacebookProfileParams", "FacebookProfileJobRequest", "FacebookReelsParams", "FacebookReelsJobRequest", "FacebookRepliesParams", "FacebookRepliesJobRequest", "FacebookSearchAdsParams", "FacebookSearchAdsJobRequest", "FacebookSearchAdvertisersParams", "FacebookSearchAdvertisersJobRequest", "FacebookSearchEventsParams", "FacebookSearchEventsJobRequest", "FacebookSearchGroupsParams", "FacebookSearchGroupsJobRequest", "FacebookSearchListingsParams", "FacebookSearchListingsJobRequest", "FacebookSearchPlacesParams", "FacebookSearchPlacesJobRequest", "FacebookSearchPostsParams", "FacebookSearchPostsJobRequest", "FacebookSearchProfilesParams", "FacebookSearchProfilesJobRequest", "FacebookTranscriptParams", "FacebookTranscriptJobRequest", "FandomCommentsParams", "FandomCommentsJobRequest", "FandomPostParams", "FandomPostJobRequest", "FandomSearchWikiPagesParams", "FandomSearchWikiPagesJobRequest", "FandomWikiParams", "FandomWikiJobRequest", "FandomWikiActivityParams", "FandomWikiActivityJobRequest", "FandomWikiPageParams", "FandomWikiPageJobRequest", "FandomWikiPageCommentsParams", "FandomWikiPageCommentsJobRequest", "FandomWikiPagesParams", "FandomWikiPagesJobRequest", "FandomWikiPostsParams", "FandomWikiPostsJobRequest", "FandomWikiRecentPostsParams", "FandomWikiRecentPostsJobRequest", "GitHubActivityParams", "GitHubActivityJobRequest", "GitHubContributionsParams", "GitHubContributionsJobRequest", "GitHubFollowersParams", "GitHubFollowersJobRequest", "GitHubFollowingParams", "GitHubFollowingJobRequest", "GitHubIssueParams", "GitHubIssueJobRequest", "GitHubIssueCommentsParams", "GitHubIssueCommentsJobRequest", "GitHubIssuesParams", "GitHubIssuesJobRequest", "GitHubPinnedRepositoriesParams", "GitHubPinnedRepositoriesJobRequest", "GitHubProfileParams", "GitHubProfileJobRequest", "GitHubProfilePullRequestsParams", "GitHubProfilePullRequestsJobRequest", "GitHubReadmeParams", "GitHubReadmeJobRequest", "GitHubReleasesParams", "GitHubReleasesJobRequest", "GitHubRepositoriesParams", "GitHubRepositoriesJobRequest", "GitHubRepositoryParams", "GitHubRepositoryJobRequest", "GitHubRepositoryContributorsParams", "GitHubRepositoryContributorsJobRequest", "GitHubSearchIssuesParams", "GitHubSearchIssuesJobRequest", "GitHubSearchProfilesParams", "GitHubSearchProfilesJobRequest", "GitHubSearchRepositoriesParams", "GitHubSearchRepositoriesJobRequest", "GitHubTrendingProfilesParams", "GitHubTrendingProfilesJobRequest", "GitHubTrendingRepositoriesParams", "GitHubTrendingRepositoriesJobRequest", "GoogleAdParams", "GoogleAdJobRequest", "GoogleAdsParams", "GoogleAdsJobRequest", "GoogleAdvertiserParams", "GoogleAdvertiserJobRequest", "GoogleSearchAdsParams", "GoogleSearchAdsJobRequest", "GoogleSearchAdvertisersParams", "GoogleSearchAdvertisersJobRequest", "GoogleSearchSuggestionsParams", "GoogleSearchSuggestionsJobRequest", "GoogleMapsContributorParams", "GoogleMapsContributorJobRequest", "GoogleMapsContributorReviewsParams", "GoogleMapsContributorReviewsJobRequest", "GoogleMapsPlaceParams", "GoogleMapsPlaceJobRequest", "GoogleMapsPlacePhotosParams", "GoogleMapsPlacePhotosJobRequest", "GoogleMapsPlacePostsParams", "GoogleMapsPlacePostsJobRequest", "GoogleMapsPlaceReviewsParams", "GoogleMapsPlaceReviewsJobRequest", "GoogleMapsPostParams", "GoogleMapsPostJobRequest", "GoogleMapsSearchPlacesParams", "GoogleMapsSearchPlacesJobRequest", "HackerNewsCommentParams", "HackerNewsCommentJobRequest", "HackerNewsCommentsParams", "HackerNewsCommentsJobRequest", "HackerNewsFeedStoriesParams", "HackerNewsFeedStoriesJobRequest", "HackerNewsSearchCommentsParams", "HackerNewsSearchCommentsJobRequest", "HackerNewsSearchStoriesParams", "HackerNewsSearchStoriesJobRequest", "HackerNewsStoryParams", "HackerNewsStoryJobRequest", "HackerNewsUserParams", "HackerNewsUserJobRequest", "HackerNewsUserCommentsParams", "HackerNewsUserCommentsJobRequest", "HackerNewsUserFavoritesParams", "HackerNewsUserFavoritesJobRequest", "HackerNewsUserStoriesParams", "HackerNewsUserStoriesJobRequest", "HackerNewsWhoishiringJobsParams", "HackerNewsWhoishiringJobsJobRequest", "InstagramCommentParams", "InstagramCommentJobRequest", "InstagramCommentsParams", "InstagramCommentsJobRequest", "InstagramEmbedParams", "InstagramEmbedJobRequest", "InstagramEngagementParams", "InstagramEngagementJobRequest", "InstagramHashtagParams", "InstagramHashtagJobRequest", "InstagramHashtagPostsParams", "InstagramHashtagPostsJobRequest", "InstagramHighlightsParams", "InstagramHighlightsJobRequest", "InstagramPlaceParams", "InstagramPlaceJobRequest", "InstagramPlacePostsParams", "InstagramPlacePostsJobRequest", "InstagramPlaylistStoriesParams", "InstagramPlaylistStoriesJobRequest", "InstagramPopularTrendsParams", "InstagramPopularTrendsJobRequest", "InstagramPostParams", "InstagramPostJobRequest", "InstagramPostsParams", "InstagramPostsJobRequest", "InstagramProfileParams", "InstagramProfileJobRequest", "InstagramReelsParams", "InstagramReelsJobRequest", "InstagramSearchHashtagsParams", "InstagramSearchHashtagsJobRequest", "InstagramSearchPlacesParams", "InstagramSearchPlacesJobRequest", "InstagramSearchPostsParams", "InstagramSearchPostsJobRequest", "InstagramSearchProfilesParams", "InstagramSearchProfilesJobRequest", "InstagramSearchSoundsParams", "InstagramSearchSoundsJobRequest", "InstagramSearchSuggestionsParams", "InstagramSearchSuggestionsJobRequest", "InstagramSimilarProfilesParams", "InstagramSimilarProfilesJobRequest", "InstagramSoundParams", "InstagramSoundJobRequest", "InstagramSoundPostsParams", "InstagramSoundPostsJobRequest", "InstagramStoryParams", "InstagramStoryJobRequest", "InstagramTopicParams", "InstagramTopicJobRequest", "InstagramTranscriptParams", "InstagramTranscriptJobRequest", "InstagramTrendingPostsParams", "InstagramTrendingPostsJobRequest", "InstagramUsernameParams", "InstagramUsernameJobRequest", "KickPostParams", "KickPostJobRequest", "KickTranscriptParams", "KickTranscriptJobRequest", "KomiPageParams", "KomiPageJobRequest", "KwaiPostParams", "KwaiPostJobRequest", "KwaiPostsParams", "KwaiPostsJobRequest", "KwaiProfileParams", "KwaiProfileJobRequest", "LnkBioProfileParams", "LnkBioProfileJobRequest", "LinkedInAdParams", "LinkedInAdJobRequest", "LinkedInCommentsParams", "LinkedInCommentsJobRequest", "LinkedInEmployeesParams", "LinkedInEmployeesJobRequest", "LinkedInEngagementParams", "LinkedInEngagementJobRequest", "LinkedInFollowingParams", "LinkedInFollowingJobRequest", "LinkedInJobParams", "LinkedInJobJobRequest", "LinkedInJobRelatedJobsParams", "LinkedInJobRelatedJobsJobRequest", "LinkedInJobsParams", "LinkedInJobsJobRequest", "LinkedInLikedPostsParams", "LinkedInLikedPostsJobRequest", "LinkedInPostParams", "LinkedInPostJobRequest", "LinkedInPostReactionsParams", "LinkedInPostReactionsJobRequest", "LinkedInPostRepostsParams", "LinkedInPostRepostsJobRequest", "LinkedInPostsParams", "LinkedInPostsJobRequest", "LinkedInProfileParams", "LinkedInProfileJobRequest", "LinkedInProfileCommentsParams", "LinkedInProfileCommentsJobRequest", "LinkedInProfileGroupsParams", "LinkedInProfileGroupsJobRequest", "LinkedInSearchAdsParams", "LinkedInSearchAdsJobRequest", "LinkedInSearchJobsParams", "LinkedInSearchJobsJobRequest", "LinkedInSearchPostsParams", "LinkedInSearchPostsJobRequest", "LinkedInSearchProfilesParams", "LinkedInSearchProfilesJobRequest", "LinkedInTranscriptParams", "LinkedInTranscriptJobRequest", "LinkmeProfileParams", "LinkmeProfileJobRequest", "LinktreeProfileParams", "LinktreeProfileJobRequest", "PillarPageParams", "PillarPageJobRequest", "PinterestBoardParams", "PinterestBoardJobRequest", "PinterestBoardPinsParams", "PinterestBoardPinsJobRequest", "PinterestBoardsParams", "PinterestBoardsJobRequest", "PinterestPinParams", "PinterestPinJobRequest", "PinterestPinsParams", "PinterestPinsJobRequest", "PinterestProfileParams", "PinterestProfileJobRequest", "PinterestSearchPinsParams", "PinterestSearchPinsJobRequest", "PinterestTopTrendsParams", "PinterestTopTrendsJobRequest", "PinterestTopicParams", "PinterestTopicJobRequest", "PinterestWebPageParams", "PinterestWebPageJobRequest", "RedditCommentsParams", "RedditCommentsJobRequest", "RedditEngagementParams", "RedditEngagementJobRequest", "RedditPostParams", "RedditPostJobRequest", "RedditPostsParams", "RedditPostsJobRequest", "RedditProfileParams", "RedditProfileJobRequest", "RedditProfileCommentsParams", "RedditProfileCommentsJobRequest", "RedditSearchCommentsParams", "RedditSearchCommentsJobRequest", "RedditSearchPostsParams", "RedditSearchPostsJobRequest", "RedditSearchProfilesParams", "RedditSearchProfilesJobRequest", "RedditSearchSubredditsParams", "RedditSearchSubredditsJobRequest", "RedditSubredditParams", "RedditSubredditJobRequest", "RedditSubredditPostsParams", "RedditSubredditPostsJobRequest", "RedditTranscriptParams", "RedditTranscriptJobRequest", "RumbleCommentsParams", "RumbleCommentsJobRequest", "RumbleEngagementParams", "RumbleEngagementJobRequest", "RumblePostParams", "RumblePostJobRequest", "RumblePostsParams", "RumblePostsJobRequest", "RumbleProfileParams", "RumbleProfileJobRequest", "RumbleSearchPostsParams", "RumbleSearchPostsJobRequest", "RumbleTranscriptParams", "RumbleTranscriptJobRequest", "SnapchatCommentsParams", "SnapchatCommentsJobRequest", "SnapchatProfileParams", "SnapchatProfileJobRequest", "SnapchatSpotlightParams", "SnapchatSpotlightJobRequest", "SoundCloudArtistParams", "SoundCloudArtistJobRequest", "SoundCloudTrackParams", "SoundCloudTrackJobRequest", "SoundCloudTracksParams", "SoundCloudTracksJobRequest", "SpotifyAlbumParams", "SpotifyAlbumJobRequest", "SpotifyArtistParams", "SpotifyArtistJobRequest", "SpotifyPlaylistParams", "SpotifyPlaylistJobRequest", "SpotifyPlaylistTracksParams", "SpotifyPlaylistTracksJobRequest", "SpotifyPodcastParams", "SpotifyPodcastJobRequest", "SpotifyPodcastEpisodesParams", "SpotifyPodcastEpisodesJobRequest", "SpotifySearchAlbumsParams", "SpotifySearchAlbumsJobRequest", "SpotifySearchArtistsParams", "SpotifySearchArtistsJobRequest", "SpotifySearchPlaylistsParams", "SpotifySearchPlaylistsJobRequest", "SpotifySearchPodcastsParams", "SpotifySearchPodcastsJobRequest", "SpotifySearchTracksParams", "SpotifySearchTracksJobRequest", "SpotifyTrackParams", "SpotifyTrackJobRequest", "TelegramChannelParams", "TelegramChannelJobRequest", "TelegramChannelPostsParams", "TelegramChannelPostsJobRequest", "TelegramPostParams", "TelegramPostJobRequest", "TelegramSearchChannelsParams", "TelegramSearchChannelsJobRequest", "ThreadsCommentsParams", "ThreadsCommentsJobRequest", "ThreadsPostParams", "ThreadsPostJobRequest", "ThreadsPostsParams", "ThreadsPostsJobRequest", "ThreadsProfileParams", "ThreadsProfileJobRequest", "ThreadsSearchPostsParams", "ThreadsSearchPostsJobRequest", "ThreadsSearchProfilesParams", "ThreadsSearchProfilesJobRequest", "TikTokAdParams", "TikTokAdJobRequest", "TikTokAudienceParams", "TikTokAudienceJobRequest", "TikTokCommentParams", "TikTokCommentJobRequest", "TikTokCommentsParams", "TikTokCommentsJobRequest", "TikTokDownloadParams", "TikTokDownloadJobRequest", "TikTokEffectParams", "TikTokEffectJobRequest", "TikTokEffectPostsParams", "TikTokEffectPostsJobRequest", "TikTokEngagementParams", "TikTokEngagementJobRequest", "TikTokFollowersParams", "TikTokFollowersJobRequest", "TikTokFollowingParams", "TikTokFollowingJobRequest", "TikTokHashtagParams", "TikTokHashtagJobRequest", "TikTokHashtagPostsParams", "TikTokHashtagPostsJobRequest", "TikTokLikedPostsParams", "TikTokLikedPostsJobRequest", "TikTokLiveParams", "TikTokLiveJobRequest", "TikTokPlacePostsParams", "TikTokPlacePostsJobRequest", "TikTokPlaylistPostsParams", "TikTokPlaylistPostsJobRequest", "TikTokPlaylistsParams", "TikTokPlaylistsJobRequest", "TikTokPostParams", "TikTokPostJobRequest", "TikTokPostsParams", "TikTokPostsJobRequest", "TikTokProfileParams", "TikTokProfileJobRequest", "TikTokRepliesParams", "TikTokRepliesJobRequest", "TikTokSearchAdsParams", "TikTokSearchAdsJobRequest", "TikTokSearchHashtagsParams", "TikTokSearchHashtagsJobRequest", "TikTokSearchPostsParams", "TikTokSearchPostsJobRequest", "TikTokSearchProfilesParams", "TikTokSearchProfilesJobRequest", "TikTokSearchSoundsParams", "TikTokSearchSoundsJobRequest", "TikTokSearchSuggestionsParams", "TikTokSearchSuggestionsJobRequest", "TikTokSearchTopParams", "TikTokSearchTopJobRequest", "TikTokSoundParams", "TikTokSoundJobRequest", "TikTokSoundPostsParams", "TikTokSoundPostsJobRequest", "TikTokTopAdsParams", "TikTokTopAdsJobRequest", "TikTokTopPostsParams", "TikTokTopPostsJobRequest", "TikTokTranscriptParams", "TikTokTranscriptJobRequest", "TikTokTrendingHashtagsParams", "TikTokTrendingHashtagsJobRequest", "TikTokTrendingPostsParams", "TikTokTrendingPostsJobRequest", "TikTokShopProductParams", "TikTokShopProductJobRequest", "TikTokShopProductsParams", "TikTokShopProductsJobRequest", "TikTokShopReviewsParams", "TikTokShopReviewsJobRequest", "TikTokShopSearchProductsParams", "TikTokShopSearchProductsJobRequest", "TruthSocialPostParams", "TruthSocialPostJobRequest", "TruthSocialPostsParams", "TruthSocialPostsJobRequest", "TruthSocialProfileParams", "TruthSocialProfileJobRequest", "TwitchProfileParams", "TwitchProfileJobRequest", "TwitchScheduleParams", "TwitchScheduleJobRequest", "TwitchTranscriptParams", "TwitchTranscriptJobRequest", "TwitchVideoParams", "TwitchVideoJobRequest", "TwitchVideosParams", "TwitchVideosJobRequest", "XCommentsParams", "XCommentsJobRequest", "XCommunityParams", "XCommunityJobRequest", "XCommunityPostsParams", "XCommunityPostsJobRequest", "XEngagementParams", "XEngagementJobRequest", "XFriendshipParams", "XFriendshipJobRequest", "XListParams", "XListJobRequest", "XListFollowersParams", "XListFollowersJobRequest", "XPostParams", "XPostJobRequest", "XPostsParams", "XPostsJobRequest", "XProfileParams", "XProfileJobRequest", "XProfileMentionsParams", "XProfileMentionsJobRequest", "XSearchCommunitiesParams", "XSearchCommunitiesJobRequest", "XSearchHashtagsParams", "XSearchHashtagsJobRequest", "XSearchPostsParams", "XSearchPostsJobRequest", "XSearchProfilesParams", "XSearchProfilesJobRequest", "XSpaceParams", "XSpaceJobRequest", "XTranscriptParams", "XTranscriptJobRequest", "YelpSearchBusinessesParams", "YelpSearchBusinessesJobRequest", "YouTubeChannelPostsParams", "YouTubeChannelPostsJobRequest", "YouTubeCommentsParams", "YouTubeCommentsJobRequest", "YouTubeDownloadParams", "YouTubeDownloadJobRequest", "YouTubeEngagementParams", "YouTubeEngagementJobRequest", "YouTubeHashtagPostsParams", "YouTubeHashtagPostsJobRequest", "YouTubePlaylistParams", "YouTubePlaylistJobRequest", "YouTubePlaylistPostsParams", "YouTubePlaylistPostsJobRequest", "YouTubePlaylistsParams", "YouTubePlaylistsJobRequest", "YouTubePostParams", "YouTubePostJobRequest", "YouTubePostRelatedPostsParams", "YouTubePostRelatedPostsJobRequest", "YouTubePostsParams", "YouTubePostsJobRequest", "YouTubeProfileParams", "YouTubeProfileJobRequest", "YouTubeRepliesParams", "YouTubeRepliesJobRequest", "YouTubeSearchPlaylistsParams", "YouTubeSearchPlaylistsJobRequest", "YouTubeSearchPostsParams", "YouTubeSearchPostsJobRequest", "YouTubeSearchProfilesParams", "YouTubeSearchProfilesJobRequest", "YouTubeSearchSuggestionsParams", "YouTubeSearchSuggestionsJobRequest", "YouTubeSoundPostsParams", "YouTubeSoundPostsJobRequest", "YouTubeTopPostsParams", "YouTubeTopPostsJobRequest", "YouTubeTranscriptParams", "YouTubeTranscriptJobRequest", "YouTubeTrendingPostsParams", "YouTubeTrendingPostsJobRequest", "JobRequestParam", "EnvelopeMeta", "EnvelopePage", "EnvelopeRouteMeta"]
+__all__ = ["BrandInput", "CriterionResult", "Entity", "BrandMention", "BrandSafetyLevel", "Aspect", "TranscriptSegment", "ProfileRef", "ActivityRepository", "ActivityTarget", "ActivityMetrics", "GitHubActivitySpecific", "FandomActivitySpecific", "ActivityPlatformSpecific", "Activity", "Media", "AdCreative", "Range", "MoneyRange", "TikTokAdReachSegment", "TikTokAdCountryTargeting", "TikTokAdTargeting", "TikTokAdSpecific", "GoogleAdServiceImpressions", "GoogleAdRegion", "GoogleAdLocation", "GoogleAdTargetingCriterion", "GoogleAdTargeting", "GoogleAdSpecific", "FacebookAdLocation", "FacebookAdAgeGenderReach", "FacebookAdCountryReach", "FacebookAdTargeting", "FacebookAdAgeGenderShare", "FacebookAdRegionShare", "FacebookAdImpressionShares", "FacebookAdSpecific", "LinkedInAdCountry", "LinkedInAdSegments", "LinkedInAdCriterion", "LinkedInAdTargeting", "LinkedInAdMessage", "LinkedInAdJob", "LinkedInAdEvent", "LinkedInAdDocument", "LinkedInAdCompany", "LinkedInAdSpecific", "AdPlatformSpecific", "AdAnalysis", "Ad", "AlbumCopyright", "AlbumTrackMetrics", "AlbumTrack", "AlbumMetrics", "SoundcloudAlbumMetrics", "SoundcloudAlbumSpecific", "SpotifyAlbumSpecific", "ApplemusicItem", "ApplemusicAlbumSpecific", "AlbumPlatformSpecific", "Album", "AudienceCountryMetrics", "AudienceCountry", "AudienceMember", "AudienceMetrics", "AudiencePlatformSpecific", "Audience", "CommentMetrics", "TikTokCommentSpecific", "RumbleCommentSpecific", "ThreadsCommentSpecific", "RedditSubredditRef", "RedditCommentPost", "RedditCommentSpecific", "InstagramCommentSpecific", "FacebookReaction", "FacebookCommentSpecific", "BlueskyLinkCard", "PostMetrics", "BlueskyEmbeddedPost", "BlueskyCommentSpecific", "SnapchatCommentSpecific", "GitHubReactions", "GitHubCommentSpecific", "LinkedInCommentPost", "LinkedInCommentSpecific", "HackernewsCommentStory", "HackernewsCommentSpecific", "Link", "XMediaVariant", "ProfileMetrics", "XEmbeddedPost", "XCard", "XPollChoice", "XPoll", "XCommentSpecific", "FandomCommentSpecific", "CommentPlatformSpecific", "CommentAnalysis", "Comment", "CommunityRule", "CommunityMetrics", "FacebookCommunitySpecific", "FandomForum", "FandomCommunitySpecific", "RedditCommunitySpecific", "XCommunitySpecific", "CommunityPlatformSpecific", "Community", "ContributionDayMetrics", "ContributionDay", "ContributionCalendarMetrics", "GitHubContributionCalendarSpecific", "ContributionCalendarPlatformSpecific", "ContributionCalendar", "DownloadFile", "TikTokDownloadSpecific", "DownloadPlatformSpecific", "Download", "EffectMetrics", "TikTokEffectSpecific", "EffectPlatformSpecific", "Effect", "EmbedPlatformSpecific", "Embed", "YouTubeProfileSpecific", "InstagramProfileSpecific", "RumbleProfileSpecific", "ThreadsProfileSpecific", "TikTokProfileSpecific", "RedditTrophy", "RedditProfileSpecific", "GoogleRegulatoryID", "GoogleElectionAdvertiser", "GoogleProfileSpecific", "FacebookBusinessPeriod", "FacebookBusinessDay", "FacebookAdminCountry", "FacebookNameChange", "FacebookProfileSpecific", "TruthsocialProfileSpecific", "PillarSocial", "PillarLink", "PillarProduct", "PillarVideo", "PillarChannel", "PillarProfileSpecific", "LinktreeLink", "LinktreeSocialLink", "LinktreeProfileSpecific", "LinkbioSocialLink", "LinkbioProfileSpecific", "LinkmeSocialLink", "LinkmeLinkPlatform", "LinkmeFeaturedLink", "LinkmeProfileSpecific", "XAffiliation", "XProfileSpecific", "LinkedInAddress", "LinkedInLocation", "LinkedInPageRef", "LinkedInPosition", "LinkedInEducation", "LinkedInVolunteering", "LinkedInProject", "LinkedInPublication", "LinkedInHonor", "LinkedInCertification", "LinkedInPatent", "LinkedInCourse", "LinkedInOrganization", "LinkedInLanguage", "LinkedInTestScore", "LinkedInRecommendation", "LinkedInMemberRef", "LinkedInProfileSpecific", "KomiSocialLink", "KomiItemLink", "KomiPageItem", "KomiProfileSpecific", "BlueskyVerification", "BlueskyProfileSpecific", "SoundcloudSocialLink", "SoundcloudProfileSpecific", "SnapchatSnap", "SnapchatStory", "SnapchatHighlight", "SnapchatSpotlightMetrics", "SnapchatSpotlightSummary", "SnapchatProfileSpecific", "KwaiProfileSpecific", "TwitchCategory", "TwitchStream", "TwitchBroadcast", "TwitchTeam", "TwitchProfileSpecific", "TelegramProfileSpecific", "SpotifyTopCity", "SpotifyArtistTrack", "SpotifyRelease", "SpotifyReleases", "SpotifyConcert", "SpotifyPlaylistRef", "SpotifyPinnedItem", "SpotifyProfileSpecific", "ApplemusicProfileSpecific", "PinterestProfileSpecific", "RatingDistribution", "AmazonSellerRatings", "AmazonSellerFeedback", "AmazonSellerBusiness", "AmazonCuration", "AmazonTrendingPick", "AmazonStorefront", "AmazonProfileSpecific", "GithubPopularRepository", "GithubProfileSpecific", "HackernewsProfileSpecific", "CosmosProfileSpecific", "GoogleMapsContributions", "GoogleMapsProfileSpecific", "ProfilePlatformSpecific", "ProfileAnalysis", "Profile", "SoundMetrics", "SoundRef", "TikTokPostLocation", "TikTokPostMusic", "TikTokPostBoard", "TikTokPostSpecific", "YouTubeChapter", "YouTubePollChoice", "YouTubePoll", "YouTubeEmbeddedPost", "YouTubePlaylistRef", "YouTubePostSpecific", "RumbleCaptionTrack", "RumbleFile", "RumblePostSpecific", "InstagramPostLocation", "InstagramLink", "InstagramPostSpecific", "FacebookSharedPost", "FacebookLink", "FacebookPostGroup", "FacebookPostListing", "FacebookPostSpecific", "ThreadsQuotedPost", "ThreadsLink", "ThreadsPostSpecific", "RedditPostSpecific", "TruthsocialPostRef", "TruthsocialGroup", "TruthsocialLink", "TruthsocialPollOption", "TruthsocialPoll", "TruthsocialPostSpecific", "KickCategory", "KickVOD", "KickPostSpecific", "XArticle", "XPostCommunity", "XPostSpecific", "TelegramForward", "TelegramReply", "TelegramReaction", "TelegramLinkPreview", "TelegramPollOption", "TelegramPoll", "TelegramDocument", "TelegramButton", "TelegramPostSpecific", "LinkedInLink", "LinkedInDocument", "LinkedInResharedPost", "LinkedInPostComment", "LinkedInArticleCard", "LinkedInReaction", "LinkedInPostSpecific", "BlueskyPostSpecific", "SoundcloudTranscoding", "SoundcloudPostSpecific", "SnapchatLensCredit", "SnapchatPlaceCredit", "SnapchatPostSpecific", "KwaiTaggedAccount", "KwaiPlace", "KwaiDuetSource", "KwaiPostSpecific", "TwitchChapter", "TwitchSourceVideo", "TwitchRendition", "TwitchPostSpecific", "SpotifyCredit", "SpotifyPostSpecific", "ApplemusicPostSpecific", "PinterestBoardRef", "PinterestPostSpecific", "AmazonProductRef", "AmazonCaptionTrack", "AmazonPostSpecific", "HackernewsPollOption", "HackernewsPostSpecific", "CosmosSourceAuthor", "CosmosProduct", "CosmosPostSpecific", "FandomForumRef", "FandomPageRef", "FandomPollAnswer", "FandomPoll", "FandomPostSpecific", "PlaceRef", "GoogleMapsPostSpecific", "PostPlatformSpecific", "PostAnalysis", "Post", "EngagementPost", "EngagementFormat", "EngagementMetrics", "EngagementPlatformSpecific", "Engagement", "EventMetrics", "FacebookEventMetrics", "FacebookEventSpecific", "EventPlatformSpecific", "ScheduledEvent", "HashtagMetrics", "TikTokHashtagTrendPoint", "TikTokHashtagSpecific", "InstagramHashtagSpecific", "YouTubeHashtagSpecific", "ThreadsHashtagSpecific", "HashtagPlatformSpecific", "Hashtag", "RepositoryRef", "IssueMilestone", "IssueMetrics", "GitHubIssueSpecific", "IssuePlatformSpecific", "IssueAnalysis", "Issue", "JobPostingLocation", "JobPostingSalary", "JobPostingMetrics", "LinkedInJobPostingSpecific", "HackernewsJobThread", "HackernewsJobPostingSpecific", "JobPostingPlatformSpecific", "JobPosting", "LiveStream", "LiveMetrics", "TikTokLiveSpecific", "TwitchScheduleBreak", "TwitchLiveSpecific", "XLiveMetrics", "XLiveSpecific", "LivePlatformSpecific", "Live", "OfferShipping", "OfferMetrics", "AmazonOfferSpecific", "OfferPlatformSpecific", "Offer", "PlacePeriod", "PlaceHours", "PlaceMetrics", "TikTokPlaceSpecific", "InstagramPlaceSpecific", "FacebookPlaceSpecific", "GoogleMapsReviewTopic", "GoogleMapsAttribute", "GoogleMapsOtherHours", "GoogleMapsPlaceSpecific", "PlacePlatformSpecific", "PlaceAnalysis", "Place", "PlaylistMetrics", "YouTubePlaylistSpecific", "SpotifyPlaylistSpecific", "ApplemusicPlaylistSpecific", "PinterestPlaylistSpecific", "AmazonPlaylistSpecific", "XPlaylistSpecific", "CosmosPlaylistSpecific", "PlaylistPlatformSpecific", "Playlist", "PodcastMetrics", "PodcastPlatformSpecific", "Podcast", "ProductAttribute", "ProductShipping", "AmazonContributor", "AmazonProductMetrics", "AmazonCategory", "AmazonRank", "ProductVariantOption", "ProductVariant", "AmazonDeal", "AmazonProductSpecific", "FacebookProductSpecific", "TikTokShopProductMetrics", "TikTokShopShopMetrics", "TikTokShopShop", "TikTokShopProductSpecific", "ProductPlatformSpecific", "Product", "ReadmePlatformSpecific", "Readme", "XRelationshipSpecific", "RelationshipPlatformSpecific", "Relationship", "ReleaseAssetMetrics", "ReleaseAsset", "ReleaseMetrics", "GitHubReleaseSpecific", "ReleasePlatformSpecific", "Release", "RepositoryLicense", "RepositoryMetrics", "GitHubRepositorySpecific", "RepositoryPlatformSpecific", "RepositoryAnalysis", "Repository", "ReviewReply", "ReviewMetrics", "GoogleMapsReviewer", "GoogleMapsAspectRating", "GoogleMapsVisitDetail", "GoogleMapsReviewSpecific", "ReviewPlatformSpecific", "ReviewAnalysis", "Review", "StreamingLink", "TikTokMatchedSong", "TikTokSoundSpecific", "InstagramSoundSourcePost", "InstagramSoundSpecific", "SoundPlatformSpecific", "Sound", "HashtagRef", "TikTokSuggestionSpecific", "InstagramSuggestionSpecific", "GoogleSuggestionSpecific", "YouTubeSuggestionEntity", "YouTubeSuggestionSpecific", "SuggestionPlatformSpecific", "Suggestion", "InstagramTopicSpecific", "PinterestTopicRef", "PinterestRefinement", "PinterestTopicSpecific", "TopicPlatformSpecific", "Topic", "Segment", "RedditTranscriptSpecific", "RumbleTranscriptSpecific", "XTranscriptSpecific", "TranscriptPlatformSpecific", "TranscriptAnalysis", "Transcript", "GoogleTrendMetrics", "TrendPoint", "GoogleTrendSpecific", "PinterestTrendSpecific", "InstagramTrendMetrics", "InstagramTrendSpecific", "TrendPlatformSpecific", "Trend", "UsernamePlatformSpecific", "Username", "WebPageMetrics", "WebPagePlatformSpecific", "WebPage", "ProfileSummary", "PostSummary", "HashtagSummary", "SoundSummary", "PlaceSummary", "CommunitySummary", "WebResultDetails", "FacebookWebResultSpecific", "LinkedInWebResultSpecific", "YelpWebResultSpecific", "WebResultPlatformSpecific", "WebResultAnalysis", "WebResult", "WikiRef", "WikiSection", "FandomLanguageLink", "FandomInfoboxImage", "FandomInfoboxField", "FandomInfobox", "FandomWikiFile", "FandomWikiPageSpecific", "WikiPagePlatformSpecific", "WikiPage", "InputRef", "Warning", "ResponseMeta", "PageInfo", "RouteMeta", "SpendLimitState", "APIKey", "Account", "UsageLatencyBucket", "UsageLatency", "UsageResult", "UsageBucket", "UsageRateBucket", "CreditTransaction", "CheckoutSession", "Subscription", "PaymentMethodSummary", "AutoTopupCharge", "AutoTopup", "Purchase", "PurchaseReceipt", "ResponseBodyState", "RequestLogError", "RequestLogEntry", "RequestResponse", "APIKeyCreated", "APIKeyRef", "APIKeyRevoked", "JobRequestCounts", "JobCredits", "Job", "ResultEnvelope", "ErrorDetail", "JobResult", "JobWaitResults", "MonitorWatchRule", "MonitorChangeCounts", "MonitorRun", "MonitorTotals", "Monitor", "Deleted", "MonitorFieldChange", "MonitorChange", "WebhookEndpoint", "Event", "WebhookDelivery", "NotificationPreference", "NotificationPreferences", "JobEventData", "CreditsLowData", "CreditsDepletedData", "PlanEventData", "EventSpendLimit", "SpendLimitReachedData", "APIKeyEventData", "MonitorRef", "MonitorChangedData", "MonitorPausedData", "WebhookTestData", "SpendLimitParam", "MonitorWatchRuleParam", "NotificationPreferenceUpdateParam", "AmazonDealProductsParams", "AmazonDealProductsJobRequest", "AmazonOffersParams", "AmazonOffersJobRequest", "AmazonProductParams", "AmazonProductJobRequest", "AmazonReviewsParams", "AmazonReviewsJobRequest", "AmazonSearchProductsParams", "AmazonSearchProductsJobRequest", "AmazonSellerParams", "AmazonSellerJobRequest", "AmazonShopParams", "AmazonShopJobRequest", "AmazonShopListsParams", "AmazonShopListsJobRequest", "AmazonShopPostsParams", "AmazonShopPostsJobRequest", "AmazonTopProductsParams", "AmazonTopProductsJobRequest", "AppleMusicAlbumParams", "AppleMusicAlbumJobRequest", "AppleMusicArtistParams", "AppleMusicArtistJobRequest", "AppleMusicSearchAlbumsParams", "AppleMusicSearchAlbumsJobRequest", "AppleMusicSearchArtistsParams", "AppleMusicSearchArtistsJobRequest", "AppleMusicSearchPlaylistsParams", "AppleMusicSearchPlaylistsJobRequest", "AppleMusicSearchTracksParams", "AppleMusicSearchTracksJobRequest", "AppleMusicTopAlbumsParams", "AppleMusicTopAlbumsJobRequest", "AppleMusicTopPlaylistsParams", "AppleMusicTopPlaylistsJobRequest", "AppleMusicTopTracksParams", "AppleMusicTopTracksJobRequest", "AppleMusicTrackParams", "AppleMusicTrackJobRequest", "BlueskyCommentsParams", "BlueskyCommentsJobRequest", "BlueskyPostParams", "BlueskyPostJobRequest", "BlueskyPostsParams", "BlueskyPostsJobRequest", "BlueskyProfileParams", "BlueskyProfileJobRequest", "BlueskySearchPostsParams", "BlueskySearchPostsJobRequest", "CosmosCollectionParams", "CosmosCollectionJobRequest", "CosmosCollectionPostsParams", "CosmosCollectionPostsJobRequest", "CosmosCollectionsParams", "CosmosCollectionsJobRequest", "CosmosPostParams", "CosmosPostJobRequest", "CosmosPostsParams", "CosmosPostsJobRequest", "CosmosProfileParams", "CosmosProfileJobRequest", "CosmosSearchCollectionsParams", "CosmosSearchCollectionsJobRequest", "CosmosSearchPostsParams", "CosmosSearchPostsJobRequest", "FacebookAdParams", "FacebookAdJobRequest", "FacebookAdTranscriptParams", "FacebookAdTranscriptJobRequest", "FacebookAdsParams", "FacebookAdsJobRequest", "FacebookAdvertiserParams", "FacebookAdvertiserJobRequest", "FacebookCommentsParams", "FacebookCommentsJobRequest", "FacebookEngagementParams", "FacebookEngagementJobRequest", "FacebookEventParams", "FacebookEventJobRequest", "FacebookEventsParams", "FacebookEventsJobRequest", "FacebookGroupParams", "FacebookGroupJobRequest", "FacebookGroupPostsParams", "FacebookGroupPostsJobRequest", "FacebookListingParams", "FacebookListingJobRequest", "FacebookPhotosParams", "FacebookPhotosJobRequest", "FacebookPlaceEventsParams", "FacebookPlaceEventsJobRequest", "FacebookPostParams", "FacebookPostJobRequest", "FacebookPostsParams", "FacebookPostsJobRequest", "FacebookProfileParams", "FacebookProfileJobRequest", "FacebookReelsParams", "FacebookReelsJobRequest", "FacebookRepliesParams", "FacebookRepliesJobRequest", "FacebookSearchAdsParams", "FacebookSearchAdsJobRequest", "FacebookSearchAdvertisersParams", "FacebookSearchAdvertisersJobRequest", "FacebookSearchEventsParams", "FacebookSearchEventsJobRequest", "FacebookSearchGroupsParams", "FacebookSearchGroupsJobRequest", "FacebookSearchListingsParams", "FacebookSearchListingsJobRequest", "FacebookSearchPlacesParams", "FacebookSearchPlacesJobRequest", "FacebookSearchPostsParams", "FacebookSearchPostsJobRequest", "FacebookSearchProfilesParams", "FacebookSearchProfilesJobRequest", "FacebookTranscriptParams", "FacebookTranscriptJobRequest", "FandomCommentsParams", "FandomCommentsJobRequest", "FandomPostParams", "FandomPostJobRequest", "FandomSearchWikiPagesParams", "FandomSearchWikiPagesJobRequest", "FandomWikiParams", "FandomWikiJobRequest", "FandomWikiActivityParams", "FandomWikiActivityJobRequest", "FandomWikiPageParams", "FandomWikiPageJobRequest", "FandomWikiPageCommentsParams", "FandomWikiPageCommentsJobRequest", "FandomWikiPagesParams", "FandomWikiPagesJobRequest", "FandomWikiPostsParams", "FandomWikiPostsJobRequest", "FandomWikiRecentPostsParams", "FandomWikiRecentPostsJobRequest", "GitHubActivityParams", "GitHubActivityJobRequest", "GitHubContributionsParams", "GitHubContributionsJobRequest", "GitHubFollowersParams", "GitHubFollowersJobRequest", "GitHubFollowingParams", "GitHubFollowingJobRequest", "GitHubIssueParams", "GitHubIssueJobRequest", "GitHubIssueCommentsParams", "GitHubIssueCommentsJobRequest", "GitHubIssuesParams", "GitHubIssuesJobRequest", "GitHubPinnedRepositoriesParams", "GitHubPinnedRepositoriesJobRequest", "GitHubProfileParams", "GitHubProfileJobRequest", "GitHubProfilePullRequestsParams", "GitHubProfilePullRequestsJobRequest", "GitHubReadmeParams", "GitHubReadmeJobRequest", "GitHubReleasesParams", "GitHubReleasesJobRequest", "GitHubRepositoriesParams", "GitHubRepositoriesJobRequest", "GitHubRepositoryParams", "GitHubRepositoryJobRequest", "GitHubRepositoryContributorsParams", "GitHubRepositoryContributorsJobRequest", "GitHubSearchIssuesParams", "GitHubSearchIssuesJobRequest", "GitHubSearchProfilesParams", "GitHubSearchProfilesJobRequest", "GitHubSearchRepositoriesParams", "GitHubSearchRepositoriesJobRequest", "GitHubTrendingProfilesParams", "GitHubTrendingProfilesJobRequest", "GitHubTrendingRepositoriesParams", "GitHubTrendingRepositoriesJobRequest", "GoogleAdParams", "GoogleAdJobRequest", "GoogleAdsParams", "GoogleAdsJobRequest", "GoogleAdvertiserParams", "GoogleAdvertiserJobRequest", "GoogleSearchAdsParams", "GoogleSearchAdsJobRequest", "GoogleSearchAdvertisersParams", "GoogleSearchAdvertisersJobRequest", "GoogleSearchSuggestionsParams", "GoogleSearchSuggestionsJobRequest", "GoogleMapsContributorParams", "GoogleMapsContributorJobRequest", "GoogleMapsContributorReviewsParams", "GoogleMapsContributorReviewsJobRequest", "GoogleMapsPlaceParams", "GoogleMapsPlaceJobRequest", "GoogleMapsPlacePhotosParams", "GoogleMapsPlacePhotosJobRequest", "GoogleMapsPlacePostsParams", "GoogleMapsPlacePostsJobRequest", "GoogleMapsPlaceReviewsParams", "GoogleMapsPlaceReviewsJobRequest", "GoogleMapsPostParams", "GoogleMapsPostJobRequest", "GoogleMapsSearchPlacesParams", "GoogleMapsSearchPlacesJobRequest", "HackerNewsCommentParams", "HackerNewsCommentJobRequest", "HackerNewsCommentsParams", "HackerNewsCommentsJobRequest", "HackerNewsFeedStoriesParams", "HackerNewsFeedStoriesJobRequest", "HackerNewsSearchCommentsParams", "HackerNewsSearchCommentsJobRequest", "HackerNewsSearchStoriesParams", "HackerNewsSearchStoriesJobRequest", "HackerNewsStoryParams", "HackerNewsStoryJobRequest", "HackerNewsUserParams", "HackerNewsUserJobRequest", "HackerNewsUserCommentsParams", "HackerNewsUserCommentsJobRequest", "HackerNewsUserFavoritesParams", "HackerNewsUserFavoritesJobRequest", "HackerNewsUserStoriesParams", "HackerNewsUserStoriesJobRequest", "HackerNewsWhoishiringJobsParams", "HackerNewsWhoishiringJobsJobRequest", "InstagramCommentParams", "InstagramCommentJobRequest", "InstagramCommentsParams", "InstagramCommentsJobRequest", "InstagramEmbedParams", "InstagramEmbedJobRequest", "InstagramEngagementParams", "InstagramEngagementJobRequest", "InstagramHashtagParams", "InstagramHashtagJobRequest", "InstagramHashtagPostsParams", "InstagramHashtagPostsJobRequest", "InstagramHighlightsParams", "InstagramHighlightsJobRequest", "InstagramPlaceParams", "InstagramPlaceJobRequest", "InstagramPlacePostsParams", "InstagramPlacePostsJobRequest", "InstagramPlaylistStoriesParams", "InstagramPlaylistStoriesJobRequest", "InstagramPopularTrendsParams", "InstagramPopularTrendsJobRequest", "InstagramPostParams", "InstagramPostJobRequest", "InstagramPostsParams", "InstagramPostsJobRequest", "InstagramProfileParams", "InstagramProfileJobRequest", "InstagramReelsParams", "InstagramReelsJobRequest", "InstagramSearchHashtagsParams", "InstagramSearchHashtagsJobRequest", "InstagramSearchPlacesParams", "InstagramSearchPlacesJobRequest", "InstagramSearchPostsParams", "InstagramSearchPostsJobRequest", "InstagramSearchProfilesParams", "InstagramSearchProfilesJobRequest", "InstagramSearchSoundsParams", "InstagramSearchSoundsJobRequest", "InstagramSearchSuggestionsParams", "InstagramSearchSuggestionsJobRequest", "InstagramSimilarProfilesParams", "InstagramSimilarProfilesJobRequest", "InstagramSoundParams", "InstagramSoundJobRequest", "InstagramSoundPostsParams", "InstagramSoundPostsJobRequest", "InstagramStoryParams", "InstagramStoryJobRequest", "InstagramTopicParams", "InstagramTopicJobRequest", "InstagramTranscriptParams", "InstagramTranscriptJobRequest", "InstagramTrendingPostsParams", "InstagramTrendingPostsJobRequest", "InstagramUsernameParams", "InstagramUsernameJobRequest", "KickPostParams", "KickPostJobRequest", "KickTranscriptParams", "KickTranscriptJobRequest", "KomiPageParams", "KomiPageJobRequest", "KwaiPostParams", "KwaiPostJobRequest", "KwaiPostsParams", "KwaiPostsJobRequest", "KwaiProfileParams", "KwaiProfileJobRequest", "LnkBioProfileParams", "LnkBioProfileJobRequest", "LinkedInAdParams", "LinkedInAdJobRequest", "LinkedInCommentsParams", "LinkedInCommentsJobRequest", "LinkedInEmployeesParams", "LinkedInEmployeesJobRequest", "LinkedInEngagementParams", "LinkedInEngagementJobRequest", "LinkedInFollowingParams", "LinkedInFollowingJobRequest", "LinkedInJobParams", "LinkedInJobJobRequest", "LinkedInJobRelatedJobsParams", "LinkedInJobRelatedJobsJobRequest", "LinkedInJobsParams", "LinkedInJobsJobRequest", "LinkedInLikedPostsParams", "LinkedInLikedPostsJobRequest", "LinkedInPostParams", "LinkedInPostJobRequest", "LinkedInPostReactionsParams", "LinkedInPostReactionsJobRequest", "LinkedInPostRepostsParams", "LinkedInPostRepostsJobRequest", "LinkedInPostsParams", "LinkedInPostsJobRequest", "LinkedInProfileParams", "LinkedInProfileJobRequest", "LinkedInProfileCommentsParams", "LinkedInProfileCommentsJobRequest", "LinkedInProfileGroupsParams", "LinkedInProfileGroupsJobRequest", "LinkedInSearchAdsParams", "LinkedInSearchAdsJobRequest", "LinkedInSearchJobsParams", "LinkedInSearchJobsJobRequest", "LinkedInSearchPostsParams", "LinkedInSearchPostsJobRequest", "LinkedInSearchProfilesParams", "LinkedInSearchProfilesJobRequest", "LinkedInTranscriptParams", "LinkedInTranscriptJobRequest", "LinkmeProfileParams", "LinkmeProfileJobRequest", "LinktreeProfileParams", "LinktreeProfileJobRequest", "PillarPageParams", "PillarPageJobRequest", "PinterestBoardParams", "PinterestBoardJobRequest", "PinterestBoardPinsParams", "PinterestBoardPinsJobRequest", "PinterestBoardsParams", "PinterestBoardsJobRequest", "PinterestPinParams", "PinterestPinJobRequest", "PinterestPinsParams", "PinterestPinsJobRequest", "PinterestProfileParams", "PinterestProfileJobRequest", "PinterestSearchPinsParams", "PinterestSearchPinsJobRequest", "PinterestTopTrendsParams", "PinterestTopTrendsJobRequest", "PinterestTopicParams", "PinterestTopicJobRequest", "PinterestWebPageParams", "PinterestWebPageJobRequest", "RedditCommentsParams", "RedditCommentsJobRequest", "RedditEngagementParams", "RedditEngagementJobRequest", "RedditPostParams", "RedditPostJobRequest", "RedditPostsParams", "RedditPostsJobRequest", "RedditProfileParams", "RedditProfileJobRequest", "RedditProfileCommentsParams", "RedditProfileCommentsJobRequest", "RedditSearchCommentsParams", "RedditSearchCommentsJobRequest", "RedditSearchPostsParams", "RedditSearchPostsJobRequest", "RedditSearchProfilesParams", "RedditSearchProfilesJobRequest", "RedditSearchSubredditsParams", "RedditSearchSubredditsJobRequest", "RedditSubredditParams", "RedditSubredditJobRequest", "RedditSubredditPostsParams", "RedditSubredditPostsJobRequest", "RedditTranscriptParams", "RedditTranscriptJobRequest", "RumbleCommentsParams", "RumbleCommentsJobRequest", "RumbleEngagementParams", "RumbleEngagementJobRequest", "RumblePostParams", "RumblePostJobRequest", "RumblePostsParams", "RumblePostsJobRequest", "RumbleProfileParams", "RumbleProfileJobRequest", "RumbleSearchPostsParams", "RumbleSearchPostsJobRequest", "RumbleTranscriptParams", "RumbleTranscriptJobRequest", "SnapchatCommentsParams", "SnapchatCommentsJobRequest", "SnapchatProfileParams", "SnapchatProfileJobRequest", "SnapchatSpotlightParams", "SnapchatSpotlightJobRequest", "SoundCloudArtistParams", "SoundCloudArtistJobRequest", "SoundCloudTrackParams", "SoundCloudTrackJobRequest", "SoundCloudTracksParams", "SoundCloudTracksJobRequest", "SpotifyAlbumParams", "SpotifyAlbumJobRequest", "SpotifyArtistParams", "SpotifyArtistJobRequest", "SpotifyPlaylistParams", "SpotifyPlaylistJobRequest", "SpotifyPlaylistTracksParams", "SpotifyPlaylistTracksJobRequest", "SpotifyPodcastParams", "SpotifyPodcastJobRequest", "SpotifyPodcastEpisodesParams", "SpotifyPodcastEpisodesJobRequest", "SpotifySearchAlbumsParams", "SpotifySearchAlbumsJobRequest", "SpotifySearchArtistsParams", "SpotifySearchArtistsJobRequest", "SpotifySearchPlaylistsParams", "SpotifySearchPlaylistsJobRequest", "SpotifySearchPodcastsParams", "SpotifySearchPodcastsJobRequest", "SpotifySearchTracksParams", "SpotifySearchTracksJobRequest", "SpotifyTrackParams", "SpotifyTrackJobRequest", "TelegramChannelParams", "TelegramChannelJobRequest", "TelegramChannelPostsParams", "TelegramChannelPostsJobRequest", "TelegramPostParams", "TelegramPostJobRequest", "TelegramSearchChannelsParams", "TelegramSearchChannelsJobRequest", "ThreadsCommentsParams", "ThreadsCommentsJobRequest", "ThreadsPostParams", "ThreadsPostJobRequest", "ThreadsPostsParams", "ThreadsPostsJobRequest", "ThreadsProfileParams", "ThreadsProfileJobRequest", "ThreadsSearchPostsParams", "ThreadsSearchPostsJobRequest", "ThreadsSearchProfilesParams", "ThreadsSearchProfilesJobRequest", "TikTokAdParams", "TikTokAdJobRequest", "TikTokAudienceParams", "TikTokAudienceJobRequest", "TikTokCommentParams", "TikTokCommentJobRequest", "TikTokCommentsParams", "TikTokCommentsJobRequest", "TikTokDownloadParams", "TikTokDownloadJobRequest", "TikTokEffectParams", "TikTokEffectJobRequest", "TikTokEffectPostsParams", "TikTokEffectPostsJobRequest", "TikTokEngagementParams", "TikTokEngagementJobRequest", "TikTokFollowersParams", "TikTokFollowersJobRequest", "TikTokFollowingParams", "TikTokFollowingJobRequest", "TikTokHashtagParams", "TikTokHashtagJobRequest", "TikTokHashtagPostsParams", "TikTokHashtagPostsJobRequest", "TikTokLikedPostsParams", "TikTokLikedPostsJobRequest", "TikTokLiveParams", "TikTokLiveJobRequest", "TikTokPlacePostsParams", "TikTokPlacePostsJobRequest", "TikTokPlaylistPostsParams", "TikTokPlaylistPostsJobRequest", "TikTokPlaylistsParams", "TikTokPlaylistsJobRequest", "TikTokPostParams", "TikTokPostJobRequest", "TikTokPostsParams", "TikTokPostsJobRequest", "TikTokProfileParams", "TikTokProfileJobRequest", "TikTokRepliesParams", "TikTokRepliesJobRequest", "TikTokSearchAdsParams", "TikTokSearchAdsJobRequest", "TikTokSearchHashtagsParams", "TikTokSearchHashtagsJobRequest", "TikTokSearchPostsParams", "TikTokSearchPostsJobRequest", "TikTokSearchProfilesParams", "TikTokSearchProfilesJobRequest", "TikTokSearchSoundsParams", "TikTokSearchSoundsJobRequest", "TikTokSearchSuggestionsParams", "TikTokSearchSuggestionsJobRequest", "TikTokSearchTopParams", "TikTokSearchTopJobRequest", "TikTokSoundParams", "TikTokSoundJobRequest", "TikTokSoundPostsParams", "TikTokSoundPostsJobRequest", "TikTokTopAdsParams", "TikTokTopAdsJobRequest", "TikTokTopPostsParams", "TikTokTopPostsJobRequest", "TikTokTranscriptParams", "TikTokTranscriptJobRequest", "TikTokTrendingHashtagsParams", "TikTokTrendingHashtagsJobRequest", "TikTokTrendingPostsParams", "TikTokTrendingPostsJobRequest", "TikTokShopProductParams", "TikTokShopProductJobRequest", "TikTokShopProductsParams", "TikTokShopProductsJobRequest", "TikTokShopReviewsParams", "TikTokShopReviewsJobRequest", "TikTokShopSearchProductsParams", "TikTokShopSearchProductsJobRequest", "TruthSocialPostParams", "TruthSocialPostJobRequest", "TruthSocialPostsParams", "TruthSocialPostsJobRequest", "TruthSocialProfileParams", "TruthSocialProfileJobRequest", "TwitchProfileParams", "TwitchProfileJobRequest", "TwitchScheduleParams", "TwitchScheduleJobRequest", "TwitchTranscriptParams", "TwitchTranscriptJobRequest", "TwitchVideoParams", "TwitchVideoJobRequest", "TwitchVideosParams", "TwitchVideosJobRequest", "XCommentsParams", "XCommentsJobRequest", "XCommunityParams", "XCommunityJobRequest", "XCommunityPostsParams", "XCommunityPostsJobRequest", "XEngagementParams", "XEngagementJobRequest", "XFriendshipParams", "XFriendshipJobRequest", "XListParams", "XListJobRequest", "XListFollowersParams", "XListFollowersJobRequest", "XPostParams", "XPostJobRequest", "XPostsParams", "XPostsJobRequest", "XProfileParams", "XProfileJobRequest", "XProfileMentionsParams", "XProfileMentionsJobRequest", "XSearchCommunitiesParams", "XSearchCommunitiesJobRequest", "XSearchHashtagsParams", "XSearchHashtagsJobRequest", "XSearchPostsParams", "XSearchPostsJobRequest", "XSearchProfilesParams", "XSearchProfilesJobRequest", "XSpaceParams", "XSpaceJobRequest", "XTranscriptParams", "XTranscriptJobRequest", "YelpSearchBusinessesParams", "YelpSearchBusinessesJobRequest", "YouTubeChannelPostsParams", "YouTubeChannelPostsJobRequest", "YouTubeCommentsParams", "YouTubeCommentsJobRequest", "YouTubeDownloadParams", "YouTubeDownloadJobRequest", "YouTubeEngagementParams", "YouTubeEngagementJobRequest", "YouTubeHashtagPostsParams", "YouTubeHashtagPostsJobRequest", "YouTubePlaylistParams", "YouTubePlaylistJobRequest", "YouTubePlaylistPostsParams", "YouTubePlaylistPostsJobRequest", "YouTubePlaylistsParams", "YouTubePlaylistsJobRequest", "YouTubePostParams", "YouTubePostJobRequest", "YouTubePostRelatedPostsParams", "YouTubePostRelatedPostsJobRequest", "YouTubePostsParams", "YouTubePostsJobRequest", "YouTubeProfileParams", "YouTubeProfileJobRequest", "YouTubeRepliesParams", "YouTubeRepliesJobRequest", "YouTubeSearchPlaylistsParams", "YouTubeSearchPlaylistsJobRequest", "YouTubeSearchPostsParams", "YouTubeSearchPostsJobRequest", "YouTubeSearchProfilesParams", "YouTubeSearchProfilesJobRequest", "YouTubeSearchSuggestionsParams", "YouTubeSearchSuggestionsJobRequest", "YouTubeSoundPostsParams", "YouTubeSoundPostsJobRequest", "YouTubeTopPostsParams", "YouTubeTopPostsJobRequest", "YouTubeTranscriptParams", "YouTubeTranscriptJobRequest", "YouTubeTrendingPostsParams", "YouTubeTrendingPostsJobRequest", "JobRequestParam", "EnvelopeMeta", "EnvelopePage", "EnvelopeRouteMeta"]

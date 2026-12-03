@@ -34,6 +34,7 @@ from typing import (
     Literal,
     Mapping,
     Optional,
+    Sequence,
     Tuple,
     TypeVar,
     Union,
@@ -48,11 +49,28 @@ from .models import EnvelopeMeta, EnvelopePage, EnvelopeRouteMeta
 T = TypeVar("T")
 M = TypeVar("M")
 X = TypeVar("X")
-QueryValue = Union[str, int, float, bool, None]
+QueryValue = Union[str, int, float, bool, None, Sequence[Any], Mapping[str, Any]]
+"""A query param's value. A list (analysis, labels, where, …) is sent comma-separated, or as a JSON array when an entry
+is an object or holds a comma; a mapping (a brand with its aliases) as JSON."""
 Query = Mapping[str, QueryValue]
 PagePrice = Union[int, Tuple[int, Mapping[str, int]]]
 """A list page's price ceiling: credits, or (the ceiling without an opt-in param, {param: the ceiling with it set})
 for a price whose part is charged only with it (fill=true)."""
+
+def _query_text(v: Any) -> Optional[str]:
+    """A query value as it is sent (QueryValue); None when it sends nothing (an empty list)."""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (list, tuple)):
+        if not v:
+            return None
+        if all(isinstance(x, str) and "," not in x for x in v):
+            return ",".join(v)
+        return json.dumps(list(v), ensure_ascii=False, separators=(",", ":"))
+    if isinstance(v, Mapping):
+        return json.dumps(dict(v), ensure_ascii=False, separators=(",", ":"))
+    return str(v)
+
 
 _OFF = frozenset({"", "false", "0", "no"})
 """The values an opt-in param is off at (the API's own: anything else asks for it)."""
@@ -306,7 +324,9 @@ class _Base:
         for k, v in query.items():
             if v is None:
                 continue
-            q[k] = ("true" if v else "false") if isinstance(v, bool) else str(v)
+            text = _query_text(v)
+            if text is not None:
+                q[k] = text
         if attempt > 0 and method == "GET" and max_age_on_retry:
             # A lost response is in the cache: max_age = the time since the first attempt makes the retry free.
             elapsed = math.ceil(time.monotonic() - started)

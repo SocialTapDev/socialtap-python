@@ -135,6 +135,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only on Apple Music, Fandom or YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +2 credits, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -162,7 +166,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -254,11 +258,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only on YouTube. true reads each video on the page for its exact published_at, views, likes, comments, description, length, category and tags, at a higher price.",
                     "type": "boolean",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -287,7 +302,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -349,6 +364,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only on Apple Music. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+                    "type": "string",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -376,7 +395,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -451,11 +470,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 36,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 1000,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -484,7 +514,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -527,6 +557,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only on Kick, Reddit, Rumble, TikTok, Twitch, X or YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as sentiment,brand_safety,brand_mentions,topics (find_endpoint lists all, and their inputs). Price: text ones +6 credits.",
+                    "type": "string",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without segments and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -554,7 +588,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -811,11 +845,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Only on some platforms (find_endpoint lists which). Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -1516,6 +1561,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +2 credits, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -1543,7 +1592,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -1614,11 +1663,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 40,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -1647,7 +1707,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -1684,11 +1744,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only on TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -1717,7 +1788,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -1761,11 +1832,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 36,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -1794,7 +1876,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -1838,11 +1920,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only on Instagram or TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 30,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -1871,7 +1964,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -1907,11 +2000,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only on Instagram or TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 30,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -1940,7 +2044,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2042,11 +2146,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2075,7 +2190,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "platform",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2140,11 +2255,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only on YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 40,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2173,7 +2299,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "platform",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2213,11 +2339,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 20,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2246,7 +2383,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2281,11 +2418,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2314,7 +2462,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2349,11 +2497,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 12,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2382,7 +2541,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2431,12 +2590,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +70 credits per page of 40 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 40,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 40,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2465,7 +2635,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2499,12 +2669,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +53 credits per page of 30 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 30,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 30,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2533,7 +2714,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2575,12 +2756,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +53 credits per page of 30 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 30,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 30,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2609,7 +2801,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "platform",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2652,12 +2844,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +14 credits per page of 8 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 8,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 8,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2686,7 +2889,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2728,12 +2931,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +44 credits per page of 25 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 25,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 25,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2762,7 +2976,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2788,12 +3002,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +18 credits per page of 10 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 10,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 10,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2822,7 +3047,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2856,12 +3081,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +87 credits per page of 50 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 50,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 50,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2890,7 +3126,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2916,12 +3152,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +174 credits per page of 100 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 100,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -2950,7 +3197,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -2984,12 +3231,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +87 credits per page of 50 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 50,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 50,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3018,7 +3276,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3056,12 +3314,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "true reads each video on the page for its exact published_at, views, likes, comments, description, length, category and tags, at a higher price.",
                     "type": "boolean",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +87 credits per page of 50 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 50,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 50,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3090,7 +3359,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3124,12 +3393,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +174 credits per page of 100 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 100,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3158,7 +3438,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3192,12 +3472,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +35 credits per page of 20 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 20,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 20,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3226,7 +3517,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3266,12 +3557,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +35 credits per page of 20 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 20,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 20,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3300,7 +3602,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3334,12 +3636,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +87 credits per page of 50 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 50,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 50,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3368,7 +3681,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3394,12 +3707,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +53 credits per page of 30 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 30,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 30,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3428,7 +3752,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3476,12 +3800,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +174 credits per page of 100 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 100,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3510,7 +3845,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3564,12 +3899,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +174 credits per page of 100 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 100,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3598,7 +3944,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3622,6 +3968,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 "handle": {
                     "description": "The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are ignored), its Page's link or name, or its Page ID.",
                     "maxLength": 2048,
+                    "type": "string",
+                },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
                     "type": "string",
                 },
                 "detail": {
@@ -3651,7 +4001,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3681,6 +4031,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+                    "type": "string",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -3708,7 +4062,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3738,6 +4092,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+                    "type": "string",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -3765,7 +4123,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3803,11 +4161,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3836,7 +4205,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3863,11 +4232,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3896,7 +4276,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3927,12 +4307,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 100,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +28 credits per page of 25 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 25,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 25,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -3961,7 +4352,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -3987,12 +4378,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +219 credits per page of 200 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 200,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 200,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -4021,7 +4423,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4064,12 +4466,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +110 credits per page of 100 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 100,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -4098,7 +4511,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4124,12 +4537,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +110 credits per page of 100 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 100,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -4158,7 +4582,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4184,12 +4608,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +55 credits per page of 50 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 50,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 50,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -4218,7 +4653,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4254,12 +4689,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 100,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +28 credits per page of 25 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 25,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 25,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -4288,7 +4734,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "platform",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4321,6 +4767,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 64,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+                    "type": "string",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -4348,7 +4798,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4394,11 +4844,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -4427,7 +4888,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4468,11 +4929,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only on Facebook or YouTube. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -4501,7 +4973,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4535,12 +5007,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +160 credits per page of 100 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 100,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -4569,7 +5052,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4607,12 +5090,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +320 credits per page of 200 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 200,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 200,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -4641,7 +5135,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4675,6 +5169,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Speech-to-text for media without captions, at the speech-to-text price.",
                     "type": "boolean",
                 },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as sentiment,brand_safety,brand_mentions,topics (find_endpoint lists all, and their inputs). Price: text ones +6 credits.",
+                    "type": "string",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without segments and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -4702,7 +5200,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4729,6 +5227,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 "url": {
                     "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
                     "maxLength": 2048,
+                    "type": "string",
+                },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all, and their inputs). Price: text ones +1 credit, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
                     "type": "string",
                 },
                 "detail": {
@@ -4758,7 +5260,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4850,11 +5352,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 40,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -4883,7 +5396,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -4996,12 +5509,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     ],
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all, and their inputs). Price: text ones +20 credits per page of 20 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 20,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 20,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -5030,7 +5554,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "platform",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -5147,6 +5671,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 20,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -5443,6 +5974,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 },
                 "country": {
                     "description": "Only on Google Maps. Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive).",
+                    "type": "string",
+                },
+                "analysis": {
+                    "description": "Only on Google Maps. Analyses to add to the item, comma-separated: owner_response_rate,rating_trend. Price: text ones +2 credits.",
                     "type": "string",
                 },
                 "detail": {
@@ -5889,6 +6424,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated, such as sentiment,topics,entities,labels (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+                    "type": "string",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -5916,7 +6455,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -6213,6 +6752,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to the item, comma-separated: maintenance_status. Price: text ones +2 credits.",
+                    "type": "string",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -6506,6 +7049,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "minimum": 1,
                     "type": "integer",
                 },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -6572,11 +7122,22 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only on Amazon. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page and image ones +3 credits per image (up to 4 an item).",
+                    "type": "string",
+                },
                 "limit": {
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 20,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -6605,7 +7166,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -6645,6 +7206,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -6706,6 +7274,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "minimum": 1,
                     "type": "integer",
                 },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -6765,6 +7340,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -6863,6 +7445,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "minimum": 1,
                     "type": "integer",
                 },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without platform_type, head_sha, text and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -6926,6 +7515,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7004,6 +7600,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "minimum": 1,
                     "type": "integer",
                 },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without description, cover_url and community_id; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -7063,6 +7666,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 10,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7161,12 +7771,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,topics,entities,labels (find_endpoint lists all, and their inputs). Price: text ones +120 credits per page of 100 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 100,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7195,7 +7816,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -7236,6 +7857,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 30,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7314,6 +7942,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "minimum": 1,
                     "type": "integer",
                 },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without description, industries, job_functions, skills, benefits, expires_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -7378,6 +8013,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "minimum": 1,
                     "type": "integer",
                 },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without platform, product_id, url, title, country_code, metrics and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -7431,12 +8073,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated: maintenance_status. Price: text ones +11 credits per page of 6 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 6,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 6,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7516,6 +8169,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 12,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7603,12 +8263,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all, and their inputs). Price: text ones +8 credits per page of 5 (fewer items, fewer credits) and image ones +3 credits per image (up to 4 an item).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 5,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 5,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7637,7 +8308,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "url",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -7677,6 +8348,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7738,6 +8416,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "minimum": 1,
                     "type": "integer",
                 },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -7797,6 +8482,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 25,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7881,12 +8573,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,topics,entities,labels (find_endpoint lists all, and their inputs). Price: text ones +60 credits per page of 50 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 50,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 50,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7915,7 +8618,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -7953,12 +8656,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all, and their inputs). Price: text ones +16 credits per page of 10 (fewer items, fewer credits) and image ones +3 credits per image (up to 4 an item).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 10,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 10,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -7987,7 +8701,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [
                 "handle",
             ],
-            "additionalProperties": False,
+            "additionalProperties": True,
         },
         "read_only": True,
         "destructive": False,
@@ -8027,6 +8741,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 10,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -8109,12 +8830,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated: maintenance_status. Price: text ones +174 credits per page of 100 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 100,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -8175,6 +8907,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 50,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -8239,6 +8978,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 20,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -8312,6 +9058,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "minimum": 1,
                     "type": "integer",
                 },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without description, cover_url, upc, copyrights and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -8375,6 +9128,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 50,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -8450,6 +9210,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 50,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -8583,6 +9350,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "minimum": 1,
                     "type": "integer",
                 },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
                 "detail": {
                     "default": "concise",
                     "description": "concise (default) returns the fields that answer most questions, without thumbnail_url; full returns every field. Same price: ask for full in the first call when you need one of them.",
@@ -8651,12 +9425,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 10,
                     "type": "string",
                 },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated: maintenance_status. Price: text ones +44 credits per page of 25 (fewer items, fewer credits).",
+                    "type": "string",
+                },
                 "limit": {
                     "default": 25,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 25,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -8725,6 +9510,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 100,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
@@ -8818,6 +9610,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maximum": 500,
                     "minimum": 1,
                     "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
                 },
                 "detail": {
                     "default": "concise",
