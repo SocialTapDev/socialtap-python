@@ -24712,7 +24712,7 @@ class InstagramReels:
 
 
 class InstagramSearchHashtags:
-    """``instagram.search_hashtags``: Hashtags matching a word, with exact post counts."""
+    """``instagram.search_hashtags``: Hashtags that contain a word, with their links."""
 
     def __init__(self, core: SyncCore) -> None:
         self._core = core
@@ -24760,24 +24760,22 @@ class InstagramSearchHashtags:
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
     ) -> Union[ListResult[Hashtag], ListResult[Dict[str, Any]]]:
-        """Hashtags matching a word, with exact post counts.
+        """Hashtags that contain a word, with their links.
 
-        Returns the Instagram hashtags that match a word or the start of a hashtag, with exact post counts, in
-        Instagram's own ranking. Each has its name, page link and numeric tag ID. The cursor pages well past the first
-        screen Instagram's search shows.
+        Returns the Instagram hashtags whose name contains your word, as a web search engine has indexed their pages,
+        most relevant first. Each has its name and page link, and a post count when the index shows one.
 
         Cost per page: 1 credit. Failed requests and cache hits are free.
 
-        Lists up to 55 items per page (Instagram's search ranking (most relevant first)); `page.next_cursor` continues
-        the list. An empty page with has_more is not the end.
+        Lists up to 50 items per page (the search engine's ranking (most relevant first)); `page.next_cursor`
+        continues the list. An empty page with has_more is not the end.
 
         With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
         model would have to invent the others).
 
         Args:
-            query: A word or the start of a hashtag, with or without the # (cooking, #sourdough, 料理, ❤). Instagram
-                also returns lookalikes (accents, case, emoji variants) and ignores spaces. At most 150 characters.
-                Example: cooking
+            query: A word the hashtags' names contain, with or without the # (coffee, #sourdough, 料理). Case, accents
+                and spaces are ignored: home cooking finds #homecooking. At most 150 characters. Example: coffee
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -24787,7 +24785,7 @@ class InstagramSearchHashtags:
                 (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
                 rejected. The price and caching don't change; page and meta are always whole.
             limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
-                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 55. Default: 55.
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
             cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
                 first page.
             where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
@@ -24856,9 +24854,8 @@ class InstagramSearchHashtags:
         model would have to invent the others).
 
         Args:
-            query: A word or the start of a hashtag, with or without the # (cooking, #sourdough, 料理, ❤). Instagram
-                also returns lookalikes (accents, case, emoji variants) and ignores spaces. At most 150 characters.
-                Example: cooking
+            query: A word the hashtags' names contain, with or without the # (coffee, #sourdough, 料理). Case, accents
+                and spaces are ignored: home cooking finds #homecooking. At most 150 characters. Example: coffee
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
@@ -24867,7 +24864,7 @@ class InstagramSearchHashtags:
                 (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
                 rejected. The price and caching don't change; page and meta are always whole.
             limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
-                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 55. Default: 55.
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
             cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
                 first page.
             where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
@@ -25935,13 +25932,13 @@ class InstagramSearchSuggestions:
         """Accounts and hashtags matching a query.
 
         Returns what Instagram's search box offers logged out for a query: the account with that exact username, then
-        matching hashtags. The account has its user ID, display name, picture and verified badge, and each hashtag its
-        exact post count and tag ID, in Instagram's order. Send words, a username or a hashtag, in any language.
+        hashtags that contain the words. The account has its user ID, display name, picture and verified badge, and
+        each hashtag its name and page link. Send words, a username or a hashtag, in any language.
 
         Cost per page: 1 credit. Failed requests and cache hits are free.
 
-        Lists up to 56 items per page (the exact account first, then Instagram's tag search ranking);
-        `page.next_cursor` continues the list. An empty page with has_more is not the end.
+        Lists up to 56 items per page (the exact account first, then the exact hashtag, then the search engine's
+        ranking); `page.next_cursor` continues the list. An empty page with has_more is not the end.
 
         With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
         model would have to invent the others).
@@ -27199,7 +27196,7 @@ class Instagram:
     reels: InstagramReels
     """Pinned then newest, with play counts."""
     search_hashtags: InstagramSearchHashtags
-    """Hashtags matching a word, with exact post counts."""
+    """Hashtags that contain a word, with their links."""
     search_places: InstagramSearchPlaces
     """Locations by name, kind of place or city."""
     search_posts: InstagramSearchPosts
@@ -85457,7 +85454,7 @@ class AsyncInstagramReels:
 
 
 class AsyncInstagramSearchHashtags:
-    """``instagram.search_hashtags``: Hashtags matching a word, with exact post counts."""
+    """``instagram.search_hashtags``: Hashtags that contain a word, with their links."""
 
     def __init__(self, core: AsyncCore) -> None:
         self._core = core
@@ -85505,24 +85502,22 @@ class AsyncInstagramSearchHashtags:
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
     ) -> Union[ListResult[Hashtag], ListResult[Dict[str, Any]]]:
-        """Hashtags matching a word, with exact post counts.
+        """Hashtags that contain a word, with their links.
 
-        Returns the Instagram hashtags that match a word or the start of a hashtag, with exact post counts, in
-        Instagram's own ranking. Each has its name, page link and numeric tag ID. The cursor pages well past the first
-        screen Instagram's search shows.
+        Returns the Instagram hashtags whose name contains your word, as a web search engine has indexed their pages,
+        most relevant first. Each has its name and page link, and a post count when the index shows one.
 
         Cost per page: 1 credit. Failed requests and cache hits are free.
 
-        Lists up to 55 items per page (Instagram's search ranking (most relevant first)); `page.next_cursor` continues
-        the list. An empty page with has_more is not the end.
+        Lists up to 50 items per page (the search engine's ranking (most relevant first)); `page.next_cursor`
+        continues the list. An empty page with has_more is not the end.
 
         With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
         model would have to invent the others).
 
         Args:
-            query: A word or the start of a hashtag, with or without the # (cooking, #sourdough, 料理, ❤). Instagram
-                also returns lookalikes (accents, case, emoji variants) and ignores spaces. At most 150 characters.
-                Example: cooking
+            query: A word the hashtags' names contain, with or without the # (coffee, #sourdough, 料理). Case, accents
+                and spaces are ignored: home cooking finds #homecooking. At most 150 characters. Example: coffee
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -85532,7 +85527,7 @@ class AsyncInstagramSearchHashtags:
                 (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
                 rejected. The price and caching don't change; page and meta are always whole.
             limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
-                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 55. Default: 55.
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
             cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
                 first page.
             where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
@@ -85601,9 +85596,8 @@ class AsyncInstagramSearchHashtags:
         model would have to invent the others).
 
         Args:
-            query: A word or the start of a hashtag, with or without the # (cooking, #sourdough, 料理, ❤). Instagram
-                also returns lookalikes (accents, case, emoji variants) and ignores spaces. At most 150 characters.
-                Example: cooking
+            query: A word the hashtags' names contain, with or without the # (coffee, #sourdough, 料理). Case, accents
+                and spaces are ignored: home cooking finds #homecooking. At most 150 characters. Example: coffee
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
@@ -85612,7 +85606,7 @@ class AsyncInstagramSearchHashtags:
                 (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
                 rejected. The price and caching don't change; page and meta are always whole.
             limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
-                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 55. Default: 55.
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
             cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
                 first page.
             where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
@@ -86680,13 +86674,13 @@ class AsyncInstagramSearchSuggestions:
         """Accounts and hashtags matching a query.
 
         Returns what Instagram's search box offers logged out for a query: the account with that exact username, then
-        matching hashtags. The account has its user ID, display name, picture and verified badge, and each hashtag its
-        exact post count and tag ID, in Instagram's order. Send words, a username or a hashtag, in any language.
+        hashtags that contain the words. The account has its user ID, display name, picture and verified badge, and
+        each hashtag its name and page link. Send words, a username or a hashtag, in any language.
 
         Cost per page: 1 credit. Failed requests and cache hits are free.
 
-        Lists up to 56 items per page (the exact account first, then Instagram's tag search ranking);
-        `page.next_cursor` continues the list. An empty page with has_more is not the end.
+        Lists up to 56 items per page (the exact account first, then the exact hashtag, then the search engine's
+        ranking); `page.next_cursor` continues the list. An empty page with has_more is not the end.
 
         With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
         model would have to invent the others).
@@ -87944,7 +87938,7 @@ class AsyncInstagram:
     reels: AsyncInstagramReels
     """Pinned then newest, with play counts."""
     search_hashtags: AsyncInstagramSearchHashtags
-    """Hashtags matching a word, with exact post counts."""
+    """Hashtags that contain a word, with their links."""
     search_places: AsyncInstagramSearchPlaces
     """Locations by name, kind of place or city."""
     search_posts: AsyncInstagramSearchPosts

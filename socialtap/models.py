@@ -13682,7 +13682,9 @@ class InstagramHashtagSpecific:
     """Instagram marks the tag trending; null where it does not say (search results)."""
 
     tag_id: Optional[str]
-    """Instagram's own numeric ID of the hashtag; null where the source does not show it (a tag Instagram withholds)."""
+    """Instagram's own numeric ID of the hashtag; null when not shown (Instagram shows it only to signed-in
+    visitors).
+    """
 
     @classmethod
     def from_dict(cls, data: Any) -> InstagramHashtagSpecific:
@@ -18315,7 +18317,9 @@ class TikTokSuggestionSpecific:
 class InstagramSuggestionSpecific:
 
     tag_id: Optional[str]
-    """Instagram's own numeric ID of a hashtag suggestion's tag; null for every other type."""
+    """Instagram's own numeric ID of a hashtag suggestion's tag; null for every other type, and when not shown
+    (Instagram shows it only to signed-in visitors).
+    """
 
     @classmethod
     def from_dict(cls, data: Any) -> InstagramSuggestionSpecific:
@@ -18470,8 +18474,8 @@ class Suggestion:
     """Fields only this platform has, under its ID (platform_specific.<platform>); each null when unknown."""
 
     approximate_fields: List[str]
-    """JSON paths of values rounded or capped by the platform (hashtag.metrics.post_count at Instagram's ceiling). []
-    when all exact.
+    """JSON paths of values that are rounded (hashtag.metrics.post_count read from a search result). [] when all
+    exact.
     """
 
     unknown_fields: List[str]
@@ -32745,8 +32749,8 @@ class InstagramReelsJobRequest(_InstagramReelsJobRequestRequired, total=False):
 
 class _InstagramSearchHashtagsParamsRequired(TypedDict):
     query: str
-    """A word or the start of a hashtag, with or without the # (cooking, #sourdough, 料理, ❤). Instagram also returns
-    lookalikes (accents, case, emoji variants) and ignores spaces. At most 150 characters. Example: cooking
+    """A word the hashtags' names contain, with or without the # (coffee, #sourdough, 料理). Case, accents and spaces
+    are ignored: home cooking finds #homecooking. At most 150 characters. Example: coffee
     """
 
 
@@ -32768,7 +32772,7 @@ class InstagramSearchHashtagsParams(_InstagramSearchHashtagsParamsRequired, tota
     """
     limit: int
     """Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
-    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 55. Default: 55.
+    costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
     """
     cursor: str
     """page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page."""
