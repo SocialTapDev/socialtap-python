@@ -1000,7 +1000,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "create_monitor",
         "title": "Monitor an endpoint for changes",
-        "description": "Create a monitor. Runs an endpoint on a schedule and records what changed: on a list, the items it hadn't seen (and changes to watched fields of those it had); on a single item, its watched fields. Each run is charged as a direct request of the endpoint, per page it reads; failed runs are free. An account has at most 1000 monitors (10 until it has paid). Use it when your user wants to know when something appears or changes: a profile's new posts, new results for a search, new comments, a follower count passing a number. Get the endpoint and params from find_endpoint (a match it can watch has monitor). Each run costs the endpoint's price; failed runs are free. Read what it finds with list_monitor_changes.",
+        "description": "Create a monitor. Runs an endpoint on a schedule and records what changed: on a list, the items it hadn't seen (and changes to watched fields of those it had); on a single item, its watched fields. Each run is charged as a direct request of the endpoint, per page it reads; failed runs are free. An account has at most 1000 monitors (10 until it has paid). Use it when your user wants to know when something appears or changes: a profile's new posts, new results for a search, new comments, a follower count passing a number. find_endpoint gives the arguments (a match it can watch has monitor). Read what it finds with list_monitor_changes.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -1014,7 +1014,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "first_run": {
-                    "description": "baseline (default): the first run only remembers what is there. report: it reports every item it finds as new.",
+                    "description": "Lists only. baseline (default): the first run only remembers what is there. report: it reports every item it finds as new. A single item's first run records the values its watch rules compare with.",
                     "enum": [
                         "baseline",
                         "report",
@@ -1053,7 +1053,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                 },
                 "params": {
                     "additionalProperties": {},
-                    "description": "The endpoint's query params, as you would send them to it (strings, numbers or booleans). Leave out cursor and fields.",
+                    "description": "The endpoint's query params, as you would send them to it (strings, numbers or booleans), without cursor, fields or max_age (a monitor sets those itself).",
                     "type": "object",
                 },
                 "watch": {
@@ -1134,7 +1134,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "list_monitors",
         "title": "List monitors",
-        "description": "List monitors, newest first. Returns the account's monitors, newest first, each with its latest run. Use it to find a monitor's id, or to see which monitors run, are paused and why.",
+        "description": "List monitors, newest first. Returns the account's monitors, each with its latest run. Use it to find a monitor's id, or to see which monitors run, are paused and why.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -1183,7 +1183,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "list_monitor_changes",
         "title": "List what a monitor found",
-        "description": "List what a monitor found, newest first. Returns a monitor's changes, newest first: each new item, and each item whose watched fields changed, with the item as that run read it. since returns what was found after a time (what happened since you last looked). Kept 30 days. Newest first. Pass since (the newest detected_at you already have) to get only what is new to you. Reading changes is free.",
+        "description": "List what a monitor found, newest first. Returns a monitor's changes: each new item, and each item whose watched fields changed, with the item as that run read it. Pass since (the newest detected_at you already have) to get only what is new to you. Kept 30 days. Reading changes is free.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -1237,7 +1237,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "update_monitor",
         "title": "Update, pause or resume a monitor",
-        "description": "Update, pause or resume a monitor. Changes a monitor's interval, watched fields, webhook, email or metadata, or pauses and resumes it (status); fields left out keep their value. Its endpoint and params never change: create another monitor. Resuming it binds it to the key (or dashboard) that resumed it. status paused stops its runs, active resumes them; it can also change the interval, the watched fields and the name.",
+        "description": "Update, pause or resume a monitor. Changes a monitor's interval, watched fields, webhook, email or metadata, or pauses and resumes it (status); fields left out keep their value. Its endpoint and params never change: create another monitor. Resuming it binds it to the key (or dashboard) that resumed it. Use it when your user wants a monitor to run more or less often, watch other fields, or stop for a while.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -1350,14 +1350,14 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "additionalProperties": False,
         },
         "read_only": False,
-        "destructive": False,
-        "idempotent": False,
+        "destructive": True,
+        "idempotent": True,
         "open_world": True,
     },
     {
         "name": "delete_monitor",
         "title": "Delete a monitor",
-        "description": "Delete a monitor. Deletes a monitor, its runs, its changes and its own webhook. A run in progress finishes and is charged. Use it when your user no longer needs it: its runs stop and its changes are deleted.",
+        "description": "Delete a monitor. Deletes a monitor, its runs, its changes and its own webhook. A run in progress finishes and is charged. Use it when your user no longer needs it; to stop it for a while, pause it with update_monitor instead.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -1372,9 +1372,9 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "additionalProperties": False,
         },
         "read_only": False,
-        "destructive": False,
-        "idempotent": False,
-        "open_world": True,
+        "destructive": True,
+        "idempotent": True,
+        "open_world": False,
     },
     {
         "name": "get_account",

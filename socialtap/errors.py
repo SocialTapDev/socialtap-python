@@ -132,7 +132,7 @@ class UnknownEndpointError(APIError):
     not have yet, or a path outside the API. Nothing was fetched or charged.
 
     Remediation: Call details.suggestion when it is set (the path you most likely meant); otherwise pick one from
-    details.endpoints. Do not retry the same path.
+    details.routes or details.endpoints. Do not retry the same path.
     """
 
 
