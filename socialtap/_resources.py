@@ -3680,6 +3680,128 @@ class AppleMusic:
         self.track = AppleMusicTrack(core)
 
 
+class ApplePodcastsTranscript:
+    """``applepodcasts.transcript``: Timed transcript of a podcast episode."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Transcript]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Transcript], Result[Dict[str, Any]]]:
+        """Timed transcript of a podcast episode.
+
+        Returns the timed transcript of a public Apple Podcasts episode from its link, transcribed from the episode's
+        public audio. Each segment has its start and end time, with the full text and the language heard. A show's
+        link names no episode and returns invalid_input.
+
+        Cost: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with
+        transcribe_audio=true). Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A podcast episode: its link (podcasts.apple.com/<country>/podcast/<show>/id<show ID>?i=<episode ID>,
+                also on itunes.apple.com or embed.podcasts.apple.com, or podcasts.apple.com/<country>/episode/<episode
+                ID>) or its episode ID. A show's link without ?i= returns invalid_input. At most 2048 characters.
+                Example: https://podcasts.apple.com/us/podcast/serial-s04-trailer/id917918570?i=1000649980246
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The
+                language spoken in the episode, as a hint to speech-to-text. Omit to detect it. It doesn't translate.
+                Example: en
+            transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
+                up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
+                transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
+                captions only. Apple shows no transcript logged out, so false always returns no_transcript. One of:
+                true, false. Example: true
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language,
+                near_duplicate_of, promotion_type, segments, sentiment, topics.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/applepodcasts/transcript", {"url": url, "lang": lang, "transcribe_audio": transcribe_audio, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Transcript.from_dict, fields), self._core._long(timeout), max_retries)
+
+
+class ApplePodcasts:
+    """Apple Podcasts endpoints.
+
+    Apple Podcasts episode transcripts with each line's start and end time, from an episode's link. We transcribe
+    the episode's public audio, in the language spoken.
+    """
+
+    transcript: ApplePodcastsTranscript
+    """Timed transcript of a podcast episode."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self.transcript = ApplePodcastsTranscript(core)
+
+
 class BlueskyComments:
     """``bluesky.comments``: Replies to a post, nested ones included."""
 
@@ -40734,13 +40856,122 @@ class SpotifyTrack:
         return self._core._get("/v1/spotify/track", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
 
 
+class SpotifyTranscript:
+    """``spotify.transcript``: Timed transcript of a podcast episode."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Transcript]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Transcript], Result[Dict[str, Any]]]:
+        """Timed transcript of a podcast episode.
+
+        Returns the timed transcript of a public Spotify podcast episode from its link, transcribed from the episode's
+        public audio. Each segment has its start and end time, with the full text and the language heard. An episode
+        that only Spotify carries returns no_transcript.
+
+        Cost: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with
+        transcribe_audio=true). Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A podcast episode: its link (open.spotify.com/episode/<id>, also under /intl-<lang>/, /embed/ or
+                /embed-podcast/, /embed?uri=spotify:episode:<id>, play.spotify.com/episode/<id>), a share link
+                (spotify.link/<code>, spoti.fi/<code>), its URI (spotify:episode:<id>) or its 22-character ID. A
+                track's link returns invalid_input; an audiobook chapter's, not_found. At most 2048 characters.
+                Example: https://open.spotify.com/episode/62WRXZZt4VnodmFNmGcE0X
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The
+                language spoken in the episode, as a hint to speech-to-text. Omit to detect it. It doesn't translate.
+                Example: en
+            transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
+                up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
+                transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
+                captions only. Spotify shows no transcript logged out, so false always returns no_transcript. One of:
+                true, false. Example: true
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language,
+                near_duplicate_of, promotion_type, segments, sentiment, topics.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/spotify/transcript", {"url": url, "lang": lang, "transcribe_audio": transcribe_audio, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Transcript.from_dict, fields), self._core._long(timeout), max_retries)
+
+
 class Spotify:
     """Spotify endpoints.
 
     Spotify tracks with exact play counts, ISRC, songwriter credits and label, and artists with monthly listeners,
     followers and top cities. Albums with every track's plays, playlists with their followers and each track's BPM
-    and key, and podcasts with ratings and episodes. Search tracks, albums, artists, playlists and podcasts by
-    keyword, or send a Spotify link, URI or ID.
+    and key, and podcasts with ratings, episodes and episode transcripts. Search tracks, albums, artists,
+    playlists and podcasts by keyword, or send a Spotify link, URI or ID.
     """
 
     album: SpotifyAlbum
@@ -40767,6 +40998,8 @@ class Spotify:
     """Tracks by keyword, artist or ISRC."""
     track: SpotifyTrack
     """Song with exact plays, ISRC and songwriter credits."""
+    transcript: SpotifyTranscript
+    """Timed transcript of a podcast episode."""
 
     def __init__(self, core: SyncCore) -> None:
         self.album = SpotifyAlbum(core)
@@ -40781,6 +41014,7 @@ class Spotify:
         self.search_podcasts = SpotifySearchPodcasts(core)
         self.search_tracks = SpotifySearchTracks(core)
         self.track = SpotifyTrack(core)
+        self.transcript = SpotifyTranscript(core)
 
 
 class TelegramChannel:
@@ -48125,6 +48359,262 @@ class TikTokSoundPosts:
         return self._core._iterate("/v1/tiktok/sound_posts", {"url": url, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 54}), max_pages, max_credits, timeout, max_retries)
 
 
+class TikTokStories:
+    """``tiktok.stories``: Stories an account has up now, with views and expiry."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Stories an account has up now, with views and expiry.
+
+        Returns the stories a public TikTok account has up now, oldest first, from its username, profile link or user
+        ID. Each story has its photos or its video's cover, its sound, publish time, the time it disappears, and its
+        view and like counts. An account with no story up returns an empty list.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 3 items per page (oldest first); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A TikTok username, with or without the @, a profile link (tiktok.com/@<username>,
+                tiktok.com/share/user/<id>), a numeric user ID or a secUid (MS4wLjABAAAA…). Not a vm.tiktok.com share
+                link. At most 2048 characters. Example: dollyparton
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Only stories posted at or after this time: RFC 3339 or a date (midnight UTC).
+                Stories come oldest first, so each page is filtered. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only stories posted
+                before this time (exclusive): RFC 3339 or a date. The walk stops at the first story past it. Example:
+                2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 3. Default: 3.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure,
+                entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+                promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+                video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/tiktok/stories", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of tiktok.stories, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits, 7 with analysis= (text; image and video
+        analyses add per image or video) and is not fetched when it could take the total over). After the loop, the
+        paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard that stopped it) and end_reason
+        (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A TikTok username, with or without the @, a profile link (tiktok.com/@<username>,
+                tiktok.com/share/user/<id>), a numeric user ID or a secUid (MS4wLjABAAAA…). Not a vm.tiktok.com share
+                link. At most 2048 characters. Example: dollyparton
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Only stories posted at or after this time: RFC 3339 or a date (midnight UTC).
+                Stories come oldest first, so each page is filtered. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only stories posted
+                before this time (exclusive): RFC 3339 or a date. The walk stops at the first story past it. Example:
+                2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 3. Default: 3.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure,
+                entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+                promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+                video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/tiktok/stories", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 7}), max_pages, max_credits, timeout, max_retries)
+
+
 class TikTokTopAds:
     """``tiktok.top_ads``: Best-performing ads by country, period and industry."""
 
@@ -49305,6 +49795,8 @@ class TikTok:
     """Sound or song with its artists and post count."""
     sound_posts: TikTokSoundPosts
     """Videos and photo posts that use a sound."""
+    stories: TikTokStories
+    """Stories an account has up now, with views and expiry."""
     top_ads: TikTokTopAds
     """Best-performing ads by country, period and industry."""
     top_posts: TikTokTopPosts
@@ -49347,6 +49839,7 @@ class TikTok:
         self.search_top = TikTokSearchTop(core)
         self.sound = TikTokSound(core)
         self.sound_posts = TikTokSoundPosts(core)
+        self.stories = TikTokStories(core)
         self.top_ads = TikTokTopAds(core)
         self.top_posts = TikTokTopPosts(core)
         self.transcript = TikTokTranscript(core)
@@ -64420,6 +64913,128 @@ class AsyncAppleMusic:
         self.top_playlists = AsyncAppleMusicTopPlaylists(core)
         self.top_tracks = AsyncAppleMusicTopTracks(core)
         self.track = AsyncAppleMusicTrack(core)
+
+
+class AsyncApplePodcastsTranscript:
+    """``applepodcasts.transcript``: Timed transcript of a podcast episode."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Transcript]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Transcript], Result[Dict[str, Any]]]:
+        """Timed transcript of a podcast episode.
+
+        Returns the timed transcript of a public Apple Podcasts episode from its link, transcribed from the episode's
+        public audio. Each segment has its start and end time, with the full text and the language heard. A show's
+        link names no episode and returns invalid_input.
+
+        Cost: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with
+        transcribe_audio=true). Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A podcast episode: its link (podcasts.apple.com/<country>/podcast/<show>/id<show ID>?i=<episode ID>,
+                also on itunes.apple.com or embed.podcasts.apple.com, or podcasts.apple.com/<country>/episode/<episode
+                ID>) or its episode ID. A show's link without ?i= returns invalid_input. At most 2048 characters.
+                Example: https://podcasts.apple.com/us/podcast/serial-s04-trailer/id917918570?i=1000649980246
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The
+                language spoken in the episode, as a hint to speech-to-text. Omit to detect it. It doesn't translate.
+                Example: en
+            transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
+                up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
+                transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
+                captions only. Apple shows no transcript logged out, so false always returns no_transcript. One of:
+                true, false. Example: true
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language,
+                near_duplicate_of, promotion_type, segments, sentiment, topics.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/applepodcasts/transcript", {"url": url, "lang": lang, "transcribe_audio": transcribe_audio, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Transcript.from_dict, fields), self._core._long(timeout), max_retries)
+
+
+class AsyncApplePodcasts:
+    """Apple Podcasts endpoints.
+
+    Apple Podcasts episode transcripts with each line's start and end time, from an episode's link. We transcribe
+    the episode's public audio, in the language spoken.
+    """
+
+    transcript: AsyncApplePodcastsTranscript
+    """Timed transcript of a podcast episode."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self.transcript = AsyncApplePodcastsTranscript(core)
 
 
 class AsyncBlueskyComments:
@@ -101476,13 +102091,122 @@ class AsyncSpotifyTrack:
         return await self._core._get("/v1/spotify/track", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
 
 
+class AsyncSpotifyTranscript:
+    """``spotify.transcript``: Timed transcript of a podcast episode."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Transcript]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        url: str,
+        lang: Optional[str] = None,
+        transcribe_audio: Optional[Literal["true", "false"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "brand_safety", "criteria", "disclosure", "entities", "labels", "language", "near_duplicate_of", "promotion_type", "segments", "sentiment", "topics"]]]] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Transcript], Result[Dict[str, Any]]]:
+        """Timed transcript of a podcast episode.
+
+        Returns the timed transcript of a public Spotify podcast episode from its link, transcribed from the episode's
+        public audio. Each segment has its start and end time, with the full text and the language heard. An episode
+        that only Spotify carries returns no_transcript.
+
+        Cost: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with
+        transcribe_audio=true). Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A podcast episode: its link (open.spotify.com/episode/<id>, also under /intl-<lang>/, /embed/ or
+                /embed-podcast/, /embed?uri=spotify:episode:<id>, play.spotify.com/episode/<id>), a share link
+                (spotify.link/<code>, spoti.fi/<code>), its URI (spotify:episode:<id>) or its 22-character ID. A
+                track's link returns invalid_input; an audiobook chapter's, not_found. At most 2048 characters.
+                Example: https://open.spotify.com/episode/62WRXZZt4VnodmFNmGcE0X
+            lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The
+                language spoken in the episode, as a hint to speech-to-text. Omit to detect it. It doesn't translate.
+                Example: en
+            transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
+                up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
+                transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
+                captions only. Spotify shows no transcript logged out, so false always returns no_transcript. One of:
+                true, false. Example: true
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language,
+                near_duplicate_of, promotion_type, segments, sentiment, topics.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/spotify/transcript", {"url": url, "lang": lang, "transcribe_audio": transcribe_audio, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Transcript.from_dict, fields), self._core._long(timeout), max_retries)
+
+
 class AsyncSpotify:
     """Spotify endpoints.
 
     Spotify tracks with exact play counts, ISRC, songwriter credits and label, and artists with monthly listeners,
     followers and top cities. Albums with every track's plays, playlists with their followers and each track's BPM
-    and key, and podcasts with ratings and episodes. Search tracks, albums, artists, playlists and podcasts by
-    keyword, or send a Spotify link, URI or ID.
+    and key, and podcasts with ratings, episodes and episode transcripts. Search tracks, albums, artists,
+    playlists and podcasts by keyword, or send a Spotify link, URI or ID.
     """
 
     album: AsyncSpotifyAlbum
@@ -101509,6 +102233,8 @@ class AsyncSpotify:
     """Tracks by keyword, artist or ISRC."""
     track: AsyncSpotifyTrack
     """Song with exact plays, ISRC and songwriter credits."""
+    transcript: AsyncSpotifyTranscript
+    """Timed transcript of a podcast episode."""
 
     def __init__(self, core: AsyncCore) -> None:
         self.album = AsyncSpotifyAlbum(core)
@@ -101523,6 +102249,7 @@ class AsyncSpotify:
         self.search_podcasts = AsyncSpotifySearchPodcasts(core)
         self.search_tracks = AsyncSpotifySearchTracks(core)
         self.track = AsyncSpotifyTrack(core)
+        self.transcript = AsyncSpotifyTranscript(core)
 
 
 class AsyncTelegramChannel:
@@ -108867,6 +109594,262 @@ class AsyncTikTokSoundPosts:
         return self._core._iterate("/v1/tiktok/sound_posts", {"url": url, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 54}), max_pages, max_credits, timeout, max_retries)
 
 
+class AsyncTikTokStories:
+    """``tiktok.stories``: Stories an account has up now, with views and expiry."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Stories an account has up now, with views and expiry.
+
+        Returns the stories a public TikTok account has up now, oldest first, from its username, profile link or user
+        ID. Each story has its photos or its video's cover, its sound, publish time, the time it disappears, and its
+        view and like counts. An account with no story up returns an empty list.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 3 items per page (oldest first); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A TikTok username, with or without the @, a profile link (tiktok.com/@<username>,
+                tiktok.com/share/user/<id>), a numeric user ID or a secUid (MS4wLjABAAAA…). Not a vm.tiktok.com share
+                link. At most 2048 characters. Example: dollyparton
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Only stories posted at or after this time: RFC 3339 or a date (midnight UTC).
+                Stories come oldest first, so each page is filtered. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only stories posted
+                before this time (exclusive): RFC 3339 or a date. The walk stops at the first story past it. Example:
+                2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 3. Default: 3.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure,
+                entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+                promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+                video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/tiktok/stories", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        handle: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of tiktok.stories, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits, 7 with analysis= (text; image and video
+        analyses add per image or video) and is not fetched when it could take the total over). After the loop, the
+        paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard that stopped it) and end_reason
+        (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A TikTok username, with or without the @, a profile link (tiktok.com/@<username>,
+                tiktok.com/share/user/<id>), a numeric user ID or a secUid (MS4wLjABAAAA…). Not a vm.tiktok.com share
+                link. At most 2048 characters. Example: dollyparton
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Only stories posted at or after this time: RFC 3339 or a date (midnight UTC).
+                Stories come oldest first, so each page is filtered. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only stories posted
+                before this time (exclusive): RFC 3339 or a date. The walk stops at the first story past it. Example:
+                2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 3. Default: 3.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure,
+                entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+                promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+                video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/tiktok/stories", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 7}), max_pages, max_credits, timeout, max_retries)
+
+
 class AsyncTikTokTopAds:
     """``tiktok.top_ads``: Best-performing ads by country, period and industry."""
 
@@ -110047,6 +111030,8 @@ class AsyncTikTok:
     """Sound or song with its artists and post count."""
     sound_posts: AsyncTikTokSoundPosts
     """Videos and photo posts that use a sound."""
+    stories: AsyncTikTokStories
+    """Stories an account has up now, with views and expiry."""
     top_ads: AsyncTikTokTopAds
     """Best-performing ads by country, period and industry."""
     top_posts: AsyncTikTokTopPosts
@@ -110089,6 +111074,7 @@ class AsyncTikTok:
         self.search_top = AsyncTikTokSearchTop(core)
         self.sound = AsyncTikTokSound(core)
         self.sound_posts = AsyncTikTokSoundPosts(core)
+        self.stories = AsyncTikTokStories(core)
         self.top_ads = AsyncTikTokTopAds(core)
         self.top_posts = AsyncTikTokTopPosts(core)
         self.transcript = AsyncTikTokTranscript(core)
@@ -121476,4 +122462,4 @@ class AsyncNotificationPreferencesResource:
         return await self._core._call("PATCH", "/v1/notification_preferences", {}, omit_not_given({"categories": categories}), NotificationPreferences.from_dict, timeout, max_retries)
 
 
-__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchCollections", "CosmosSearchPosts", "Cosmos", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "FandomComments", "FandomPost", "FandomSearchWikiPages", "FandomWiki", "FandomWikiActivity", "FandomWikiPage", "FandomWikiPageComments", "FandomWikiPages", "FandomWikiPosts", "FandomWikiRecentPosts", "Fandom", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "GoogleMapsContributor", "GoogleMapsContributorReviews", "GoogleMapsPlace", "GoogleMapsPlacePhotos", "GoogleMapsPlacePosts", "GoogleMapsPlaceReviews", "GoogleMapsPost", "GoogleMapsSearchPlaces", "GoogleMaps", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokAudience", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YelpSearchBusinesses", "Yelp", "YouTubeChannelPosts", "YouTubeComments", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "MonitorsRunsResource", "MonitorsChangesResource", "MonitorsResource", "MonitorRunsChangesResource", "MonitorRunsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchCollections", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncFandomComments", "AsyncFandomPost", "AsyncFandomSearchWikiPages", "AsyncFandomWiki", "AsyncFandomWikiActivity", "AsyncFandomWikiPage", "AsyncFandomWikiPageComments", "AsyncFandomWikiPages", "AsyncFandomWikiPosts", "AsyncFandomWikiRecentPosts", "AsyncFandom", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncGoogleMapsContributor", "AsyncGoogleMapsContributorReviews", "AsyncGoogleMapsPlace", "AsyncGoogleMapsPlacePhotos", "AsyncGoogleMapsPlacePosts", "AsyncGoogleMapsPlaceReviews", "AsyncGoogleMapsPost", "AsyncGoogleMapsSearchPlaces", "AsyncGoogleMaps", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokAudience", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYelpSearchBusinesses", "AsyncYelp", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncMonitorsRunsResource", "AsyncMonitorsChangesResource", "AsyncMonitorsResource", "AsyncMonitorRunsChangesResource", "AsyncMonitorRunsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]
+__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "ApplePodcastsTranscript", "ApplePodcasts", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchCollections", "CosmosSearchPosts", "Cosmos", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "FandomComments", "FandomPost", "FandomSearchWikiPages", "FandomWiki", "FandomWikiActivity", "FandomWikiPage", "FandomWikiPageComments", "FandomWikiPages", "FandomWikiPosts", "FandomWikiRecentPosts", "Fandom", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "GoogleMapsContributor", "GoogleMapsContributorReviews", "GoogleMapsPlace", "GoogleMapsPlacePhotos", "GoogleMapsPlacePosts", "GoogleMapsPlaceReviews", "GoogleMapsPost", "GoogleMapsSearchPlaces", "GoogleMaps", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "SpotifyTranscript", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokAudience", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokStories", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YelpSearchBusinesses", "Yelp", "YouTubeChannelPosts", "YouTubeComments", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "MonitorsRunsResource", "MonitorsChangesResource", "MonitorsResource", "MonitorRunsChangesResource", "MonitorRunsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncApplePodcastsTranscript", "AsyncApplePodcasts", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchCollections", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncFandomComments", "AsyncFandomPost", "AsyncFandomSearchWikiPages", "AsyncFandomWiki", "AsyncFandomWikiActivity", "AsyncFandomWikiPage", "AsyncFandomWikiPageComments", "AsyncFandomWikiPages", "AsyncFandomWikiPosts", "AsyncFandomWikiRecentPosts", "AsyncFandom", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncGoogleMapsContributor", "AsyncGoogleMapsContributorReviews", "AsyncGoogleMapsPlace", "AsyncGoogleMapsPlacePhotos", "AsyncGoogleMapsPlacePosts", "AsyncGoogleMapsPlaceReviews", "AsyncGoogleMapsPost", "AsyncGoogleMapsSearchPlaces", "AsyncGoogleMaps", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotifyTranscript", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokAudience", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokStories", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYelpSearchBusinesses", "AsyncYelp", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncMonitorsRunsResource", "AsyncMonitorsChangesResource", "AsyncMonitorsResource", "AsyncMonitorRunsChangesResource", "AsyncMonitorRunsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]

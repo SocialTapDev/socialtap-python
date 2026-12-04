@@ -32,6 +32,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "enum": [
                         "amazon",
                         "applemusic",
+                        "applepodcasts",
                         "bluesky",
                         "cosmos",
                         "facebook",
@@ -524,19 +525,21 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "get_transcript",
         "title": "Transcript by link",
-        "description": "Timed transcripts of public videos: the platform's caption track, or speech-to-text on the audio when there is none. Pass url: its link or ID. Price per successful call: Facebook, Instagram, LinkedIn, Reddit, Rumble, TikTok, X, YouTube: 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true). Kick, Twitch: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true).",
+        "description": "Timed transcripts of public videos: the platform's caption track, or speech-to-text on the audio when there is none. Pass url: its link or ID. Price per successful call: Apple Podcasts, Kick, Spotify, Twitch: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true). Facebook, Instagram, LinkedIn, Reddit, Rumble, TikTok, X, YouTube: 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true).",
         "input_schema": {
             "type": "object",
             "properties": {
                 "platform": {
                     "description": "Optional: a link names its platform. Needed only for a bare ID.",
                     "enum": [
+                        "applepodcasts",
                         "facebook",
                         "instagram",
                         "kick",
                         "linkedin",
                         "reddit",
                         "rumble",
+                        "spotify",
                         "tiktok",
                         "twitch",
                         "x",
@@ -549,13 +552,13 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "maxLength": 2048,
                     "type": "string",
                 },
+                "lang": {
+                    "description": "Only on Apple Podcasts, Kick, Reddit, Rumble, Spotify, TikTok, Twitch, X or YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+                    "type": "string",
+                },
                 "transcribe_audio": {
                     "description": "Speech-to-text for media without captions, at the speech-to-text price.",
                     "type": "boolean",
-                },
-                "lang": {
-                    "description": "Only on Kick, Reddit, Rumble, TikTok, Twitch, X or YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
-                    "type": "string",
                 },
                 "analysis": {
                     "description": "Analyses to add to the item, comma-separated, such as sentiment,brand_safety,brand_mentions,topics (find_endpoint lists all, and their inputs). Price: text ones +6 credits.",
@@ -1488,7 +1491,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "send_feedback",
         "title": "Report a problem to SocialTap",
-        "description": "Report a problem. Sends us a report about wrong or missing data in a result, an endpoint or platform you needed, an error that didn't help, or a docs page that misled. Free, with or without an API key: with one, the report is kept with your account; without one, it is limited per IP address. A repeat of the same report answers the first one, with repeat true. Use it when a result had wrong or missing data, an input that should work was refused, an error didn't say what to do, a docs page misled you, or no endpoint did what your user needed. Send request_id from the result's meta. Ask your user first when the report would quote anything from their work.",
+        "description": "Report a problem. Sends us a report about wrong or missing data in a result, an endpoint or platform you needed, an error that didn't help, or a docs page that misled. Free, with or without an API key: with one, the report is kept with your account; without one, it is limited per IP address. A repeat of the same report answers the first one, with repeat true. Use it for any of those, or when an input that should work was refused. Send request_id from the result's meta. Ask your user first when the report would quote anything from their work.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -3565,6 +3568,85 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "default": 20,
                     "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
                     "maximum": 20,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "handle",
+            ],
+            "additionalProperties": True,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
+    },
+    {
+        "name": "list_stories",
+        "title": "Stories of a profile",
+        "description": "The stories of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+                    "enum": [
+                        "tiktok",
+                    ],
+                    "type": "string",
+                },
+                "handle": {
+                    "description": "A TikTok username, with or without the @, a profile link (tiktok.com/@<username>, tiktok.com/share/user/<id>), a numeric user ID or a secUid (MS4wLjABAAAA…).",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +6 credits per page of 3 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 3,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 3,
                     "minimum": 1,
                     "type": "integer",
                 },
