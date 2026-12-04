@@ -14522,7 +14522,7 @@ class GitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -14545,7 +14545,7 @@ class GitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -14567,7 +14567,7 @@ class GitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -14623,7 +14623,7 @@ class GitHubIssues:
             analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
                 data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
                 analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
-                This endpoint offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+                This endpoint offers criteria, entities, language, near_duplicate_of, sentiment, topics.
             criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
                 refund?"]): each item gets true or false per question, with its probability.
             timeout: Seconds per attempt (overrides the client's).
@@ -14648,7 +14648,7 @@ class GitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         max_pages: Optional[int] = None,
         timeout: Optional[float] = None,
@@ -14672,7 +14672,7 @@ class GitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         max_pages: Optional[int] = None,
         timeout: Optional[float] = None,
@@ -14695,7 +14695,7 @@ class GitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         max_pages: Optional[int] = None,
         timeout: Optional[float] = None,
@@ -14748,7 +14748,7 @@ class GitHubIssues:
             analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
                 data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
                 analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
-                This endpoint offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+                This endpoint offers criteria, entities, language, near_duplicate_of, sentiment, topics.
             criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
                 refund?"]): each item gets true or false per question, with its probability.
             max_pages: Stop after this many pages.
@@ -76012,7 +76012,7 @@ class AsyncGitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -76035,7 +76035,7 @@ class AsyncGitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -76057,7 +76057,7 @@ class AsyncGitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -76113,7 +76113,7 @@ class AsyncGitHubIssues:
             analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
                 data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
                 analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
-                This endpoint offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+                This endpoint offers criteria, entities, language, near_duplicate_of, sentiment, topics.
             criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
                 refund?"]): each item gets true or false per question, with its probability.
             timeout: Seconds per attempt (overrides the client's).
@@ -76138,7 +76138,7 @@ class AsyncGitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         max_pages: Optional[int] = None,
         timeout: Optional[float] = None,
@@ -76162,7 +76162,7 @@ class AsyncGitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         max_pages: Optional[int] = None,
         timeout: Optional[float] = None,
@@ -76185,7 +76185,7 @@ class AsyncGitHubIssues:
         limit: Optional[int] = None,
         cursor: Optional[str] = None,
         where: Optional[Union[str, Sequence[str]]] = None,
-        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "labels", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "language", "near_duplicate_of", "sentiment", "topics"]]]] = None,
         criteria: Optional[Union[str, Sequence[str]]] = None,
         max_pages: Optional[int] = None,
         timeout: Optional[float] = None,
@@ -76238,7 +76238,7 @@ class AsyncGitHubIssues:
             analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
                 data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
                 analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
-                This endpoint offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+                This endpoint offers criteria, entities, language, near_duplicate_of, sentiment, topics.
             criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
                 refund?"]): each item gets true or false per question, with its probability.
             max_pages: Stop after this many pages.

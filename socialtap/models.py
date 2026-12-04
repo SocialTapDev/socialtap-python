@@ -28913,7 +28913,7 @@ class GitHubIssuesParams(_GitHubIssuesParamsRequired, total=False):
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
     add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+    offers criteria, entities, language, near_duplicate_of, sentiment, topics.
     """
     criteria: str
     """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each

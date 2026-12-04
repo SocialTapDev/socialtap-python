@@ -7933,7 +7933,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "analysis": {
-                    "description": "Analyses to add to each item, comma-separated, such as sentiment,topics,entities,labels (find_endpoint lists all, and their inputs). Price: text ones +120 credits per page of 100 (fewer items, fewer credits).",
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,topics,entities,criteria (find_endpoint lists all, and their inputs). Price: text ones +120 credits per page of 100 (fewer items, fewer credits).",
                     "type": "string",
                 },
                 "limit": {
