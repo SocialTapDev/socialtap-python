@@ -3528,6 +3528,85 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
+        "name": "list_reposts",
+        "title": "Reposts of a profile",
+        "description": "The reposts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+                    "enum": [
+                        "tiktok",
+                    ],
+                    "type": "string",
+                },
+                "handle": {
+                    "description": "A TikTok username, with or without the @, a profile link (tiktok.com/@<username>, tiktok.com/share/user/<id>), a numeric user ID or a secUid (MS4wLjABAAAA…).",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "analysis": {
+                    "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +53 credits per page of 30 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 30,
+                    "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+                    "maximum": 30,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each <path><op><value> with >=, <=, =, != or ~ (contains): [\"analysis.buying_intent>=0.7\", \"metrics.comment_count>=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "handle",
+            ],
+            "additionalProperties": True,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
+    },
+    {
         "name": "list_shop_posts",
         "title": "Shop posts of a profile",
         "description": "The shop posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
