@@ -645,12 +645,12 @@ class EndpointsTest(unittest.TestCase):
 
     def test_route_billing_purchase_link_create(self) -> None:
         """billing.purchase_link.create (POST /v1/billing/purchase_link), sync and async."""
-        reply = json.loads("{\"data\":{\"expires_at\":\"2030-01-01T00:00:00Z\",\"object\":\"purchase_link\",\"pack\":\"x\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        reply = json.loads("{\"data\":{\"expires_at\":\"2030-01-01T00:00:00Z\",\"object\":\"purchase_link\",\"options\":[{\"best_for\":\"x\",\"credits\":1,\"id\":\"x\",\"name\":\"x\",\"price_cents\":1,\"recommended\":true,\"type\":\"pack\",\"url\":\"x\",\"usd_per_1000_credits\":1.5}],\"pack\":\"x\",\"plan\":\"x\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
         self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
-        res = self.sync.billing.purchase_link.create(pack="x")
+        res = self.sync.billing.purchase_link.create(pack="x", plan="x")
 
         async def run() -> Any:
-            return await self.aio.billing.purchase_link.create(pack="x")
+            return await self.aio.billing.purchase_link.create(pack="x", plan="x")
 
         for r in (res, asyncio.run(run())):
             self.assertEqual(dataclasses.asdict(r.data), reply["data"])
@@ -661,7 +661,7 @@ class EndpointsTest(unittest.TestCase):
             self.assertEqual((req.method, req.path), ("POST", "/v1/billing/purchase_link"))
             self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
             self.assertRegex(req.headers[HEADERS["idempotency_key"]], r"^[0-9a-f-]{36}$")
-            self.assertEqual(json.loads(req.body), json.loads("{\"pack\":\"x\"}"))
+            self.assertEqual(json.loads(req.body), json.loads("{\"pack\":\"x\",\"plan\":\"x\"}"))
 
     def test_route_billing_auto_topup_get(self) -> None:
         """billing.auto_topup.get (GET /v1/billing/auto_topup), sync and async."""

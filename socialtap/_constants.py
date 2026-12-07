@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Dict, NamedTuple, Optional
 
-VERSION = "1.688.65"
+VERSION = "1.689.65"
 """SDK version: 1.<contract facts>.<generator revision> (sdk/README.md)."""
 CLIENT_NAME = "socialtap-python"
 """The name this SDK sends as its User-Agent's product and its MCP clientInfo name (catalog clients)."""
@@ -44,7 +44,7 @@ ERROR_CODES: Dict[str, ErrorInfo] = {
     "invalid_cursor": ErrorInfo(400, False, "Repeat the original request without cursor to start the list again."),
     "unauthorized": ErrorInfo(401, False, "Send a valid API key in the x-api-key header. No key yet? A person gets one at details.signup_url; an AI agent follows details.agent_auth_url."),
     "forbidden": ErrorInfo(403, False, "Act on details.reason. suspended: contact support. scope: use a key with details.required_scope. previous_secret: use the new secret. key_expired or key_revoked: create a new key. ip_not_allowed: call from an allowed IP. not_confirmed: ask your user before calling again."),
-    "insufficient_credits": ErrorInfo(402, False, "Have a person buy credits at details.purchase_url (details.options lists the plans and packs with their prices; details.checkout makes a checkout link for a pack), then repeat the request. Do not retry automatically."),
+    "insufficient_credits": ErrorInfo(402, False, "Have a person buy credits at details.purchase_url: recommend the option that costs them least for their task (details.options lists each with its price and when it fits; details.checkout makes a checkout link for a pack), then repeat the request. Do not retry automatically."),
     "spend_limit_reached": ErrorInfo(402, False, "Wait until details.resets_at, or raise the key's spend limit (PATCH /v1/api_keys/{id}). Do not retry automatically."),
     "rate_limited": ErrorInfo(429, True, "Wait the seconds in the retry-after header, then retry. If your steady traffic needs more, ask support to raise the ceiling; without an API key, send one."),
     "request_too_large": ErrorInfo(413, False, "Send a smaller body, or split a large job into several."),

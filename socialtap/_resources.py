@@ -59871,15 +59871,16 @@ class BillingPurchaseLinkResource:
         self,
         *,
         pack: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        plan: Union[Optional[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
     ) -> RouteResult[PurchaseLink]:
         """Get a link to buy credits.
 
-        Returns a link a person opens to buy credits for this account, without signing in: a page that lists every
-        pack and plan it can buy, or one pack's checkout when you name it. They pay on Stripe's checkout, and the
-        credits are added when they do. Any key may make one: it spends nothing.
+        Returns a link a person opens to buy credits for this account, without signing in: a page of every pack and
+        plan it can buy, with the one you name selected. options gives each one's price and best_for. They pay on
+        Stripe's checkout, and the credits are added when they do. Any key may make one: it spends nothing.
 
         Free; needs an API key with the `account:read` scope (POST /v1/billing/purchase_link).
 
@@ -59887,13 +59888,15 @@ class BillingPurchaseLinkResource:
         a retry never repeats the work.
 
         Args:
-            pack: Optional (left out by default; None sends null). A credit pack's ID (catalog packs): the link opens
-                that pack's checkout. Leave it out for the page that lists every pack and plan the account can buy.
+            pack: Optional (left out by default; None sends null). A credit pack's ID (catalog packs) to select on the
+                page.
+            plan: Optional (left out by default; None sends null). A monthly plan's ID (catalog plans) to select on
+                the page, for work that repeats every month. Not with pack.
             idempotency_key: The Idempotency-Key (default: a new UUID, reused by this call's retries).
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return self._core._call("POST", "/v1/billing/purchase_link", {}, omit_not_given({"pack": pack}), PurchaseLink.from_dict, timeout, max_retries, True, idempotency_key)
+        return self._core._call("POST", "/v1/billing/purchase_link", {}, omit_not_given({"pack": pack, "plan": plan}), PurchaseLink.from_dict, timeout, max_retries, True, idempotency_key)
 
 
 class BillingAutoTopupResource:
@@ -121379,15 +121382,16 @@ class AsyncBillingPurchaseLinkResource:
         self,
         *,
         pack: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        plan: Union[Optional[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
     ) -> RouteResult[PurchaseLink]:
         """Get a link to buy credits.
 
-        Returns a link a person opens to buy credits for this account, without signing in: a page that lists every
-        pack and plan it can buy, or one pack's checkout when you name it. They pay on Stripe's checkout, and the
-        credits are added when they do. Any key may make one: it spends nothing.
+        Returns a link a person opens to buy credits for this account, without signing in: a page of every pack and
+        plan it can buy, with the one you name selected. options gives each one's price and best_for. They pay on
+        Stripe's checkout, and the credits are added when they do. Any key may make one: it spends nothing.
 
         Free; needs an API key with the `account:read` scope (POST /v1/billing/purchase_link).
 
@@ -121395,13 +121399,15 @@ class AsyncBillingPurchaseLinkResource:
         a retry never repeats the work.
 
         Args:
-            pack: Optional (left out by default; None sends null). A credit pack's ID (catalog packs): the link opens
-                that pack's checkout. Leave it out for the page that lists every pack and plan the account can buy.
+            pack: Optional (left out by default; None sends null). A credit pack's ID (catalog packs) to select on the
+                page.
+            plan: Optional (left out by default; None sends null). A monthly plan's ID (catalog plans) to select on
+                the page, for work that repeats every month. Not with pack.
             idempotency_key: The Idempotency-Key (default: a new UUID, reused by this call's retries).
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return await self._core._call("POST", "/v1/billing/purchase_link", {}, omit_not_given({"pack": pack}), PurchaseLink.from_dict, timeout, max_retries, True, idempotency_key)
+        return await self._core._call("POST", "/v1/billing/purchase_link", {}, omit_not_given({"pack": pack, "plan": plan}), PurchaseLink.from_dict, timeout, max_retries, True, idempotency_key)
 
 
 class AsyncBillingAutoTopupResource:
