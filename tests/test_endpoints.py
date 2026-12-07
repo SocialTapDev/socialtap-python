@@ -643,6 +643,26 @@ class EndpointsTest(unittest.TestCase):
             self.assertNotIn(HEADERS["idempotency_key"], req.headers)
             self.assertEqual(req.body, b"")
 
+    def test_route_billing_purchase_link_create(self) -> None:
+        """billing.purchase_link.create (POST /v1/billing/purchase_link), sync and async."""
+        reply = json.loads("{\"data\":{\"expires_at\":\"2030-01-01T00:00:00Z\",\"object\":\"purchase_link\",\"pack\":\"x\",\"url\":\"x\"},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")
+        self.mock.reply(*[Reply(200, reply, headers={HEADERS["idempotent_replayed"]: "true"})] * 2)
+        res = self.sync.billing.purchase_link.create(pack="x")
+
+        async def run() -> Any:
+            return await self.aio.billing.purchase_link.create(pack="x")
+
+        for r in (res, asyncio.run(run())):
+            self.assertEqual(dataclasses.asdict(r.data), reply["data"])
+            self.assertEqual(dataclasses.asdict(r.meta), reply["meta"])
+            self.assertEqual((r.status, r.replayed), (200, True))
+        self.assertEqual(len(self.mock.requests), 2)
+        for req in self.mock.requests:
+            self.assertEqual((req.method, req.path), ("POST", "/v1/billing/purchase_link"))
+            self.assertEqual(req.headers[HEADERS["api_key"]], API_KEY)
+            self.assertRegex(req.headers[HEADERS["idempotency_key"]], r"^[0-9a-f-]{36}$")
+            self.assertEqual(json.loads(req.body), json.loads("{\"pack\":\"x\"}"))
+
     def test_route_billing_auto_topup_get(self) -> None:
         """billing.auto_topup.get (GET /v1/billing/auto_topup), sync and async."""
         reply = json.loads("{\"data\":{\"currency\":\"usd\",\"enabled\":true,\"last_charge\":{\"amount_tax\":1,\"amount_total\":1,\"created_at\":\"2030-01-01T00:00:00Z\",\"credits\":1,\"currency\":\"usd\",\"id\":\"x\",\"message\":\"x\",\"object\":\"auto_topup_charge\",\"pack\":\"x\",\"reason\":\"card_declined\",\"status\":\"processing\"},\"month_resets_at\":\"2030-01-01T00:00:00Z\",\"monthly_cap_cents\":1,\"notice\":\"x\",\"object\":\"auto_topup\",\"off_at\":\"2030-01-01T00:00:00Z\",\"off_message\":\"x\",\"off_reason\":\"card_declined\",\"pack\":\"x\",\"payment_method\":{\"account\":\"x\",\"brand\":\"x\",\"exp_month\":1,\"exp_year\":1,\"last4\":\"x\",\"type\":\"card\"},\"rolling_limit_cents\":1,\"rolling_spent_cents\":1,\"spent_this_month_cents\":1,\"threshold\":1},\"meta\":{\"client_request_id\":\"x\",\"credits_charged\":1,\"credits_remaining\":1,\"request_id\":\"x\",\"warnings\":[{\"code\":\"x\",\"doc_url\":\"x\",\"fields\":[\"x\"],\"message\":\"x\"}]}}")

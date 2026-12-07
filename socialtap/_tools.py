@@ -1453,22 +1453,14 @@ TOOL_DATA: List[Dict[str, Any]] = [
     },
     {
         "name": "buy_credits",
-        "title": "Buy credits (checkout link)",
-        "description": "Buy a credit pack (Stripe Checkout). Creates a Stripe Checkout session for a credit pack; open the returned url to pay. Use it when your user wants more credits or a call answered insufficient_credits: give them the url, which opens Stripe Checkout in their browser. Nothing is charged until they pay there, and the credits are added when they do. Ask them which pack first.",
+        "title": "Buy credits",
+        "description": "Get a link to buy credits. Returns a link a person opens to buy credits for this account, without signing in: a page that lists every pack and plan it can buy, or one pack's checkout when you name it. They pay on Stripe's checkout, and the credits are added when they do. Any key may make one: it spends nothing. Use it when your user wants more credits or a call answered insufficient_credits, and give them the url. Say why credits are worth it for what they asked you to do: what is left, about how many requests that takes and what it costs.",
         "input_schema": {
             "type": "object",
             "properties": {
                 "pack": {
-                    "description": "Pack ID: 1k (1,000 credits, $14.00), 30k (30,000 credits, $59.00), 250k (250,000 credits, $379.00), 2m (2,000,000 credits, $1,499.00), starter_topup (5,000 credits, $14.00, for subscribers of the starter plan only), growth_topup (10,000 credits, $18.00, for subscribers of the growth plan only), scale_topup (15,000 credits, $25.00, for subscribers of the scale plan only).",
-                    "enum": [
-                        "1k",
-                        "30k",
-                        "250k",
-                        "2m",
-                        "starter_topup",
-                        "growth_topup",
-                        "scale_topup",
-                    ],
+                    "description": "A credit pack's ID (catalog packs): the link opens that pack's checkout. Leave it out for the page that lists every pack and plan the account can buy.",
+                    "maxLength": 20,
                     "type": "string",
                 },
                 "idempotency_key": {
@@ -1478,9 +1470,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
             },
-            "required": [
-                "pack",
-            ],
+            "required": [],
             "additionalProperties": False,
         },
         "read_only": False,

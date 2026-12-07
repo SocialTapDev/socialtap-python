@@ -7,7 +7,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.686.65). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-python). Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.688.65). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-python). Source: https://github.com/SocialTapDev/socialtap-python.
 
 Every account starts with 100 free credits: [create an account](https://socialtap.dev/signup/?ref=gh-socialtap-python).
 
@@ -546,6 +546,7 @@ print(res.data, res.meta.request_id)
 | `credit_transactions.list` | `client.credit_transactions.list(...)` | `account:read` |
 | `billing.checkout.get` | `client.billing.checkout.get(id)` | `account:read` |
 | `billing.subscription.get` | `client.billing.subscription.get()` | `account:read` |
+| `billing.purchase_link.create` | `client.billing.purchase_link.create(...)` | `account:read` |
 | `billing.auto_topup.get` | `client.billing.auto_topup.get()` | `account:read` |
 | `billing.purchases.list` | `client.billing.purchases.list(...)` | `account:read` |
 | `billing.purchases.receipt` | `client.billing.purchases.receipt(id)` | `account:read` |
@@ -647,7 +648,7 @@ print(r.is_error, r.output)
 | `update_monitor` | Update, pause or resume a monitor |
 | `delete_monitor` | Delete a monitor |
 | `get_account` | Get account balance |
-| `buy_credits` | Buy credits (checkout link) |
+| `buy_credits` | Buy credits |
 | `send_feedback` | Report a problem to SocialTap |
 | `get_story` | Story by link |
 | `list_community_posts` | Community posts |
