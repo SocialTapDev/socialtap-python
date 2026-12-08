@@ -16250,6 +16250,16 @@ class ProductShipping:
     fee: Optional[float]
     """Standard shipping fee in major units of the product's currency; 0 = free shipping."""
 
+    earliest_delivery_at: Optional[str]
+    """First day of the standard delivery estimate, as that date at 00:00:00Z (date-only: approximate_fields); equal
+    to latest_delivery_at for a one-day estimate; null when the platform gives no start. Format: date-time.
+    """
+
+    latest_delivery_at: Optional[str]
+    """Last day of the standard delivery estimate, as that date at 00:00:00Z (date-only: approximate_fields); null
+    when the platform gives no estimate. Format: date-time.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> ProductShipping:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -16257,6 +16267,8 @@ class ProductShipping:
         return cls(
             is_offered=_p.field(d, "is_offered", lambda v: _p.opt(v, _p.as_bool)),
             fee=_p.field(d, "fee", lambda v: _p.opt(v, _p.as_float)),
+            earliest_delivery_at=_p.field(d, "earliest_delivery_at", lambda v: _p.opt(v, _p.as_str)),
+            latest_delivery_at=_p.field(d, "latest_delivery_at", lambda v: _p.opt(v, _p.as_str)),
         )
 
 
@@ -16549,6 +16561,18 @@ class AmazonProductSpecific:
     none.
     """
 
+    delivery_label: Optional[str]
+    """The standard delivery line, as Amazon words it for a visitor without Prime (FREE delivery Sat 12 Dec on your
+    first eligible order); its fee and days are in shipping. Null when not shown (Kindle books, unavailable
+    products, pages that show none).
+    """
+
+    is_prime: Optional[bool]
+    """Amazon offers the product with Prime delivery (fast free delivery for Prime members); null where the
+    marketplace shows a signed-out visitor no Prime offer (most marketplaces but amazon.com) and outside search
+    results.
+    """
+
     ships_from: Optional[str]
     """Who ships the featured offer (Amazon, or the seller), as the buy box says; null when not shown."""
 
@@ -16574,6 +16598,8 @@ class AmazonProductSpecific:
             parent_asin=_p.field(d, "parent_asin", lambda v: _p.opt(v, _p.as_str)),
             variants=_p.field(d, "variants", lambda v: _p.array(v, ProductVariant.from_dict)),
             availability_label=_p.field(d, "availability_label", lambda v: _p.opt(v, _p.as_str)),
+            delivery_label=_p.field(d, "delivery_label", lambda v: _p.opt(v, _p.as_str)),
+            is_prime=_p.field(d, "is_prime", lambda v: _p.opt(v, _p.as_bool)),
             ships_from=_p.field(d, "ships_from", lambda v: _p.opt(v, _p.as_str)),
             deal=_p.field(d, "deal", lambda v: _p.opt(v, AmazonDeal.from_dict)),
         )

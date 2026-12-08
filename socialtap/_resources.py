@@ -779,7 +779,8 @@ class AmazonSearchProducts:
 
         Returns Amazon's search results for a keyword on any Amazon marketplace, a page at a time, by relevance,
         price, newest or best sellers. Each has its ASIN, title, price and list price, image, star rating with its
-        exact count, the monthly sales badge and, when shown, the brand. Sponsored results are flagged.
+        exact count, the monthly sales badge, the delivery estimate and, when shown, the brand. Sponsored results are
+        flagged.
 
         Cost per page: 1 credit. Failed requests and cache hits are free.
 
@@ -62312,7 +62313,8 @@ class AsyncAmazonSearchProducts:
 
         Returns Amazon's search results for a keyword on any Amazon marketplace, a page at a time, by relevance,
         price, newest or best sellers. Each has its ASIN, title, price and list price, image, star rating with its
-        exact count, the monthly sales badge and, when shown, the brand. Sponsored results are flagged.
+        exact count, the monthly sales badge, the delivery estimate and, when shown, the brand. Sponsored results are
+        flagged.
 
         Cost per page: 1 credit. Failed requests and cache hits are free.
 
