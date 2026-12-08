@@ -37939,7 +37939,7 @@ class RumbleTranscript:
                 https://rumble.com/v79xhhm-discovery-why-glenn-wants-israel-to-sue-the-new-york-times.html
             lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The caption
                 track's language: an uploaded track in it, else Rumble's automatic one. A language the video lacks
-                returns its default track, named in language. Omit for an uploaded track in the spoken language.
+                returns no_transcript listing those it has. Omit for an uploaded track in the spoken language.
                 Example: en
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
@@ -49499,8 +49499,9 @@ class TikTokTranscript:
                 tiktok.com/t/<code>) or a numeric post ID. At most 2048 characters. Example:
                 https://www.tiktok.com/@scout2015/video/6718335390845095173
             lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Picks the
-                caption track in this language, or TikTok's translation into it. Without one: the video's original
-                language, then any track. TikTok's own codes (eng-US) work too. Example: en
+                caption track in this language, or TikTok's translation into it. One the video lacks returns
+                no_transcript listing those it has. Without captions, the language speech-to-text listens for. Omit
+                for the video's original language, then any track. TikTok's own codes (eng-US) work too. Example: en
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
@@ -54862,8 +54863,8 @@ class XTranscript:
                 repost transcribes the reposted video; a quote without its own video, the quoted post's. At most 2048
                 characters. Example: https://x.com/TheoVon/status/1916982720317821050
             lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). X captions
-                a video only in its spoken language, so another lang still returns that track; language says which.
-                Without captions, the language speech-to-text listens for, detected when omitted. Example: en
+                a video only in its spoken language: another lang returns no_transcript listing it. Without captions,
+                the language speech-to-text listens for, detected when omitted. Example: en
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
@@ -99471,7 +99472,7 @@ class AsyncRumbleTranscript:
                 https://rumble.com/v79xhhm-discovery-why-glenn-wants-israel-to-sue-the-new-york-times.html
             lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The caption
                 track's language: an uploaded track in it, else Rumble's automatic one. A language the video lacks
-                returns its default track, named in language. Omit for an uploaded track in the spoken language.
+                returns no_transcript listing those it has. Omit for an uploaded track in the spoken language.
                 Example: en
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
@@ -111031,8 +111032,9 @@ class AsyncTikTokTranscript:
                 tiktok.com/t/<code>) or a numeric post ID. At most 2048 characters. Example:
                 https://www.tiktok.com/@scout2015/video/6718335390845095173
             lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Picks the
-                caption track in this language, or TikTok's translation into it. Without one: the video's original
-                language, then any track. TikTok's own codes (eng-US) work too. Example: en
+                caption track in this language, or TikTok's translation into it. One the video lacks returns
+                no_transcript listing those it has. Without captions, the language speech-to-text listens for. Omit
+                for the video's original language, then any track. TikTok's own codes (eng-US) work too. Example: en
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
@@ -116394,8 +116396,8 @@ class AsyncXTranscript:
                 repost transcribes the reposted video; a quote without its own video, the quoted post's. At most 2048
                 characters. Example: https://x.com/TheoVon/status/1916982720317821050
             lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). X captions
-                a video only in its spoken language, so another lang still returns that track; language says which.
-                Without captions, the language speech-to-text listens for, detected when omitted. Example: en
+                a video only in its spoken language: another lang returns no_transcript listing it. Without captions,
+                the language speech-to-text listens for, detected when omitted. Example: en
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
