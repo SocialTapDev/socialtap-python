@@ -43503,7 +43503,7 @@ class TikTokDownload:
         Returns direct, watermark-free download links for a public TikTok video or photo post, from its link, share
         link or numeric ID. You get every video rendition, best first, with its size, resolution, codec, bitrate and
         frame rate, every slideshow photo with its sound, the cover, and when each link expires. The links need no
-        TikTok cookie.
+        TikTok cookie and download from cloud servers too.
 
         Cost: 1 credit. Failed requests and cache hits are free.
 
@@ -105035,7 +105035,7 @@ class AsyncTikTokDownload:
         Returns direct, watermark-free download links for a public TikTok video or photo post, from its link, share
         link or numeric ID. You get every video rendition, best first, with its size, resolution, codec, bitrate and
         frame rate, every slideshow photo with its sound, the cover, and when each link expires. The links need no
-        TikTok cookie.
+        TikTok cookie and download from cloud servers too.
 
         Cost: 1 credit. Failed requests and cache hits are free.
 
