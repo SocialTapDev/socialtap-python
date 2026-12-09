@@ -42830,7 +42830,7 @@ class _TikTokTranscriptParamsRequired(TypedDict):
     url: str
     """A TikTok video or photo post link (tiktok.com/@user/video/<id>, /@user/photo/<id>, m.tiktok.com/v/<id>.html,
     an embed or player link, vm.tiktok.com/<code>, vt.tiktok.com/<code>, tiktok.com/t/<code>) or a numeric post
-    ID. At most 2048 characters. Example: https://www.tiktok.com/@scout2015/video/6718335390845095173
+    ID. At most 2048 characters. Example: https://www.tiktok.com/@niinoclock/video/7673108027645414678
     """
 
 

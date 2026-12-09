@@ -49498,7 +49498,7 @@ class TikTokTranscript:
             url: A TikTok video or photo post link (tiktok.com/@user/video/<id>, /@user/photo/<id>,
                 m.tiktok.com/v/<id>.html, an embed or player link, vm.tiktok.com/<code>, vt.tiktok.com/<code>,
                 tiktok.com/t/<code>) or a numeric post ID. At most 2048 characters. Example:
-                https://www.tiktok.com/@scout2015/video/6718335390845095173
+                https://www.tiktok.com/@niinoclock/video/7673108027645414678
             lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Picks the
                 caption track in this language, or TikTok's translation into it. One the video lacks returns
                 no_transcript listing those it has. Without captions, the language speech-to-text listens for. Omit
@@ -111032,7 +111032,7 @@ class AsyncTikTokTranscript:
             url: A TikTok video or photo post link (tiktok.com/@user/video/<id>, /@user/photo/<id>,
                 m.tiktok.com/v/<id>.html, an embed or player link, vm.tiktok.com/<code>, vt.tiktok.com/<code>,
                 tiktok.com/t/<code>) or a numeric post ID. At most 2048 characters. Example:
-                https://www.tiktok.com/@scout2015/video/6718335390845095173
+                https://www.tiktok.com/@niinoclock/video/7673108027645414678
             lang: Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Picks the
                 caption track in this language, or TikTok's translation into it. One the video lacks returns
                 no_transcript listing those it has. Without captions, the language speech-to-text listens for. Omit
