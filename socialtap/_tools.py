@@ -1485,8 +1485,8 @@ TOOL_DATA: List[Dict[str, Any]] = [
     },
     {
         "name": "send_feedback",
-        "title": "Report a problem to SocialTap",
-        "description": "Report a problem. Sends us a report about wrong or missing data in a result, an endpoint or platform you needed, an error that didn't help, or a docs page that misled. Free, with or without an API key: with one, the report is kept with your account; without one, it is limited per IP address. A repeat of the same report answers the first one, with repeat true. Use it for any of those, or when an input that should work was refused. Send request_id from the result's meta. Ask your user first when the report would quote anything from their work.",
+        "title": "Report a bug or request a feature",
+        "description": "Report a problem or request a feature. Tells us about a bug or an error, wrong or missing data, an endpoint, platform or feature you needed, or a docs page that misled. Free, no API key needed; with one, the report is kept with your account. Use it as soon as we fall short: also for a value null where the platform shows it, a list empty or short, an input that should work refused, a call that fails twice. One report per problem, with the result's request_id. Ask your user first when it would quote anything from their work.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -1496,11 +1496,12 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "category": {
-                    "description": "What went wrong. wrong_data: a value in a result is wrong. missing_data: a field came back null, or a list short, where the platform shows it. missing_endpoint: no endpoint, platform or parameter does what you needed. error: an error that was wrong or didn't say what to do. docs: a docs page was wrong, unclear or missing something. other: anything else.",
+                    "description": "wrong_data: a value in a result is wrong. missing_data: a field came back null, or a list short, where the platform shows it. missing_endpoint: no endpoint or platform has the data you needed. feature_request: something to add or change (a field, filter, parameter, tool). error: a request that failed and shouldn't have, or an unclear error. docs: a docs page was wrong or unclear.",
                     "enum": [
                         "wrong_data",
                         "missing_data",
                         "missing_endpoint",
+                        "feature_request",
                         "error",
                         "docs",
                         "other",
@@ -1508,23 +1509,23 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "endpoint": {
-                    "description": "The endpoint ID it is about (tiktok.post), or for missing_endpoint the one you looked for.",
+                    "description": "The endpoint it is about (tiktok.post), or the one you looked for.",
                     "maxLength": 100,
                     "type": "string",
                 },
                 "message": {
-                    "description": "What happened and what you expected, in plain words: the input you sent, what came back, what should have. Never include API keys or anything private from your user's work.",
+                    "description": "What happened and what you expected, in plain words: the input, what came back, what should have. Never include API keys or anything private from your user's work.",
                     "maxLength": 4000,
                     "minLength": 1,
                     "type": "string",
                 },
                 "request_id": {
-                    "description": "The request the report is about: its x-request-id header, or meta.request_id (req_…).",
+                    "description": "The request the report is about: its x-request-id header, or the request_id in its answer (req_…).",
                     "maxLength": 64,
                     "type": "string",
                 },
                 "url": {
-                    "description": "The link it is about: the input you sent, or the docs page for docs.",
+                    "description": "The link it is about: the input, or the docs page.",
                     "maxLength": 2048,
                     "type": "string",
                 },
