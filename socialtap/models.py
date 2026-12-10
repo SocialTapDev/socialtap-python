@@ -7165,7 +7165,7 @@ class SoundcloudProfileSpecific:
 class SnapchatSnap:
 
     id: Optional[str]
-    """The Snap's ID; null on a saved Story's Snaps, where the platform names none."""
+    """The Snap's ID."""
 
     type: Optional[str]
     """image or video; null when the platform names another kind. New values may be added. Known values: image,
@@ -7176,10 +7176,12 @@ class SnapchatSnap:
     """The Snap's image or video file. Format: uri."""
 
     preview_url: Optional[str]
-    """A preview image of the Snap. Format: uri."""
+    """A preview image of the Snap; null on most Snaps. Format: uri."""
 
     posted_at: Optional[str]
-    """When it was posted, RFC 3339 UTC. Format: date-time."""
+    """When it was posted, RFC 3339 UTC; null on a saved Story's Snaps, which the platform doesn't date. Format:
+    date-time.
+    """
 
     @classmethod
     def from_dict(cls, data: Any) -> SnapchatSnap:
@@ -7345,7 +7347,9 @@ class SnapchatProfileSpecific:
     """
 
     snapcode_url: Optional[str]
-    """Image of the account's Snapcode, the scannable code that adds it. Format: uri."""
+    """Image of the account's Snapcode, the scannable code that adds it; null since Snapchat stopped serving it.
+    Format: uri.
+    """
 
     category_id: Optional[str]
     """The category the account chose, as the platform identifies it (public-profile-category-v3-people)."""
