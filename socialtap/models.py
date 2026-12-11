@@ -21009,12 +21009,13 @@ class Account:
     """The key that made this request; null for a dashboard session."""
 
     free_credits_skipped: Optional[str]
-    """Why this account got no free credits when it was confirmed; null when it got them, or isn't confirmed yet.
-    disposable_address: a throwaway mail service. domain_daily_limit, network_daily_limit: too many new accounts
-    today from its email domain, or from its network. mailbox_used: this mailbox already had them. A daily limit
-    is tried again at the next session, on a later day; the others stand. Everything else works as on any account,
-    buying credits included. New values may be added. Known values: disposable_address, domain_daily_limit,
-    network_daily_limit, mailbox_used.
+    """Why this account has no free credits; null when it got them, or isn't confirmed yet. disposable_address: a
+    throwaway mail service. domain_daily_limit, network_daily_limit: too many new accounts today from its email
+    domain, or from its network. mailbox_used: this mailbox already had them. repeat_person: an earlier free
+    account on the same browser, network or script had them (what was left of them is taken back when found
+    later); saving a card, with no charge, adds them. A daily limit is tried again at the next session, on a later
+    day; the others stand. Everything else works as on any account, buying credits included. New values may be
+    added. Known values: disposable_address, domain_daily_limit, network_daily_limit, mailbox_used, repeat_person.
     """
 
     created_at: str
