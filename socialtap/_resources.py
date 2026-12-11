@@ -34816,7 +34816,7 @@ class RedditPosts:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -34945,7 +34945,7 @@ class RedditPosts:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -35166,7 +35166,7 @@ class RedditProfileComments:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -35294,7 +35294,7 @@ class RedditProfileComments:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -36444,7 +36444,7 @@ class RedditSubredditPosts:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -36574,7 +36574,7 @@ class RedditSubredditPosts:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -96350,7 +96350,7 @@ class AsyncRedditPosts:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -96479,7 +96479,7 @@ class AsyncRedditPosts:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -96700,7 +96700,7 @@ class AsyncRedditProfileComments:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -96828,7 +96828,7 @@ class AsyncRedditProfileComments:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -97978,7 +97978,7 @@ class AsyncRedditSubredditPosts:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
@@ -98108,7 +98108,7 @@ class AsyncRedditSubredditPosts:
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. On popular and controversial, since also picks Reddit's time filter (past
-                hour, day, week, month or year), the narrowest that covers it, so the ranking counts that span.
+                hour, day, week, month or year), so the ranking counts that span. A date a week back picks the week.
                 Without since: all time. Example: 2026-10-01
             until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
