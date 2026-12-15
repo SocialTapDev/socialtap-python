@@ -13645,10 +13645,12 @@ class Engagement:
     """Publish time of the newest counted post, RFC 3339 UTC: when the account last posted. Format: date-time."""
 
     top_post_id: Optional[str]
-    """ID of the rated post with the most interactions (likes + comments); the first on a tie."""
+    """ID of the rated post with the most interactions (likes + comments). With no rated post, the counted post with
+    the most likes, or the most views where more posts show views than likes. The first on a tie.
+    """
 
     bottom_post_id: Optional[str]
-    """ID of the rated post with the fewest interactions; the first on a tie."""
+    """ID of the post with the fewest of what top_post_id ranks by; the first on a tie."""
 
     platform_specific: EngagementPlatformSpecific
     """Fields only this platform has, under its ID (platform_specific.<platform>); each null when unknown."""
@@ -13947,12 +13949,14 @@ class TikTokHashtagSpecific:
     """
 
     rank_change: Optional[int]
-    """Places climbed since the previous period (negative: fell, 0: unchanged); null when new to the board or off a
-    board.
+    """Places climbed since the previous period (negative: fell, 0: unchanged); null when new, off a board, or
+    unstated: Creative Center's logged-out board states none.
     """
 
     is_new_to_board: Optional[bool]
-    """First time on the board this period; null off a board."""
+    """First time on the board this period; null off a board, or unstated: Creative Center's logged-out board states
+    none.
+    """
 
     period_post_count: Optional[int]
     """Posts with the tag published in the board's period (the request's window); null off a board."""
@@ -21100,6 +21104,11 @@ class PageInfo:
     be added. Known values: end, platform_limit, max_pages.
     """
 
+    filtered_count: Optional[int]
+    """How many of the items this page fetched where left out: data holds the rest, so a filtered page can be short
+    or empty while has_more is true. null when the request has no where.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> PageInfo:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -21109,6 +21118,7 @@ class PageInfo:
             next_cursor=_p.field(d, "next_cursor", lambda v: _p.opt(v, _p.as_str)),
             next_cursor_expires_at=_p.field(d, "next_cursor_expires_at", lambda v: _p.opt(v, _p.as_str)),
             end_reason=_p.field(d, "end_reason", lambda v: _p.opt(v, _p.as_str)),
+            filtered_count=_p.field(d, "filtered_count", lambda v: _p.opt(v, _p.as_int)),
         )
 
 
@@ -23915,9 +23925,9 @@ class AmazonReviewsParams(_AmazonReviewsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
-    near_duplicate_of, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers aspects, authenticity_risk, brand_mentions, criteria, entities,
+    image_safety_labels, labels, language, near_duplicate_of, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -24053,8 +24063,9 @@ class AmazonSellerParams(_AmazonSellerParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -24117,8 +24128,9 @@ class AmazonShopParams(_AmazonShopParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -24257,10 +24269,10 @@ class AmazonShopPostsParams(_AmazonShopPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -24459,8 +24471,9 @@ class AppleMusicArtistParams(_AppleMusicArtistParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -24603,8 +24616,9 @@ class AppleMusicSearchArtistsParams(_AppleMusicSearchArtistsParamsRequired, tota
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -24758,10 +24772,10 @@ class AppleMusicSearchTracksParams(_AppleMusicSearchTracksParamsRequired, total=
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -24972,10 +24986,10 @@ class AppleMusicTopTracksParams(TypedDict, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -25051,10 +25065,10 @@ class AppleMusicTrackParams(_AppleMusicTrackParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -25129,9 +25143,9 @@ class ApplePodcastsTranscriptParams(_ApplePodcastsTranscriptParamsRequired, tota
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -25216,9 +25230,10 @@ class BlueskyCommentsParams(_BlueskyCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -25327,10 +25342,11 @@ class BlueskyPostParams(_BlueskyPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -25419,10 +25435,10 @@ class BlueskyPostsParams(_BlueskyPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -25486,8 +25502,9 @@ class BlueskyProfileParams(_BlueskyProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -25590,10 +25607,11 @@ class BlueskySearchPostsParams(_BlueskySearchPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -25713,10 +25731,11 @@ class CosmosCollectionPostsParams(_CosmosCollectionPostsParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -25836,10 +25855,11 @@ class CosmosPostParams(_CosmosPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -25922,10 +25942,10 @@ class CosmosPostsParams(_CosmosPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -25989,8 +26009,9 @@ class CosmosProfileParams(_CosmosProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -26136,10 +26157,11 @@ class CosmosSearchPostsParams(_CosmosSearchPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -26203,9 +26225,9 @@ class FacebookAdParams(_FacebookAdParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -26274,9 +26296,9 @@ class FacebookAdTranscriptParams(_FacebookAdTranscriptParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -26377,9 +26399,9 @@ class FacebookAdsParams(_FacebookAdsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -26437,8 +26459,9 @@ class FacebookAdvertiserParams(_FacebookAdvertiserParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -26522,9 +26545,10 @@ class FacebookCommentsParams(_FacebookCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -26854,10 +26878,11 @@ class FacebookGroupPostsParams(_FacebookGroupPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -26990,10 +27015,11 @@ class FacebookPhotosParams(_FacebookPhotosParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -27128,10 +27154,11 @@ class FacebookPostParams(_FacebookPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -27214,10 +27241,10 @@ class FacebookPostsParams(_FacebookPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -27281,8 +27308,9 @@ class FacebookProfileParams(_FacebookProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -27359,10 +27387,11 @@ class FacebookReelsParams(_FacebookReelsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -27451,9 +27480,10 @@ class FacebookRepliesParams(_FacebookRepliesParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -27547,9 +27577,9 @@ class FacebookSearchAdsParams(_FacebookSearchAdsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -27622,8 +27652,9 @@ class FacebookSearchAdvertisersParams(_FacebookSearchAdvertisersParamsRequired, 
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -27771,8 +27802,9 @@ class FacebookSearchGroupsParams(_FacebookSearchGroupsParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -28037,8 +28069,9 @@ class FacebookSearchPostsParams(_FacebookSearchPostsParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -28128,8 +28161,9 @@ class FacebookSearchProfilesParams(_FacebookSearchProfilesParamsRequired, total=
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -28200,9 +28234,9 @@ class FacebookTranscriptParams(_FacebookTranscriptParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -28286,9 +28320,10 @@ class FandomCommentsParams(_FandomCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -28354,10 +28389,10 @@ class FandomPostParams(_FandomPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -28683,9 +28718,10 @@ class FandomWikiPageCommentsParams(_FandomWikiPageCommentsParamsRequired, total=
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -28852,10 +28888,10 @@ class FandomWikiPostsParams(_FandomWikiPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -28942,10 +28978,10 @@ class FandomWikiRecentPostsParams(_FandomWikiRecentPostsParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -29185,8 +29221,9 @@ class GitHubFollowersParams(_GitHubFollowersParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -29256,8 +29293,9 @@ class GitHubFollowingParams(_GitHubFollowingParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -29316,8 +29354,9 @@ class GitHubIssueParams(_GitHubIssueParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, labels, language, near_duplicate_of, sentiment,
+    topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -29394,9 +29433,10 @@ class GitHubIssueCommentsParams(_GitHubIssueCommentsParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -29494,8 +29534,8 @@ class GitHubIssuesParams(_GitHubIssuesParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, language, near_duplicate_of, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, language, near_duplicate_of, sentiment, topics.
     """
     criteria: str
     """Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
@@ -29560,8 +29600,8 @@ class GitHubPinnedRepositoriesParams(_GitHubPinnedRepositoriesParamsRequired, to
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers maintenance_status.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers maintenance_status.
     """
 
 
@@ -29612,8 +29652,9 @@ class GitHubProfileParams(_GitHubProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -29701,8 +29742,9 @@ class GitHubProfilePullRequestsParams(_GitHubProfilePullRequestsParamsRequired, 
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, labels, language, near_duplicate_of, sentiment,
+    topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -29897,8 +29939,8 @@ class GitHubRepositoriesParams(_GitHubRepositoriesParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers maintenance_status.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers maintenance_status.
     """
 
 
@@ -29949,8 +29991,8 @@ class GitHubRepositoryParams(_GitHubRepositoryParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers maintenance_status.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers maintenance_status.
     """
 
 
@@ -30012,8 +30054,9 @@ class GitHubRepositoryContributorsParams(_GitHubRepositoryContributorsParamsRequ
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -30107,8 +30150,9 @@ class GitHubSearchIssuesParams(_GitHubSearchIssuesParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, labels, language, near_duplicate_of, sentiment,
+    topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -30182,8 +30226,9 @@ class GitHubSearchProfilesParams(_GitHubSearchProfilesParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -30265,8 +30310,8 @@ class GitHubSearchRepositoriesParams(_GitHubSearchRepositoriesParamsRequired, to
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers maintenance_status.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers maintenance_status.
     """
 
 
@@ -30327,8 +30372,9 @@ class GitHubTrendingProfilesParams(TypedDict, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -30403,8 +30449,8 @@ class GitHubTrendingRepositoriesParams(TypedDict, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers maintenance_status.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers maintenance_status.
     """
 
 
@@ -30455,9 +30501,9 @@ class GoogleAdParams(_GoogleAdParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -30556,9 +30602,9 @@ class GoogleAdsParams(_GoogleAdsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -30620,8 +30666,9 @@ class GoogleAdvertiserParams(_GoogleAdvertiserParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -30721,9 +30768,9 @@ class GoogleSearchAdsParams(_GoogleSearchAdsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -30801,8 +30848,9 @@ class GoogleSearchAdvertisersParams(_GoogleSearchAdvertisersParamsRequired, tota
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -30920,8 +30968,9 @@ class GoogleMapsContributorParams(_GoogleMapsContributorParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -31002,9 +31051,9 @@ class GoogleMapsContributorReviewsParams(_GoogleMapsContributorReviewsParamsRequ
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
-    near_duplicate_of, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers aspects, authenticity_risk, brand_mentions, criteria, entities,
+    image_safety_labels, labels, language, near_duplicate_of, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -31075,8 +31124,8 @@ class GoogleMapsPlaceParams(_GoogleMapsPlaceParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers owner_response_rate, rating_trend.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers owner_response_rate, rating_trend.
     """
 
 
@@ -31137,10 +31186,10 @@ class GoogleMapsPlacePhotosParams(_GoogleMapsPlacePhotosParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -31215,10 +31264,10 @@ class GoogleMapsPlacePostsParams(_GoogleMapsPlacePostsParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -31319,9 +31368,9 @@ class GoogleMapsPlaceReviewsParams(_GoogleMapsPlaceReviewsParamsRequired, total=
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
-    near_duplicate_of, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers aspects, authenticity_risk, brand_mentions, criteria, entities,
+    image_safety_labels, labels, language, near_duplicate_of, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -31384,10 +31433,10 @@ class GoogleMapsPostParams(_GoogleMapsPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -31485,8 +31534,8 @@ class GoogleMapsSearchPlacesParams(_GoogleMapsSearchPlacesParamsRequired, total=
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers owner_response_rate, rating_trend.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers owner_response_rate, rating_trend.
     """
 
 
@@ -31536,9 +31585,10 @@ class HackerNewsCommentParams(_HackerNewsCommentParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -31625,9 +31675,10 @@ class HackerNewsCommentsParams(_HackerNewsCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -31705,10 +31756,10 @@ class HackerNewsFeedStoriesParams(TypedDict, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -31805,9 +31856,10 @@ class HackerNewsSearchCommentsParams(_HackerNewsSearchCommentsParamsRequired, to
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -31914,10 +31966,10 @@ class HackerNewsSearchStoriesParams(_HackerNewsSearchStoriesParamsRequired, tota
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -31981,10 +32033,10 @@ class HackerNewsStoryParams(_HackerNewsStoryParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -32048,8 +32100,9 @@ class HackerNewsUserParams(_HackerNewsUserParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -32125,9 +32178,10 @@ class HackerNewsUserCommentsParams(_HackerNewsUserCommentsParamsRequired, total=
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -32202,10 +32256,10 @@ class HackerNewsUserFavoritesParams(_HackerNewsUserFavoritesParamsRequired, tota
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -32292,10 +32346,10 @@ class HackerNewsUserStoriesParams(_HackerNewsUserStoriesParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -32423,9 +32477,10 @@ class InstagramCommentParams(_InstagramCommentParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -32508,9 +32563,10 @@ class InstagramCommentsParams(_InstagramCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -32783,10 +32839,11 @@ class InstagramHashtagPostsParams(_InstagramHashtagPostsParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -32974,10 +33031,11 @@ class InstagramPlacePostsParams(_InstagramPlacePostsParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -33061,10 +33119,11 @@ class InstagramPlaylistStoriesParams(_InstagramPlaylistStoriesParamsRequired, to
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -33183,10 +33242,11 @@ class InstagramPostParams(_InstagramPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -33268,10 +33328,10 @@ class InstagramPostsParams(_InstagramPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -33336,8 +33396,9 @@ class InstagramProfileParams(_InstagramProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -33413,10 +33474,11 @@ class InstagramReelsParams(_InstagramReelsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -33556,8 +33618,9 @@ class InstagramSearchPlacesParams(_InstagramSearchPlacesParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -33638,10 +33701,11 @@ class InstagramSearchPostsParams(_InstagramSearchPostsParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -33726,8 +33790,9 @@ class InstagramSearchProfilesParams(_InstagramSearchProfilesParamsRequired, tota
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -33812,8 +33877,9 @@ class InstagramSearchSoundsParams(_InstagramSearchSoundsParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -33944,8 +34010,9 @@ class InstagramSimilarProfilesParams(_InstagramSimilarProfilesParamsRequired, to
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -34066,10 +34133,11 @@ class InstagramSoundPostsParams(_InstagramSoundPostsParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -34134,10 +34202,11 @@ class InstagramStoryParams(_InstagramStoryParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -34254,9 +34323,9 @@ class InstagramTranscriptParams(_InstagramTranscriptParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -34328,10 +34397,11 @@ class InstagramTrendingPostsParams(TypedDict, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -34440,10 +34510,10 @@ class KickPostParams(_KickPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -34518,9 +34588,9 @@ class KickTranscriptParams(_KickTranscriptParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -34581,8 +34651,9 @@ class KomiPageParams(_KomiPageParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -34641,10 +34712,11 @@ class KwaiPostParams(_KwaiPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -34727,10 +34799,10 @@ class KwaiPostsParams(_KwaiPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -34795,8 +34867,9 @@ class KwaiProfileParams(_KwaiProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -34853,8 +34926,9 @@ class LnkBioProfileParams(_LnkBioProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -34913,9 +34987,9 @@ class LinkedInAdParams(_LinkedInAdParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -34986,9 +35060,10 @@ class LinkedInCommentsParams(_LinkedInCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -35113,8 +35188,9 @@ class LinkedInEmployeesParams(_LinkedInEmployeesParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -35233,8 +35309,9 @@ class LinkedInFollowingParams(_LinkedInFollowingParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -35487,10 +35564,11 @@ class LinkedInLikedPostsParams(_LinkedInLikedPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -35555,10 +35633,11 @@ class LinkedInPostParams(_LinkedInPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -35640,8 +35719,9 @@ class LinkedInPostReactionsParams(_LinkedInPostReactionsParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -35719,10 +35799,11 @@ class LinkedInPostRepostsParams(_LinkedInPostRepostsParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -35811,10 +35892,10 @@ class LinkedInPostsParams(_LinkedInPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -35879,8 +35960,9 @@ class LinkedInProfileParams(_LinkedInProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -35957,9 +36039,10 @@ class LinkedInProfileCommentsParams(_LinkedInProfileCommentsParamsRequired, tota
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -36124,9 +36207,9 @@ class LinkedInSearchAdsParams(_LinkedInSearchAdsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -36278,8 +36361,9 @@ class LinkedInSearchPostsParams(_LinkedInSearchPostsParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -36369,8 +36453,9 @@ class LinkedInSearchProfilesParams(_LinkedInSearchProfilesParamsRequired, total=
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -36441,9 +36526,9 @@ class LinkedInTranscriptParams(_LinkedInTranscriptParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -36505,8 +36590,9 @@ class LinkmeProfileParams(_LinkmeProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -36564,8 +36650,9 @@ class LinktreeProfileParams(_LinktreeProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -36643,8 +36730,9 @@ class LinktreeSearchProfilesParams(_LinktreeSearchProfilesParamsRequired, total=
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -36708,8 +36796,9 @@ class PillarPageParams(_PillarPageParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -36825,10 +36914,10 @@ class PinterestBoardPinsParams(_PinterestBoardPinsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -36995,10 +37084,10 @@ class PinterestPinParams(_PinterestPinParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -37086,10 +37175,10 @@ class PinterestPinsParams(_PinterestPinsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -37153,8 +37242,9 @@ class PinterestProfileParams(_PinterestProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -37222,10 +37312,10 @@ class PinterestSearchPinsParams(_PinterestSearchPinsParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -37486,9 +37576,10 @@ class RedditCommentsParams(_RedditCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -37643,10 +37734,11 @@ class RedditPostParams(_RedditPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -37735,10 +37827,10 @@ class RedditPostsParams(_RedditPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -37802,8 +37894,9 @@ class RedditProfileParams(_RedditProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -37885,9 +37978,10 @@ class RedditProfileCommentsParams(_RedditProfileCommentsParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -37977,9 +38071,10 @@ class RedditSearchCommentsParams(_RedditSearchCommentsParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -38079,10 +38174,11 @@ class RedditSearchPostsParams(_RedditSearchPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -38157,8 +38253,9 @@ class RedditSearchProfilesParams(_RedditSearchProfilesParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -38341,10 +38438,11 @@ class RedditSubredditPostsParams(_RedditSubredditPostsParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -38420,9 +38518,9 @@ class RedditTranscriptParams(_RedditTranscriptParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -38507,9 +38605,10 @@ class RumbleCommentsParams(_RumbleCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -38624,10 +38723,11 @@ class RumblePostParams(_RumblePostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -38725,10 +38825,10 @@ class RumblePostsParams(_RumblePostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -38793,8 +38893,9 @@ class RumbleProfileParams(_RumbleProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -38880,10 +38981,11 @@ class RumbleSearchPostsParams(_RumbleSearchPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -38958,9 +39060,9 @@ class RumbleTranscriptParams(_RumbleTranscriptParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -39046,9 +39148,10 @@ class SnapchatCommentsParams(_SnapchatCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -39157,8 +39260,9 @@ class SnapchatProfileParams(_SnapchatProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -39217,10 +39321,10 @@ class SnapchatSpotlightParams(_SnapchatSpotlightParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -39285,8 +39389,9 @@ class SoundCloudArtistParams(_SoundCloudArtistParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -39391,10 +39496,10 @@ class SoundCloudTrackParams(_SoundCloudTrackParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -39479,10 +39584,10 @@ class SoundCloudTracksParams(_SoundCloudTracksParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -39595,8 +39700,9 @@ class SpotifyArtistParams(_SpotifyArtistParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -39714,10 +39820,10 @@ class SpotifyPlaylistTracksParams(_SpotifyPlaylistTracksParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -39848,10 +39954,10 @@ class SpotifyPodcastEpisodesParams(_SpotifyPodcastEpisodesParamsRequired, total=
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -39996,8 +40102,9 @@ class SpotifySearchArtistsParams(_SpotifySearchArtistsParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -40195,10 +40302,10 @@ class SpotifySearchTracksParams(_SpotifySearchTracksParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -40265,10 +40372,10 @@ class SpotifyTrackParams(_SpotifyTrackParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -40344,9 +40451,9 @@ class SpotifyTranscriptParams(_SpotifyTranscriptParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -40408,8 +40515,9 @@ class TelegramChannelParams(_TelegramChannelParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -40491,10 +40599,10 @@ class TelegramChannelPostsParams(_TelegramChannelPostsParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -40604,10 +40712,10 @@ class TelegramPostParams(_TelegramPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -40700,8 +40808,9 @@ class TelegramSearchChannelsParams(_TelegramSearchChannelsParamsRequired, total=
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -40783,9 +40892,10 @@ class ThreadsCommentsParams(_ThreadsCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -40894,10 +41004,11 @@ class ThreadsPostParams(_ThreadsPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -40979,10 +41090,10 @@ class ThreadsPostsParams(_ThreadsPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -41046,8 +41157,9 @@ class ThreadsProfileParams(_ThreadsProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -41128,10 +41240,11 @@ class ThreadsSearchPostsParams(_ThreadsSearchPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -41205,8 +41318,9 @@ class ThreadsSearchProfilesParams(_ThreadsSearchProfilesParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -41263,9 +41377,9 @@ class TikTokAdParams(_TikTokAdParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -41374,9 +41488,10 @@ class TikTokCommentParams(_TikTokCommentParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -41458,9 +41573,10 @@ class TikTokCommentsParams(_TikTokCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -41677,10 +41793,11 @@ class TikTokEffectPostsParams(_TikTokEffectPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -41800,8 +41917,9 @@ class TikTokFollowersParams(_TikTokFollowersParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -41870,8 +41988,9 @@ class TikTokFollowingParams(_TikTokFollowingParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -41992,10 +42111,11 @@ class TikTokHashtagPostsParams(_TikTokHashtagPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -42078,10 +42198,11 @@ class TikTokLikedPostsParams(_TikTokLikedPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -42207,10 +42328,11 @@ class TikTokPlacePostsParams(_TikTokPlacePostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -42292,10 +42414,11 @@ class TikTokPlaylistPostsParams(_TikTokPlaylistPostsParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -42415,10 +42538,11 @@ class TikTokPostParams(_TikTokPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -42500,10 +42624,10 @@ class TikTokPostsParams(_TikTokPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -42567,8 +42691,9 @@ class TikTokProfileParams(_TikTokProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -42642,9 +42767,10 @@ class TikTokRepliesParams(_TikTokRepliesParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -42727,10 +42853,11 @@ class TikTokRepostsParams(_TikTokRepostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -42835,9 +42962,9 @@ class TikTokSearchAdsParams(_TikTokSearchAdsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -42915,8 +43042,9 @@ class TikTokSearchHashtagsParams(_TikTokSearchHashtagsParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -43001,10 +43129,11 @@ class TikTokSearchPostsParams(_TikTokSearchPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -43089,8 +43218,9 @@ class TikTokSearchProfilesParams(_TikTokSearchProfilesParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -43175,8 +43305,9 @@ class TikTokSearchSoundsParams(_TikTokSearchSoundsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -43320,8 +43451,9 @@ class TikTokSearchTopParams(_TikTokSearchTopParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -43450,10 +43582,11 @@ class TikTokSoundPostsParams(_TikTokSoundPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -43538,10 +43671,11 @@ class TikTokStoriesParams(_TikTokStoriesParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -43637,9 +43771,9 @@ class TikTokTopAdsParams(TypedDict, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-    video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+    near_duplicate_of, topics, video_safety_labels.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -43725,10 +43859,11 @@ class TikTokTopPostsParams(TypedDict, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -43804,9 +43939,9 @@ class TikTokTranscriptParams(_TikTokTranscriptParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -43946,10 +44081,11 @@ class TikTokTrendingPostsParams(TypedDict, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -44128,9 +44264,9 @@ class TikTokShopReviewsParams(_TikTokShopReviewsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
-    near_duplicate_of, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers aspects, authenticity_risk, brand_mentions, criteria, entities,
+    image_safety_labels, labels, language, near_duplicate_of, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -44248,10 +44384,11 @@ class TruthSocialPostParams(_TruthSocialPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -44333,10 +44470,10 @@ class TruthSocialPostsParams(_TruthSocialPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -44400,8 +44537,9 @@ class TruthSocialProfileParams(_TruthSocialProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -44504,8 +44642,9 @@ class TwitchProfileParams(_TwitchProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -44632,9 +44771,9 @@ class TwitchTranscriptParams(_TwitchTranscriptParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -44696,10 +44835,10 @@ class TwitchVideoParams(_TwitchVideoParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -44790,10 +44929,10 @@ class TwitchVideosParams(_TwitchVideosParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -44876,9 +45015,10 @@ class XCommentsParams(_XCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -45009,10 +45149,11 @@ class XCommunityPostsParams(_XCommunityPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -45274,8 +45415,9 @@ class XListFollowersParams(_XListFollowersParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -45334,10 +45476,11 @@ class XPostParams(_XPostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -45428,10 +45571,10 @@ class XPostsParams(_XPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -45496,8 +45639,9 @@ class XProfileParams(_XProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -45575,10 +45719,11 @@ class XProfileMentionsParams(_XProfileMentionsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -45663,8 +45808,9 @@ class XSearchCommunitiesParams(_XSearchCommunitiesParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -45743,8 +45889,9 @@ class XSearchHashtagsParams(_XSearchHashtagsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -45837,8 +45984,9 @@ class XSearchPostsParams(_XSearchPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -45923,8 +46071,9 @@ class XSearchProfilesParams(_XSearchProfilesParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -46049,9 +46198,9 @@ class XTranscriptParams(_XTranscriptParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -46133,8 +46282,9 @@ class YelpSearchBusinessesParams(_YelpSearchBusinessesParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+    relevance, sentiment, topics.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -46218,10 +46368,11 @@ class YouTubeChannelPostsParams(_YouTubeChannelPostsParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -46309,9 +46460,10 @@ class YouTubeCommentsParams(_YouTubeCommentsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -46538,10 +46690,11 @@ class YouTubeHashtagPostsParams(_YouTubeHashtagPostsParamsRequired, total=False)
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -46663,10 +46816,11 @@ class YouTubePlaylistPostsParams(_YouTubePlaylistPostsParamsRequired, total=Fals
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -46798,10 +46952,11 @@ class YouTubePostParams(_YouTubePostParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -46891,10 +47046,11 @@ class YouTubePostRelatedPostsParams(_YouTubePostRelatedPostsParamsRequired, tota
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -46993,10 +47149,10 @@ class YouTubePostsParams(_YouTubePostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-    themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+    relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -47061,8 +47217,9 @@ class YouTubeProfileParams(_YouTubeProfileParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -47146,9 +47303,10 @@ class YouTubeRepliesParams(_YouTubeRepliesParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-    language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+    criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+    toxicity.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -47313,10 +47471,11 @@ class YouTubeSearchPostsParams(_YouTubeSearchPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -47390,8 +47549,9 @@ class YouTubeSearchProfilesParams(_YouTubeSearchProfilesParamsRequired, total=Fa
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+    niches, topics.
     """
     labels: str
     """Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
@@ -47526,10 +47686,11 @@ class YouTubeSoundPostsParams(_YouTubeSoundPostsParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -47616,10 +47777,11 @@ class YouTubeTopPostsParams(TypedDict, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
@@ -47695,9 +47857,9 @@ class YouTubeTranscriptParams(_YouTubeTranscriptParamsRequired, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-    promotion_type, segments, sentiment, topics.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+    language, near_duplicate_of, promotion_type, segments, sentiment, topics.
     """
     brand: str
     """Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
@@ -47779,10 +47941,11 @@ class YouTubeTrendingPostsParams(TypedDict, total=False):
     analysis: str
     """Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
     data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-    add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-    offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-    image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-    safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+    add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+    Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+    disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+    promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+    video_safety_labels.
     """
     about: str
     """What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it."""
