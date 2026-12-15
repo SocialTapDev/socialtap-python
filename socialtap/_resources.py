@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Literal, Mapping, Optional, Sequence, Union,
 
 from ._core import NOT_GIVEN, AsyncCore, AsyncPaginator, ListResult, NotGiven, Paginator, Result, RouteExtraResult, RouteListResult, RouteResult, SyncCore, model_or_raw, omit_not_given, path_param
 from ._exceptions import SocialTapError
-from .models import APIKey, APIKeyCreated, APIKeyRevoked, Account, Activity, Ad, Album, Audience, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreditTransaction, Deleted, Download, Effect, Embed, Engagement, Event, Hashtag, Issue, Job, JobPosting, JobRequestParam, JobResult, JobWaitResults, Live, Monitor, MonitorChange, MonitorRun, MonitorWatchRuleParam, NotificationPreferenceUpdateParam, NotificationPreferences, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseLink, PurchaseReceipt, Readme, Relationship, Release, Repository, RequestLogEntry, RequestResponse, Review, ScheduledEvent, Sound, SpendLimitParam, Subscription, Suggestion, Topic, Transcript, Trend, UsageBucket, UsageRateBucket, Username, WebPage, WebResult, WebhookDelivery, WebhookEndpoint, WikiPage
+from .models import APIKey, APIKeyCreated, APIKeyRevoked, Account, Activity, Ad, Album, Audience, AutoTopup, CheckoutSession, Comment, Community, Contact, ContributionCalendar, CreditTransaction, Deleted, Download, Effect, Embed, Engagement, Event, Hashtag, Issue, Job, JobPosting, JobRequestParam, JobResult, JobWaitResults, Live, Monitor, MonitorChange, MonitorRun, MonitorWatchRuleParam, NotificationPreferenceUpdateParam, NotificationPreferences, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseLink, PurchaseReceipt, Readme, Relationship, Release, Repository, RequestLogEntry, RequestResponse, Review, ScheduledEvent, Sound, SpendLimitParam, Subscription, Suggestion, Topic, Transcript, Trend, UsageBucket, UsageRateBucket, Username, WebPage, WebResult, WebhookDelivery, WebhookEndpoint, WikiPage
 
 
 class AmazonDealProducts:
@@ -4066,6 +4066,75 @@ class BlueskyComments:
         return self._core._iterate("/v1/bluesky/comments", {"url": url, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 1601}), max_pages, max_credits, timeout, max_retries)
 
 
+class BlueskyContact:
+    """``bluesky.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers a Bluesky account published, from its handle, DID or profile
+        link. Each comes with the page it was found on, from the bio, link-in-bio page, own website or other accounts,
+        and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A Bluesky account: its handle, with or without the @ (alice.bsky.social, espn.com), its DID
+                (did:plc:…, did:web:…), or bsky.app/profile/<handle or DID> with any tab after it. A bare word isn't a
+                handle: send alice.bsky.social, not alice. At most 2048 characters. Example: gracezhuart.com
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/bluesky/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
+
+
 class BlueskyPost:
     """``bluesky.post``: Exact likes, replies, reposts and quotes."""
 
@@ -4851,11 +4920,14 @@ class Bluesky:
 
     Public Bluesky profiles with exact follower counts and the DID that survives a rename, and posts with exact
     likes, replies, reposts, quotes and bookmarks. Get an account's posts and the comments under a post, nested
-    replies included. Search posts by words, author, mention, hashtag, link, language and date.
+    replies included. Search posts by words, author, mention, hashtag, link, language and date, and find the
+    contact emails and phone numbers creators publish in their bio and the pages it links.
     """
 
     comments: BlueskyComments
     """Replies to a post, nested ones included."""
+    contact: BlueskyContact
+    """Emails and phones a creator published."""
     post: BlueskyPost
     """Exact likes, replies, reposts and quotes."""
     posts: BlueskyPosts
@@ -4867,6 +4939,7 @@ class Bluesky:
 
     def __init__(self, core: SyncCore) -> None:
         self.comments = BlueskyComments(core)
+        self.contact = BlueskyContact(core)
         self.post = BlueskyPost(core)
         self.posts = BlueskyPosts(core)
         self.profile = BlueskyProfile(core)
@@ -7108,6 +7181,75 @@ class FacebookComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/facebook/comments", {"url": url, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 17}), max_pages, max_credits, timeout, max_retries)
+
+
+class FacebookContact:
+    """``facebook.contact``: Emails and phones a Page or creator published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a Page or creator published.
+
+        Returns the email addresses and phone numbers a Facebook Page or creator published, from a Page name, ID or
+        profile link. Each comes with the page it was found on: the Page's intro, its website, link-in-bio page or
+        other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link
+                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
+                /pages/category/…, fb.me/<name>). At most 2048 characters. Example: mantraindianfolsom
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/facebook/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class FacebookEngagement:
@@ -11368,6 +11510,8 @@ class Facebook:
     """Advertiser profile and linked Instagram."""
     comments: FacebookComments
     """Top-level, with exact reactions and reply counts."""
+    contact: FacebookContact
+    """Emails and phones a Page or creator published."""
     engagement: FacebookEngagement
     """Engagement rate, cadence and top posts."""
     event: FacebookEvent
@@ -11419,6 +11563,7 @@ class Facebook:
         self.ads = FacebookAds(core)
         self.advertiser = FacebookAdvertiser(core)
         self.comments = FacebookComments(core)
+        self.contact = FacebookContact(core)
         self.engagement = FacebookEngagement(core)
         self.event = FacebookEvent(core)
         self.events = FacebookEvents(core)
@@ -13667,6 +13812,77 @@ class GitHubActivity:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/github/activity", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where}, model_or_raw(Activity.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class GitHubContact:
+    """``github.contact``: Emails and links a developer published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and links a developer published.
+
+        Returns the email addresses and phone numbers a GitHub user or organization published, from a username or
+        profile link. Each comes with the page it was found on, from their bio, an organization's public email, their
+        own website or other accounts, and whether its domain takes mail. Every page we tried is listed with what
+        became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A username, with or without @ (an all-digit username needs it), a bot's login (dependabot[bot]), a
+                numeric account ID, or a link: github.com/<username> with any tab, github.com/orgs/<org>, /apps/<app>,
+                /sponsors/<username>, gist.github.com/<username>, api.github.com/users/<username> or /user/<id>. At
+                most 2048 characters. Example: wesbos
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/github/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class GitHubContributions:
@@ -17210,12 +17426,15 @@ class GitHub:
     Public GitHub profiles of users and organizations, with exact follower, following and repository counts. Each
     comes with the name, bio, company, location, links and join date, by username, profile link or account ID. An
     account's public activity too: pushes, pull requests, issues, reviews and releases, and its monthly history. A
-    user's contribution calendar too: the count for every day of a year. A repository's issues and pull requests
-    come with their labels, state, reactions and comments, and its README with its full text.
+    user's contribution calendar too: the count for every day of a year. The contact emails a developer or
+    organization publishes on their profile and the website it links, never from commits. A repository's issues
+    and pull requests come with their labels, state, reactions and comments, and its README with its full text.
     """
 
     activity: GitHubActivity
     """Pushes, pull requests, issues, reviews, releases and stars."""
+    contact: GitHubContact
+    """Emails and links a developer published."""
     contributions: GitHubContributions
     """A user's daily contribution counts for a year."""
     followers: GitHubFollowers
@@ -17257,6 +17476,7 @@ class GitHub:
 
     def __init__(self, core: SyncCore) -> None:
         self.activity = GitHubActivity(core)
+        self.contact = GitHubContact(core)
         self.contributions = GitHubContributions(core)
         self.followers = GitHubFollowers(core)
         self.following = GitHubFollowing(core)
@@ -22749,6 +22969,75 @@ class InstagramComments:
         return self._core._iterate("/v1/instagram/comments", {"url": url, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 40}), max_pages, max_credits, timeout, max_retries)
 
 
+class InstagramContact:
+    """``instagram.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers an Instagram creator published, from a username or profile link.
+        Each comes with the page it was found on, from their bio, link-in-bio page, own website or other accounts, and
+        whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A username or @username, a user ID, or a profile link (instagram.com/<username>/ with any tab or
+                query, /_u/<username>, /stories/<username>/; m.instagram.com, instagr.am). Digits are a user ID unless
+                no account has it; @digits is a username. At most 2048 characters. Example: natgeo
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/instagram/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
+
+
 class InstagramEmbed:
     """``instagram.embed``: Embed code for a post, reel or profile."""
 
@@ -27281,17 +27570,20 @@ class Instagram:
     """Instagram endpoints.
 
     Public Instagram profiles with exact follower counts, posts and reels with their likes and views, comments,
-    and transcripts of reels. You also get engagement rates, stories and highlight playlists, similar accounts,
-    hashtags and places with exact post counts, songs and original sounds with the reels that use them, topics and
-    embed code, and trends: the searches Instagram promotes on its popular page. Search reels and hashtags by
-    keyword, get Instagram's search-box suggestions, find accounts, places and audio in a search engine's web
-    results, and check whether a username is free.
+    transcripts of reels, and the contact emails and phone numbers creators publish in their bio and the pages it
+    links. You also get engagement rates, stories and highlight playlists, similar accounts, hashtags and places
+    with exact post counts, songs and original sounds with the reels that use them, topics and embed code, and
+    trends: the searches Instagram promotes on its popular page. Search reels and hashtags by keyword, get
+    Instagram's search-box suggestions, find accounts, places and audio in a search engine's web results, and
+    check whether a username is free.
     """
 
     comment: InstagramComment
     """Text, exact likes and author, from its link."""
     comments: InstagramComments
     """On a post or reel, newest first, with likes."""
+    contact: InstagramContact
+    """Emails and phones a creator published."""
     embed: InstagramEmbed
     """Embed code for a post, reel or profile."""
     engagement: InstagramEngagement
@@ -27350,6 +27642,7 @@ class Instagram:
     def __init__(self, core: SyncCore) -> None:
         self.comment = InstagramComment(core)
         self.comments = InstagramComments(core)
+        self.contact = InstagramContact(core)
         self.embed = InstagramEmbed(core)
         self.engagement = InstagramEngagement(core)
         self.hashtag = InstagramHashtag(core)
@@ -28590,6 +28883,76 @@ class LinkedInComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/linkedin/comments", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (5, {"analysis": 325}), max_pages, max_credits, timeout, max_retries)
+
+
+class LinkedInContact:
+    """``linkedin.contact``: Emails and phones a company or member published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a company or member published.
+
+        Returns the email addresses and phone numbers a LinkedIn company or member published, from a Page or profile
+        link. Each comes with the page it was found on, mostly the website the Page or profile lists, and whether its
+        domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A LinkedIn account: linkedin.com/company/<name>, /school/<name>, /showcase/<name> (any tab) or
+                /in/<name>, its name with that prefix (company/google, in/williamhgates) or domain/<website>. A bare
+                name is a company's, or the school or showcase Page it redirects to. No numeric IDs: they need a
+                login. At most 2048 characters. Example: https://www.linkedin.com/company/37signals/
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/linkedin/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class LinkedInEmployees:
@@ -32310,11 +32673,12 @@ class LinkedIn:
     Public LinkedIn profiles of companies and members: a Page's industry, size, headquarters and exact follower
     and employee counts, a member's headline, experience, education, skills and the groups they joined. Posts and
     articles come with their text, media, exact reaction and comment counts and top comments, and video posts with
-    timed transcripts. Get an account's engagement rate and posting cadence over its latest posts. Search
-    companies, people and posts by keyword in a search engine's web results. Jobs come with their description, pay
-    range, applicants, criteria and hiring team. LinkedIn Ad Library: Ads from LinkedIn's public Ad Library in
-    every format, searched by keyword, advertiser, company ID or payer and filtered by country and dates. An ad by
-    its link or ID comes in full with its advertiser, who paid, text and media. Ads shown in the EU and Brazil add
+    timed transcripts. Get an account's engagement rate and posting cadence over its latest posts, and the contact
+    emails and phone numbers a company or member publishes on the website its page lists. Search companies, people
+    and posts by keyword in a search engine's web results. Jobs come with their description, pay range,
+    applicants, criteria and hiring team. LinkedIn Ad Library: Ads from LinkedIn's public Ad Library in every
+    format, searched by keyword, advertiser, company ID or payer and filtered by country and dates. An ad by its
+    link or ID comes in full with its advertiser, who paid, text and media. Ads shown in the EU and Brazil add
     their run dates, impressions and targeting.
     """
 
@@ -32322,6 +32686,8 @@ class LinkedIn:
     """Creative, payer and EU targeting, in any format."""
     comments: LinkedInComments
     """Comments and replies on a post or article."""
+    contact: LinkedInContact
+    """Emails and phones a company or member published."""
     employees: LinkedInEmployees
     """People who work at a company, with their headlines."""
     engagement: LinkedInEngagement
@@ -32364,6 +32730,7 @@ class LinkedIn:
     def __init__(self, core: SyncCore) -> None:
         self.ad = LinkedInAd(core)
         self.comments = LinkedInComments(core)
+        self.contact = LinkedInContact(core)
         self.employees = LinkedInEmployees(core)
         self.engagement = LinkedInEngagement(core)
         self.following = LinkedInFollowing(core)
@@ -32575,18 +32942,272 @@ class LinktreeProfile:
         return self._core._get("/v1/linktree/profile", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "labels": labels, "criteria": criteria}, model_or_raw(Profile.from_dict, fields), timeout, max_retries)
 
 
+class LinktreeSearchProfiles:
+    """``linktree.search_profiles``: Pages by name, niche or place."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[WebResult]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[WebResult], ListResult[Dict[str, Any]]]:
+        """Pages by name, niche or place.
+
+        Returns the Linktree pages a web search finds for your words, like a name, a niche or a trade and a city, with
+        each page's username, link and display name. Add fill=true for each page's current record (every link in
+        order, social icons, contact email, bio) in the same response.
+
+        Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
+
+        Lists up to 50 items per page (the search engine's ranking (most relevant first)); `page.next_cursor`
+        continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to find Linktree pages by: a name, a brand, a niche, or a trade and a city (real estate agent
+                austin). Quotes keep a phrase, and a leading - drops a word. At most 200 characters. Example: coffee
+                roaster
+            fill: true also fetches each result's full, current record from the platform into details (exact counts,
+                its ID). Priced per result filled; one the platform no longer serves stays unfilled, uncharged, named
+                in a partial_data warning. One of: true, false. Example: true
+            country: Favor this country's results; pages from elsewhere still appear. Without it, the US ranking. One
+                of AR, AT, AU, BE, BR, CA, CH, CL, CN, DE, DK, ES, FI, FR, GB, GR, HK, ID, IN, IT, JP, KR, MX, MY, NL,
+                NO, NZ, PH, PL, PT, RU, SA, SE, SG, TR, TW, US, ZA (case-insensitive). Example: BR
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+                relevance, sentiment, topics.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/linktree/search_profiles", {"query": query, "fill": fill, "country": country, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(WebResult.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[WebResult]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[WebResult], Paginator[Dict[str, Any]]]:
+        """Every item of linktree.search_profiles, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits, 51 with fill=true, 103 with analysis=
+        (text; image and video analyses add per image or video) and is not fetched when it could take the total over).
+        After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard that stopped
+        it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to find Linktree pages by: a name, a brand, a niche, or a trade and a city (real estate agent
+                austin). Quotes keep a phrase, and a leading - drops a word. At most 200 characters. Example: coffee
+                roaster
+            fill: true also fetches each result's full, current record from the platform into details (exact counts,
+                its ID). Priced per result filled; one the platform no longer serves stays unfilled, uncharged, named
+                in a partial_data warning. One of: true, false. Example: true
+            country: Favor this country's results; pages from elsewhere still appear. Without it, the US ranking. One
+                of AR, AT, AU, BE, BR, CA, CH, CL, CN, DE, DK, ES, FI, FR, GB, GR, HK, ID, IN, IT, JP, KR, MX, MY, NL,
+                NO, NZ, PH, PL, PT, RU, SA, SE, SG, TR, TW, US, ZA (case-insensitive). Example: BR
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+                relevance, sentiment, topics.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/linktree/search_profiles", {"query": query, "fill": fill, "country": country, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(WebResult.from_dict, fields), (1, {"fill": 51, "analysis": 103}), max_pages, max_credits, timeout, max_retries)
+
+
 class Linktree:
     """Linktree endpoints.
 
     Linktree profiles with every link on the page in order, each with its type, group and thumbnail, plus the
     social icons and contact email. Each profile also has the bio, avatar, verified badge, country and join date.
+    Find pages by name or keyword in a search engine's web results.
     """
 
     profile: LinktreeProfile
     """Every link on a page, with social icons and email."""
+    search_profiles: LinktreeSearchProfiles
+    """Pages by name, niche or place."""
 
     def __init__(self, core: SyncCore) -> None:
         self.profile = LinktreeProfile(core)
+        self.search_profiles = LinktreeSearchProfiles(core)
 
 
 class PillarPage:
@@ -33163,6 +33784,77 @@ class PinterestBoards:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/pinterest/boards", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where}, model_or_raw(Playlist.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class PinterestContact:
+    """``pinterest.contact``: Emails and phones an account published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones an account published.
+
+        Returns the email addresses and phone numbers a Pinterest account published, from a username or profile link.
+        Each comes with the page it was found on: the bio, the website Pinterest verified as theirs, its contact page,
+        or their linked Instagram account. Each address says whether its domain takes mail, and every page tried is
+        listed.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Pinterest account: its username (any case, @ optional), a link to its profile or a tab of it
+                (pinterest.com/<username>/, /<username>/_created/, /<username>/_saved/) on any country's site
+                (uk.pinterest.com, pinterest.co.uk), or its numeric ID. At most 2048 characters. Example:
+                sugarandcharm
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/pinterest/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class PinterestPin:
@@ -34228,9 +34920,10 @@ class Pinterest:
 
     Pinterest pins (posts) with their pictures and videos, exact saves, reactions and comments, the link each pin
     points to, its board and the account that first pinned it. Profiles with exact follower, pin and board counts
-    and monthly views. Send a pin's link, a pin.it short link or its ID. Ideas pages are topics, with their
-    related searches, refinements and search counts. Also how many times any web page was saved to Pinterest, by
-    its link, and Pinterest Trends: the top and rising searches by country.
+    and monthly views, and the contact emails and phone numbers an account publishes on its website and the pages
+    it links. Send a pin's link, a pin.it short link or its ID. Ideas pages are topics, with their related
+    searches, refinements and search counts. Also how many times any web page was saved to Pinterest, by its link,
+    and Pinterest Trends: the top and rising searches by country.
     """
 
     board: PinterestBoard
@@ -34239,6 +34932,8 @@ class Pinterest:
     """Pins saved to a board, page by page."""
     boards: PinterestBoards
     """Account's boards with pin counts, covers and links."""
+    contact: PinterestContact
+    """Emails and phones an account published."""
     pin: PinterestPin
     """Pin with saves, reactions, media and its link."""
     pins: PinterestPins
@@ -34258,6 +34953,7 @@ class Pinterest:
         self.board = PinterestBoard(core)
         self.board_pins = PinterestBoardPins(core)
         self.boards = PinterestBoards(core)
+        self.contact = PinterestContact(core)
         self.pin = PinterestPin(core)
         self.pins = PinterestPins(core)
         self.profile = PinterestProfile(core)
@@ -34546,6 +35242,76 @@ class RedditComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/reddit/comments", {"url": url, "sort": sort, "replies": replies, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 321}), max_pages, max_credits, timeout, max_retries)
+
+
+class RedditContact:
+    """``reddit.contact``: Emails and phones a Reddit user published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a Reddit user published.
+
+        Returns the email addresses and phone numbers a Reddit user published, from a username or profile link. Each
+        comes with the page it was found on, from their profile description, Social Links, link-in-bio page, own
+        website or other accounts, and whether its domain takes mail. Every page we tried is listed with what became
+        of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A Reddit username, with or without u/, in any case (spez, u/spez), or a profile link with any tab
+                on any reddit.com host: /user/<name>, /u/<name>, /u/<name>/s/<code>, /r/u_<name>. Not a t2_ ID or a
+                subreddit. At most 2048 characters. Example: natassa_i
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/reddit/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class RedditEngagement:
@@ -36726,12 +37492,15 @@ class Reddit:
 
     Public Reddit posts with their upvotes, comment counts and media, comment threads with their replies, and user
     profiles with karma and trophies. You also get subreddits with their rules and weekly visitors, a user's posts
-    and comments, engagement figures over their latest posts, and transcripts of video posts. Search posts and
-    comments by keyword, sitewide or in one subreddit, and find users and subreddits by name or topic.
+    and comments, engagement figures over their latest posts, transcripts of video posts, and the contact emails
+    and phone numbers users publish in their profile and the pages it links. Search posts and comments by keyword,
+    sitewide or in one subreddit, and find users and subreddits by name or topic.
     """
 
     comments: RedditComments
     """Post comments and replies, in thread order."""
+    contact: RedditContact
+    """Emails and phones a Reddit user published."""
     engagement: RedditEngagement
     """Upvotes per post, posting cadence and top posts."""
     post: RedditPost
@@ -36759,6 +37528,7 @@ class Reddit:
 
     def __init__(self, core: SyncCore) -> None:
         self.comments = RedditComments(core)
+        self.contact = RedditContact(core)
         self.engagement = RedditEngagement(core)
         self.post = RedditPost(core)
         self.posts = RedditPosts(core)
@@ -38269,6 +39039,76 @@ class SnapchatComments:
         return self._core._iterate("/v1/snapchat/comments", {"url": url, "comment_id": comment_id, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 43}), max_pages, max_credits, timeout, max_retries)
 
 
+class SnapchatContact:
+    """``snapchat.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers a Snapchat creator published, from a username or profile link.
+        Each comes with the page it was found on, from their public profile's bio, link-in-bio page, own website or
+        other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: An account: its username (mrbeast or @mrbeast) or its link (snapchat.com/@<name>, /add/<name>,
+                /s/<name>, on any tab such as /spotlight or a saved Story's /highlight/<uuid>,
+                app.snapchat.com/web/deeplink/snapcode?username=<name>). At most 2048 characters. Example:
+                josh.kreuger
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/snapchat/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
+
+
 class SnapchatProfile:
     """``snapchat.profile``: Subscribers, bio, Story and Spotlights."""
 
@@ -38460,12 +39300,15 @@ class SnapchatSpotlight:
 class Snapchat:
     """Snapchat endpoints.
 
-    Public Snapchat profiles with their subscriber count, public Story and saved Stories. Spotlights with their
-    video or image, exact views and likes and a transcript, plus the comments and replies under them.
+    Public Snapchat profiles with their subscriber count, public Story and saved Stories, and the contact emails
+    and phone numbers creators publish in their bio and the pages it links. Spotlights with their video or image,
+    exact views and likes and a transcript, plus the comments and replies under them.
     """
 
     comments: SnapchatComments
     """Spotlight comments and replies with like counts."""
+    contact: SnapchatContact
+    """Emails and phones a creator published."""
     profile: SnapchatProfile
     """Subscribers, bio, Story and Spotlights."""
     spotlight: SnapchatSpotlight
@@ -38473,6 +39316,7 @@ class Snapchat:
 
     def __init__(self, core: SyncCore) -> None:
         self.comments = SnapchatComments(core)
+        self.contact = SnapchatContact(core)
         self.profile = SnapchatProfile(core)
         self.spotlight = SnapchatSpotlight(core)
 
@@ -38564,6 +39408,76 @@ class SoundCloudArtist:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._get("/v1/soundcloud/artist", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "labels": labels, "criteria": criteria}, model_or_raw(Profile.from_dict, fields), timeout, max_retries)
+
+
+class SoundCloudContact:
+    """``soundcloud.contact``: Booking emails and phones an artist published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Booking emails and phones an artist published.
+
+        Returns the email addresses and phone numbers a SoundCloud artist published, from a name or profile link. Each
+        comes with the page it was found on, from their bio, the links on their profile, link-in-bio page, own website
+        or other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: An account: its name (forss or @forss, any case; @123 is a name, 123 an ID), its link
+                (soundcloud.com/<name>, soundcloud.com/<name>/<tab>, also on m.soundcloud.com),
+                api.soundcloud.com/users/<id>, a URN (soundcloud:users:<id>) or a numeric ID. Not a share link
+                (on.soundcloud.com/<code>): send the link it opens. At most 2048 characters. Example: dariussyrossian
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/soundcloud/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class SoundCloudTrack:
@@ -38923,11 +39837,14 @@ class SoundCloud:
 
     SoundCloud tracks with exact play, like, repost, comment and download counts, genre, tags, license, and the
     ISRC, label and UPC that labels fill in. Artists with their bio, exact follower counts and the links they
-    list, and every public track an artist has posted, newest first.
+    list, the booking and contact emails and phone numbers artists publish in their bio and the pages it links,
+    and every public track an artist has posted, newest first.
     """
 
     artist: SoundCloudArtist
     """Exact followers, bio and social links."""
+    contact: SoundCloudContact
+    """Booking emails and phones an artist published."""
     track: SoundCloudTrack
     """Exact plays, likes, reposts and ISRC."""
     tracks: SoundCloudTracks
@@ -38935,6 +39852,7 @@ class SoundCloud:
 
     def __init__(self, core: SyncCore) -> None:
         self.artist = SoundCloudArtist(core)
+        self.contact = SoundCloudContact(core)
         self.track = SoundCloudTrack(core)
         self.tracks = SoundCloudTracks(core)
 
@@ -41369,6 +42287,76 @@ class TelegramChannelPosts:
         return self._core._iterate("/v1/telegram/channel_posts", {"handle": handle, "contains": contains, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 36}), max_pages, max_credits, timeout, max_retries)
 
 
+class TelegramContact:
+    """``telegram.contact``: Emails and phones a channel published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a channel published.
+
+        Returns the email addresses and phone numbers a Telegram channel, group, user or bot published, from a
+        username or t.me link. Each comes with the page it was found on, from the description, the link-in-bio page,
+        website or other accounts it links, and whether its domain takes mail. Every page we tried is listed with what
+        became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A Telegram channel, group, user or bot: its username, with or without the @, in any case, or a
+                link (t.me/<name>, t.me/s/<name>, t.me/boost/<name>, <name>.t.me; telegram.me and telegram.dog too).
+                At most 2048 characters. Example: breakingmash
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/telegram/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
+
+
 class TelegramPost:
     """``telegram.post``: Views, reactions, media and forwards."""
 
@@ -41744,15 +42732,18 @@ class TelegramSearchChannels:
 class Telegram:
     """Telegram endpoints.
 
-    Telegram channels, groups and bots with their subscriber or member counts, bio, links and photo. Each
-    channel's posts with their text, media, views and reactions, newest first, or one post by its t.me link. Find
-    channels by topic or name in a search engine's web results, each filled in with its live record on request.
+    Telegram channels, groups and bots with their subscriber or member counts, bio, links and photo, and the
+    contact emails and phone numbers a channel publishes in its description and the pages it links. Each channel's
+    posts with their text, media, views and reactions, newest first, or one post by its t.me link. Find channels
+    by topic or name in a search engine's web results, each filled in with its live record on request.
     """
 
     channel: TelegramChannel
     """Subscribers, bio and links of channels and groups."""
     channel_posts: TelegramChannelPosts
     """Full history with views and reactions."""
+    contact: TelegramContact
+    """Emails and phones a channel published."""
     post: TelegramPost
     """Views, reactions, media and forwards."""
     search_channels: TelegramSearchChannels
@@ -41761,6 +42752,7 @@ class Telegram:
     def __init__(self, core: SyncCore) -> None:
         self.channel = TelegramChannel(core)
         self.channel_posts = TelegramChannelPosts(core)
+        self.contact = TelegramContact(core)
         self.post = TelegramPost(core)
         self.search_channels = TelegramSearchChannels(core)
 
@@ -42014,6 +43006,75 @@ class ThreadsComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/threads/comments", {"url": url, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 81}), max_pages, max_credits, timeout, max_retries)
+
+
+class ThreadsContact:
+    """``threads.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers a Threads creator published, from a username or profile link.
+        Each comes with the page it was found on, from their bio, link-in-bio page, own website or other accounts, and
+        whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A username or @username, a numeric account ID, or a profile link (threads.com/@<username> with
+                /replies, /reposts or /media and any query; threads.net too). 5 or more digits are an account ID;
+                @digits is a username. At most 2048 characters. Example: zuck
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/threads/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class ThreadsPost:
@@ -42921,12 +43982,15 @@ class Threads:
     """Threads endpoints.
 
     Public Threads profiles with exact follower counts, and posts with exact likes, replies, reposts, quotes and
-    shares. Get the comments (replies) under a post and an account's posts with their media. Search posts by
-    keyword and accounts by name or username.
+    shares. Get the comments (replies) under a post, an account's posts with their media, and the contact emails
+    and phone numbers creators publish in their bio and the pages it links. Search posts by keyword and accounts
+    by name or username.
     """
 
     comments: ThreadsComments
     """Replies to a public post, newest first."""
+    contact: ThreadsContact
+    """Emails and phones a creator published."""
     post: ThreadsPost
     """Post or reply with exact likes and reposts."""
     posts: ThreadsPosts
@@ -42940,6 +44004,7 @@ class Threads:
 
     def __init__(self, core: SyncCore) -> None:
         self.comments = ThreadsComments(core)
+        self.contact = ThreadsContact(core)
         self.post = ThreadsPost(core)
         self.posts = ThreadsPosts(core)
         self.profile = ThreadsProfile(core)
@@ -43457,6 +44522,75 @@ class TikTokComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/tiktok/comments", {"url": url, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 81}), max_pages, max_credits, timeout, max_retries)
+
+
+class TikTokContact:
+    """``tiktok.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers a TikTok creator published, from a username or profile link.
+        Each comes with the page it was found on, from their bio, link-in-bio page, own website or other accounts, and
+        whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A TikTok username, with or without the @, a profile link (tiktok.com/@<username>,
+                tiktok.com/share/user/<id>), a numeric user ID or a secUid (MS4wLjABAAAA…). Not a vm.tiktok.com share
+                link. At most 2048 characters. Example: mussbefitt
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/tiktok/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class TikTokDownload:
@@ -49979,14 +51113,15 @@ class TikTokTrendingPosts:
 class TikTok:
     """TikTok endpoints.
 
-    Public TikTok profiles with exact follower counts, videos and photo posts with their views and likes, comments
-    and transcripts. You also get engagement rates, audience countries, playlists, effects, LIVE rooms,
-    watermark-free downloads and what's trending by country. Search videos, hashtags and sounds by keyword, get
-    the search box's suggestions for a partial query, and find accounts by keyword, niche or place in a search
-    engine's web results. TikTok Ad Library: Ads shown in Europe from TikTok's public ad library, looked up by
-    link or ID or searched by keyword or advertiser. Each ad has its advertiser and who paid, text, media, landing
-    page, days shown, reach, targeting and takedowns. Creative Center's Top Ads board adds the best-performing ads
-    by market, the US included.
+    Public TikTok profiles with exact follower counts, videos and photo posts with their views and likes,
+    comments, transcripts, and the contact emails and phone numbers creators publish in their bio and the pages it
+    links. You also get engagement rates, audience countries, playlists, effects, LIVE rooms, watermark-free
+    downloads and what's trending by country. Search videos, hashtags and sounds by keyword, get the search box's
+    suggestions for a partial query, and find accounts by keyword, niche or place in a search engine's web
+    results. TikTok Ad Library: Ads shown in Europe from TikTok's public ad library, looked up by link or ID or
+    searched by keyword or advertiser. Each ad has its advertiser and who paid, text, media, landing page, days
+    shown, reach, targeting and takedowns. Creative Center's Top Ads board adds the best-performing ads by market,
+    the US included.
     """
 
     ad: TikTokAd
@@ -49997,6 +51132,8 @@ class TikTok:
     """Comment or reply with its likes and author."""
     comments: TikTokComments
     """Top-level comments with exact like and reply counts."""
+    contact: TikTokContact
+    """Emails and phones a creator published."""
     download: TikTokDownload
     """Watermark-free video files and slideshow photos."""
     effect: TikTokEffect
@@ -50069,6 +51206,7 @@ class TikTok:
         self.audience = TikTokAudience(core)
         self.comment = TikTokComment(core)
         self.comments = TikTokComments(core)
+        self.contact = TikTokContact(core)
         self.download = TikTokDownload(core)
         self.effect = TikTokEffect(core)
         self.effect_posts = TikTokEffectPosts(core)
@@ -51216,6 +52354,76 @@ class TruthSocial:
         self.profile = TruthSocialProfile(core)
 
 
+class TwitchContact:
+    """``twitch.contact``: Emails and phones a streamer published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a streamer published.
+
+        Returns the email addresses and phone numbers a Twitch streamer published, from a channel name or link. Each
+        comes with the page it was found on, from their bio, About panels, channel links, link-in-bio page, own
+        website or other accounts, and whether its domain takes mail. Every page we tried is listed with what became
+        of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A Twitch channel: its login, with or without the @ (ninja), twitch.tv/<login>, or its numeric ID
+                (19571641). A bare number is read as the ID: write an all-digit login with its @ (@12345). At most
+                2048 characters. Example: pokimane
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/twitch/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
+
+
 class TwitchProfile:
     """``twitch.profile``: Channel with exact followers and live status."""
 
@@ -51269,8 +52477,8 @@ class TwitchProfile:
 
         Returns a public Twitch channel from its login, link or numeric ID, with its bio, exact followers and whether
         it is live now. A live channel adds its stream title, category, tags and viewer count. It also has the display
-        name, avatar, banner, listed links, Partner or Affiliate status, creation date, video count and latest
-        broadcast.
+        name, avatar, banner, listed links, About panels, Partner or Affiliate status, creation date, video count and
+        latest broadcast.
 
         Cost: 1 credit. Failed requests and cache hits are free.
 
@@ -51959,10 +53167,13 @@ class Twitch:
     """Twitch endpoints.
 
     Public Twitch profiles with exact followers, links, Partner badge and whether the channel is live, with its
-    viewer count. Videos and clips come with exact views, category, chapters and video files. You also get the
+    viewer count. Videos and clips come with exact views, category, chapters and video files, and you get the
+    contact emails and phone numbers streamers publish in their bio and the pages it links. You also get the
     streams a channel has scheduled and a clip's transcript from speech-to-text.
     """
 
+    contact: TwitchContact
+    """Emails and phones a streamer published."""
     profile: TwitchProfile
     """Channel with exact followers and live status."""
     schedule: TwitchSchedule
@@ -51975,6 +53186,7 @@ class Twitch:
     """Past broadcasts, highlights and uploads of a channel."""
 
     def __init__(self, core: SyncCore) -> None:
+        self.contact = TwitchContact(core)
         self.profile = TwitchProfile(core)
         self.schedule = TwitchSchedule(core)
         self.transcript = TwitchTranscript(core)
@@ -52562,6 +53774,76 @@ class XCommunityPosts:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/x/community_posts", {"url": url, "media": media, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 54}), max_pages, max_credits, timeout, max_retries)
+
+
+class XContact:
+    """``x.contact``: Emails and phones an account published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones an account published.
+
+        Returns the email addresses and phone numbers an X (formerly Twitter) account published, from a username or
+        profile link. Each comes with the page it was found on, from the bio, website, link-in-bio page or other
+        accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: An X account: a username (@ optional, any case), a user ID, or a profile link: x.com/<username>
+                with any tab, twitter.com/<username>, mobile.twitter.com/<username>, x.com/i/user/<id>,
+                x.com/intent/user or /intent/follow with ?screen_name=<name> or ?user_id=<id>. A number is a user ID
+                unless no account has it; @123 is a username. At most 2048 characters. Example: fitnessista
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/x/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class XEngagement:
@@ -54899,11 +56181,12 @@ class X:
     """X endpoints.
 
     Public X (formerly Twitter) profiles with exact follower counts and engagement rates, and posts with their
-    full text, media and exact views, likes and reposts, transcripts of their videos, and the top replies to a
-    post as comments with the same counts. Communities come with their rules, admin and exact member count, Lists
-    with their owner and exact member and follower counts, Spaces with their host, listeners and recording, and
-    friendships say whether one account follows another and is followed back. Find accounts, posts, Communities
-    and hashtags by keyword in a search engine's web results.
+    full text, media and exact views, likes and reposts, transcripts of their videos, the top replies to a post as
+    comments with the same counts, and the contact emails and phone numbers an account publishes in its bio and
+    the pages it links. Communities come with their rules, admin and exact member count, Lists with their owner
+    and exact member and follower counts, Spaces with their host, listeners and recording, and friendships say
+    whether one account follows another and is followed back. Find accounts, posts, Communities and hashtags by
+    keyword in a search engine's web results.
     """
 
     comments: XComments
@@ -54912,6 +56195,8 @@ class X:
     """Rules, admin and exact member count."""
     community_posts: XCommunityPosts
     """Top posts and media with exact counts."""
+    contact: XContact
+    """Emails and phones an account published."""
     engagement: XEngagement
     """Engagement rate, views per post and posting cadence."""
     friendship: XFriendship
@@ -54945,6 +56230,7 @@ class X:
         self.comments = XComments(core)
         self.community = XCommunity(core)
         self.community_posts = XCommunityPosts(core)
+        self.contact = XContact(core)
         self.engagement = XEngagement(core)
         self.friendship = XFriendship(core)
         self.list = XList(core)
@@ -55742,6 +57028,76 @@ class YouTubeComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/youtube/comments", {"url": url, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 33}), max_pages, max_credits, timeout, max_retries)
+
+
+class YouTubeContact:
+    """``youtube.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers a YouTube creator published, from a channel handle, link or ID.
+        Each comes with the page it was found on, from the channel's description, its link-in-bio page, own website or
+        other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A YouTube channel: a handle (NASA, @NASA, any case), a channel link on any tab
+                (youtube.com/@NASA/about, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music. hosts),
+                a UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A bare string is a handle, even one shaped
+                like a video ID. At most 2048 characters. Example: @NASA
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/youtube/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class YouTubeDownload:
@@ -59432,7 +60788,8 @@ class YouTube:
     Public YouTube channel profiles with subscriber counts, and posts: any video, short or live stream with exact
     view, like and comment counts, or a channel's uploads, newest or most popular first. Get a video's timed
     transcript, from its captions or its audio, its comments a page at a time, and downloads of its files.
-    Engagement adds a channel's views per upload, median views and posting cadence. Read any public playlist or
+    Engagement adds a channel's views per upload, median views and posting cadence, and contact finds the emails
+    and phone numbers a creator publishes in their description and the pages it links. Read any public playlist or
     podcast with its owner, video count and exact views. Search YouTube by keyword for videos, shorts and live
     streams, or for channels, and get the suggestions its search box shows for a query.
     """
@@ -59441,6 +60798,8 @@ class YouTube:
     """Community posts of a channel: text, images, polls."""
     comments: YouTubeComments
     """Newest or top first, with likes and reply counts."""
+    contact: YouTubeContact
+    """Emails and phones a creator published."""
     download: YouTubeDownload
     """MP4 and audio files of shorts and videos."""
     engagement: YouTubeEngagement
@@ -59483,6 +60842,7 @@ class YouTube:
     def __init__(self, core: SyncCore) -> None:
         self.channel_posts = YouTubeChannelPosts(core)
         self.comments = YouTubeComments(core)
+        self.contact = YouTubeContact(core)
         self.download = YouTubeDownload(core)
         self.engagement = YouTubeEngagement(core)
         self.hashtag_posts = YouTubeHashtagPosts(core)
@@ -65600,6 +66960,75 @@ class AsyncBlueskyComments:
         return self._core._iterate("/v1/bluesky/comments", {"url": url, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 1601}), max_pages, max_credits, timeout, max_retries)
 
 
+class AsyncBlueskyContact:
+    """``bluesky.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers a Bluesky account published, from its handle, DID or profile
+        link. Each comes with the page it was found on, from the bio, link-in-bio page, own website or other accounts,
+        and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A Bluesky account: its handle, with or without the @ (alice.bsky.social, espn.com), its DID
+                (did:plc:…, did:web:…), or bsky.app/profile/<handle or DID> with any tab after it. A bare word isn't a
+                handle: send alice.bsky.social, not alice. At most 2048 characters. Example: gracezhuart.com
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/bluesky/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
+
+
 class AsyncBlueskyPost:
     """``bluesky.post``: Exact likes, replies, reposts and quotes."""
 
@@ -66385,11 +67814,14 @@ class AsyncBluesky:
 
     Public Bluesky profiles with exact follower counts and the DID that survives a rename, and posts with exact
     likes, replies, reposts, quotes and bookmarks. Get an account's posts and the comments under a post, nested
-    replies included. Search posts by words, author, mention, hashtag, link, language and date.
+    replies included. Search posts by words, author, mention, hashtag, link, language and date, and find the
+    contact emails and phone numbers creators publish in their bio and the pages it links.
     """
 
     comments: AsyncBlueskyComments
     """Replies to a post, nested ones included."""
+    contact: AsyncBlueskyContact
+    """Emails and phones a creator published."""
     post: AsyncBlueskyPost
     """Exact likes, replies, reposts and quotes."""
     posts: AsyncBlueskyPosts
@@ -66401,6 +67833,7 @@ class AsyncBluesky:
 
     def __init__(self, core: AsyncCore) -> None:
         self.comments = AsyncBlueskyComments(core)
+        self.contact = AsyncBlueskyContact(core)
         self.post = AsyncBlueskyPost(core)
         self.posts = AsyncBlueskyPosts(core)
         self.profile = AsyncBlueskyProfile(core)
@@ -68642,6 +70075,75 @@ class AsyncFacebookComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/facebook/comments", {"url": url, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 17}), max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncFacebookContact:
+    """``facebook.contact``: Emails and phones a Page or creator published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a Page or creator published.
+
+        Returns the email addresses and phone numbers a Facebook Page or creator published, from a Page name, ID or
+        profile link. Each comes with the page it was found on: the Page's intro, its website, link-in-bio page or
+        other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link
+                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
+                /pages/category/…, fb.me/<name>). At most 2048 characters. Example: mantraindianfolsom
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/facebook/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class AsyncFacebookEngagement:
@@ -72902,6 +74404,8 @@ class AsyncFacebook:
     """Advertiser profile and linked Instagram."""
     comments: AsyncFacebookComments
     """Top-level, with exact reactions and reply counts."""
+    contact: AsyncFacebookContact
+    """Emails and phones a Page or creator published."""
     engagement: AsyncFacebookEngagement
     """Engagement rate, cadence and top posts."""
     event: AsyncFacebookEvent
@@ -72953,6 +74457,7 @@ class AsyncFacebook:
         self.ads = AsyncFacebookAds(core)
         self.advertiser = AsyncFacebookAdvertiser(core)
         self.comments = AsyncFacebookComments(core)
+        self.contact = AsyncFacebookContact(core)
         self.engagement = AsyncFacebookEngagement(core)
         self.event = AsyncFacebookEvent(core)
         self.events = AsyncFacebookEvents(core)
@@ -75201,6 +76706,77 @@ class AsyncGitHubActivity:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/github/activity", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where}, model_or_raw(Activity.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncGitHubContact:
+    """``github.contact``: Emails and links a developer published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and links a developer published.
+
+        Returns the email addresses and phone numbers a GitHub user or organization published, from a username or
+        profile link. Each comes with the page it was found on, from their bio, an organization's public email, their
+        own website or other accounts, and whether its domain takes mail. Every page we tried is listed with what
+        became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A username, with or without @ (an all-digit username needs it), a bot's login (dependabot[bot]), a
+                numeric account ID, or a link: github.com/<username> with any tab, github.com/orgs/<org>, /apps/<app>,
+                /sponsors/<username>, gist.github.com/<username>, api.github.com/users/<username> or /user/<id>. At
+                most 2048 characters. Example: wesbos
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/github/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class AsyncGitHubContributions:
@@ -78744,12 +80320,15 @@ class AsyncGitHub:
     Public GitHub profiles of users and organizations, with exact follower, following and repository counts. Each
     comes with the name, bio, company, location, links and join date, by username, profile link or account ID. An
     account's public activity too: pushes, pull requests, issues, reviews and releases, and its monthly history. A
-    user's contribution calendar too: the count for every day of a year. A repository's issues and pull requests
-    come with their labels, state, reactions and comments, and its README with its full text.
+    user's contribution calendar too: the count for every day of a year. The contact emails a developer or
+    organization publishes on their profile and the website it links, never from commits. A repository's issues
+    and pull requests come with their labels, state, reactions and comments, and its README with its full text.
     """
 
     activity: AsyncGitHubActivity
     """Pushes, pull requests, issues, reviews, releases and stars."""
+    contact: AsyncGitHubContact
+    """Emails and links a developer published."""
     contributions: AsyncGitHubContributions
     """A user's daily contribution counts for a year."""
     followers: AsyncGitHubFollowers
@@ -78791,6 +80370,7 @@ class AsyncGitHub:
 
     def __init__(self, core: AsyncCore) -> None:
         self.activity = AsyncGitHubActivity(core)
+        self.contact = AsyncGitHubContact(core)
         self.contributions = AsyncGitHubContributions(core)
         self.followers = AsyncGitHubFollowers(core)
         self.following = AsyncGitHubFollowing(core)
@@ -84283,6 +85863,75 @@ class AsyncInstagramComments:
         return self._core._iterate("/v1/instagram/comments", {"url": url, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 40}), max_pages, max_credits, timeout, max_retries)
 
 
+class AsyncInstagramContact:
+    """``instagram.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers an Instagram creator published, from a username or profile link.
+        Each comes with the page it was found on, from their bio, link-in-bio page, own website or other accounts, and
+        whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A username or @username, a user ID, or a profile link (instagram.com/<username>/ with any tab or
+                query, /_u/<username>, /stories/<username>/; m.instagram.com, instagr.am). Digits are a user ID unless
+                no account has it; @digits is a username. At most 2048 characters. Example: natgeo
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/instagram/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
+
+
 class AsyncInstagramEmbed:
     """``instagram.embed``: Embed code for a post, reel or profile."""
 
@@ -88815,17 +90464,20 @@ class AsyncInstagram:
     """Instagram endpoints.
 
     Public Instagram profiles with exact follower counts, posts and reels with their likes and views, comments,
-    and transcripts of reels. You also get engagement rates, stories and highlight playlists, similar accounts,
-    hashtags and places with exact post counts, songs and original sounds with the reels that use them, topics and
-    embed code, and trends: the searches Instagram promotes on its popular page. Search reels and hashtags by
-    keyword, get Instagram's search-box suggestions, find accounts, places and audio in a search engine's web
-    results, and check whether a username is free.
+    transcripts of reels, and the contact emails and phone numbers creators publish in their bio and the pages it
+    links. You also get engagement rates, stories and highlight playlists, similar accounts, hashtags and places
+    with exact post counts, songs and original sounds with the reels that use them, topics and embed code, and
+    trends: the searches Instagram promotes on its popular page. Search reels and hashtags by keyword, get
+    Instagram's search-box suggestions, find accounts, places and audio in a search engine's web results, and
+    check whether a username is free.
     """
 
     comment: AsyncInstagramComment
     """Text, exact likes and author, from its link."""
     comments: AsyncInstagramComments
     """On a post or reel, newest first, with likes."""
+    contact: AsyncInstagramContact
+    """Emails and phones a creator published."""
     embed: AsyncInstagramEmbed
     """Embed code for a post, reel or profile."""
     engagement: AsyncInstagramEngagement
@@ -88884,6 +90536,7 @@ class AsyncInstagram:
     def __init__(self, core: AsyncCore) -> None:
         self.comment = AsyncInstagramComment(core)
         self.comments = AsyncInstagramComments(core)
+        self.contact = AsyncInstagramContact(core)
         self.embed = AsyncInstagramEmbed(core)
         self.engagement = AsyncInstagramEngagement(core)
         self.hashtag = AsyncInstagramHashtag(core)
@@ -90124,6 +91777,76 @@ class AsyncLinkedInComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/linkedin/comments", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (5, {"analysis": 325}), max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncLinkedInContact:
+    """``linkedin.contact``: Emails and phones a company or member published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a company or member published.
+
+        Returns the email addresses and phone numbers a LinkedIn company or member published, from a Page or profile
+        link. Each comes with the page it was found on, mostly the website the Page or profile lists, and whether its
+        domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A LinkedIn account: linkedin.com/company/<name>, /school/<name>, /showcase/<name> (any tab) or
+                /in/<name>, its name with that prefix (company/google, in/williamhgates) or domain/<website>. A bare
+                name is a company's, or the school or showcase Page it redirects to. No numeric IDs: they need a
+                login. At most 2048 characters. Example: https://www.linkedin.com/company/37signals/
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/linkedin/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class AsyncLinkedInEmployees:
@@ -93844,11 +95567,12 @@ class AsyncLinkedIn:
     Public LinkedIn profiles of companies and members: a Page's industry, size, headquarters and exact follower
     and employee counts, a member's headline, experience, education, skills and the groups they joined. Posts and
     articles come with their text, media, exact reaction and comment counts and top comments, and video posts with
-    timed transcripts. Get an account's engagement rate and posting cadence over its latest posts. Search
-    companies, people and posts by keyword in a search engine's web results. Jobs come with their description, pay
-    range, applicants, criteria and hiring team. LinkedIn Ad Library: Ads from LinkedIn's public Ad Library in
-    every format, searched by keyword, advertiser, company ID or payer and filtered by country and dates. An ad by
-    its link or ID comes in full with its advertiser, who paid, text and media. Ads shown in the EU and Brazil add
+    timed transcripts. Get an account's engagement rate and posting cadence over its latest posts, and the contact
+    emails and phone numbers a company or member publishes on the website its page lists. Search companies, people
+    and posts by keyword in a search engine's web results. Jobs come with their description, pay range,
+    applicants, criteria and hiring team. LinkedIn Ad Library: Ads from LinkedIn's public Ad Library in every
+    format, searched by keyword, advertiser, company ID or payer and filtered by country and dates. An ad by its
+    link or ID comes in full with its advertiser, who paid, text and media. Ads shown in the EU and Brazil add
     their run dates, impressions and targeting.
     """
 
@@ -93856,6 +95580,8 @@ class AsyncLinkedIn:
     """Creative, payer and EU targeting, in any format."""
     comments: AsyncLinkedInComments
     """Comments and replies on a post or article."""
+    contact: AsyncLinkedInContact
+    """Emails and phones a company or member published."""
     employees: AsyncLinkedInEmployees
     """People who work at a company, with their headlines."""
     engagement: AsyncLinkedInEngagement
@@ -93898,6 +95624,7 @@ class AsyncLinkedIn:
     def __init__(self, core: AsyncCore) -> None:
         self.ad = AsyncLinkedInAd(core)
         self.comments = AsyncLinkedInComments(core)
+        self.contact = AsyncLinkedInContact(core)
         self.employees = AsyncLinkedInEmployees(core)
         self.engagement = AsyncLinkedInEngagement(core)
         self.following = AsyncLinkedInFollowing(core)
@@ -94109,18 +95836,272 @@ class AsyncLinktreeProfile:
         return await self._core._get("/v1/linktree/profile", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "labels": labels, "criteria": criteria}, model_or_raw(Profile.from_dict, fields), timeout, max_retries)
 
 
+class AsyncLinktreeSearchProfiles:
+    """``linktree.search_profiles``: Pages by name, niche or place."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[WebResult]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[WebResult], ListResult[Dict[str, Any]]]:
+        """Pages by name, niche or place.
+
+        Returns the Linktree pages a web search finds for your words, like a name, a niche or a trade and a city, with
+        each page's username, link and display name. Add fill=true for each page's current record (every link in
+        order, social icons, contact email, bio) in the same response.
+
+        Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
+
+        Lists up to 50 items per page (the search engine's ranking (most relevant first)); `page.next_cursor`
+        continues the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to find Linktree pages by: a name, a brand, a niche, or a trade and a city (real estate agent
+                austin). Quotes keep a phrase, and a leading - drops a word. At most 200 characters. Example: coffee
+                roaster
+            fill: true also fetches each result's full, current record from the platform into details (exact counts,
+                its ID). Priced per result filled; one the platform no longer serves stays unfilled, uncharged, named
+                in a partial_data warning. One of: true, false. Example: true
+            country: Favor this country's results; pages from elsewhere still appear. Without it, the US ranking. One
+                of AR, AT, AU, BE, BR, CA, CH, CL, CN, DE, DK, ES, FI, FR, GB, GR, HK, ID, IN, IT, JP, KR, MX, MY, NL,
+                NO, NZ, PH, PL, PT, RU, SA, SE, SG, TR, TW, US, ZA (case-insensitive). Example: BR
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+                relevance, sentiment, topics.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/linktree/search_profiles", {"query": query, "fill": fill, "country": country, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(WebResult.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[WebResult]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        query: str,
+        fill: Optional[Literal["true", "false"]] = None,
+        country: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["brand_mentions", "criteria", "entities", "labels", "language", "near_duplicate_of", "relevance", "sentiment", "topics"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[WebResult], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of linktree.search_profiles, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits, 51 with fill=true, 103 with analysis=
+        (text; image and video analyses add per image or video) and is not fetched when it could take the total over).
+        After the loop, the paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard that stopped
+        it) and end_reason (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words to find Linktree pages by: a name, a brand, a niche, or a trade and a city (real estate agent
+                austin). Quotes keep a phrase, and a leading - drops a word. At most 200 characters. Example: coffee
+                roaster
+            fill: true also fetches each result's full, current record from the platform into details (exact counts,
+                its ID). Priced per result filled; one the platform no longer serves stays unfilled, uncharged, named
+                in a partial_data warning. One of: true, false. Example: true
+            country: Favor this country's results; pages from elsewhere still appear. Without it, the US ranking. One
+                of AR, AT, AU, BE, BR, CA, CH, CL, CN, DE, DK, ES, FI, FR, GB, GR, HK, ID, IN, IT, JP, KR, MX, MY, NL,
+                NO, NZ, PH, PL, PT, RU, SA, SE, SG, TR, TW, US, ZA (case-insensitive). Example: BR
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add a flat extra per page, image analyses per image, video analyses per video. Omit for none.
+                This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+                relevance, sentiment, topics.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/linktree/search_profiles", {"query": query, "fill": fill, "country": country, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(WebResult.from_dict, fields), (1, {"fill": 51, "analysis": 103}), max_pages, max_credits, timeout, max_retries)
+
+
 class AsyncLinktree:
     """Linktree endpoints.
 
     Linktree profiles with every link on the page in order, each with its type, group and thumbnail, plus the
     social icons and contact email. Each profile also has the bio, avatar, verified badge, country and join date.
+    Find pages by name or keyword in a search engine's web results.
     """
 
     profile: AsyncLinktreeProfile
     """Every link on a page, with social icons and email."""
+    search_profiles: AsyncLinktreeSearchProfiles
+    """Pages by name, niche or place."""
 
     def __init__(self, core: AsyncCore) -> None:
         self.profile = AsyncLinktreeProfile(core)
+        self.search_profiles = AsyncLinktreeSearchProfiles(core)
 
 
 class AsyncPillarPage:
@@ -94697,6 +96678,77 @@ class AsyncPinterestBoards:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/pinterest/boards", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where}, model_or_raw(Playlist.from_dict, fields), 1, max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncPinterestContact:
+    """``pinterest.contact``: Emails and phones an account published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones an account published.
+
+        Returns the email addresses and phone numbers a Pinterest account published, from a username or profile link.
+        Each comes with the page it was found on: the bio, the website Pinterest verified as theirs, its contact page,
+        or their linked Instagram account. Each address says whether its domain takes mail, and every page tried is
+        listed.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: The Pinterest account: its username (any case, @ optional), a link to its profile or a tab of it
+                (pinterest.com/<username>/, /<username>/_created/, /<username>/_saved/) on any country's site
+                (uk.pinterest.com, pinterest.co.uk), or its numeric ID. At most 2048 characters. Example:
+                sugarandcharm
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/pinterest/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class AsyncPinterestPin:
@@ -95762,9 +97814,10 @@ class AsyncPinterest:
 
     Pinterest pins (posts) with their pictures and videos, exact saves, reactions and comments, the link each pin
     points to, its board and the account that first pinned it. Profiles with exact follower, pin and board counts
-    and monthly views. Send a pin's link, a pin.it short link or its ID. Ideas pages are topics, with their
-    related searches, refinements and search counts. Also how many times any web page was saved to Pinterest, by
-    its link, and Pinterest Trends: the top and rising searches by country.
+    and monthly views, and the contact emails and phone numbers an account publishes on its website and the pages
+    it links. Send a pin's link, a pin.it short link or its ID. Ideas pages are topics, with their related
+    searches, refinements and search counts. Also how many times any web page was saved to Pinterest, by its link,
+    and Pinterest Trends: the top and rising searches by country.
     """
 
     board: AsyncPinterestBoard
@@ -95773,6 +97826,8 @@ class AsyncPinterest:
     """Pins saved to a board, page by page."""
     boards: AsyncPinterestBoards
     """Account's boards with pin counts, covers and links."""
+    contact: AsyncPinterestContact
+    """Emails and phones an account published."""
     pin: AsyncPinterestPin
     """Pin with saves, reactions, media and its link."""
     pins: AsyncPinterestPins
@@ -95792,6 +97847,7 @@ class AsyncPinterest:
         self.board = AsyncPinterestBoard(core)
         self.board_pins = AsyncPinterestBoardPins(core)
         self.boards = AsyncPinterestBoards(core)
+        self.contact = AsyncPinterestContact(core)
         self.pin = AsyncPinterestPin(core)
         self.pins = AsyncPinterestPins(core)
         self.profile = AsyncPinterestProfile(core)
@@ -96080,6 +98136,76 @@ class AsyncRedditComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/reddit/comments", {"url": url, "sort": sort, "replies": replies, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 321}), max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncRedditContact:
+    """``reddit.contact``: Emails and phones a Reddit user published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a Reddit user published.
+
+        Returns the email addresses and phone numbers a Reddit user published, from a username or profile link. Each
+        comes with the page it was found on, from their profile description, Social Links, link-in-bio page, own
+        website or other accounts, and whether its domain takes mail. Every page we tried is listed with what became
+        of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A Reddit username, with or without u/, in any case (spez, u/spez), or a profile link with any tab
+                on any reddit.com host: /user/<name>, /u/<name>, /u/<name>/s/<code>, /r/u_<name>. Not a t2_ ID or a
+                subreddit. At most 2048 characters. Example: natassa_i
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/reddit/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class AsyncRedditEngagement:
@@ -98260,12 +100386,15 @@ class AsyncReddit:
 
     Public Reddit posts with their upvotes, comment counts and media, comment threads with their replies, and user
     profiles with karma and trophies. You also get subreddits with their rules and weekly visitors, a user's posts
-    and comments, engagement figures over their latest posts, and transcripts of video posts. Search posts and
-    comments by keyword, sitewide or in one subreddit, and find users and subreddits by name or topic.
+    and comments, engagement figures over their latest posts, transcripts of video posts, and the contact emails
+    and phone numbers users publish in their profile and the pages it links. Search posts and comments by keyword,
+    sitewide or in one subreddit, and find users and subreddits by name or topic.
     """
 
     comments: AsyncRedditComments
     """Post comments and replies, in thread order."""
+    contact: AsyncRedditContact
+    """Emails and phones a Reddit user published."""
     engagement: AsyncRedditEngagement
     """Upvotes per post, posting cadence and top posts."""
     post: AsyncRedditPost
@@ -98293,6 +100422,7 @@ class AsyncReddit:
 
     def __init__(self, core: AsyncCore) -> None:
         self.comments = AsyncRedditComments(core)
+        self.contact = AsyncRedditContact(core)
         self.engagement = AsyncRedditEngagement(core)
         self.post = AsyncRedditPost(core)
         self.posts = AsyncRedditPosts(core)
@@ -99803,6 +101933,76 @@ class AsyncSnapchatComments:
         return self._core._iterate("/v1/snapchat/comments", {"url": url, "comment_id": comment_id, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 43}), max_pages, max_credits, timeout, max_retries)
 
 
+class AsyncSnapchatContact:
+    """``snapchat.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers a Snapchat creator published, from a username or profile link.
+        Each comes with the page it was found on, from their public profile's bio, link-in-bio page, own website or
+        other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: An account: its username (mrbeast or @mrbeast) or its link (snapchat.com/@<name>, /add/<name>,
+                /s/<name>, on any tab such as /spotlight or a saved Story's /highlight/<uuid>,
+                app.snapchat.com/web/deeplink/snapcode?username=<name>). At most 2048 characters. Example:
+                josh.kreuger
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/snapchat/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
+
+
 class AsyncSnapchatProfile:
     """``snapchat.profile``: Subscribers, bio, Story and Spotlights."""
 
@@ -99994,12 +102194,15 @@ class AsyncSnapchatSpotlight:
 class AsyncSnapchat:
     """Snapchat endpoints.
 
-    Public Snapchat profiles with their subscriber count, public Story and saved Stories. Spotlights with their
-    video or image, exact views and likes and a transcript, plus the comments and replies under them.
+    Public Snapchat profiles with their subscriber count, public Story and saved Stories, and the contact emails
+    and phone numbers creators publish in their bio and the pages it links. Spotlights with their video or image,
+    exact views and likes and a transcript, plus the comments and replies under them.
     """
 
     comments: AsyncSnapchatComments
     """Spotlight comments and replies with like counts."""
+    contact: AsyncSnapchatContact
+    """Emails and phones a creator published."""
     profile: AsyncSnapchatProfile
     """Subscribers, bio, Story and Spotlights."""
     spotlight: AsyncSnapchatSpotlight
@@ -100007,6 +102210,7 @@ class AsyncSnapchat:
 
     def __init__(self, core: AsyncCore) -> None:
         self.comments = AsyncSnapchatComments(core)
+        self.contact = AsyncSnapchatContact(core)
         self.profile = AsyncSnapchatProfile(core)
         self.spotlight = AsyncSnapchatSpotlight(core)
 
@@ -100098,6 +102302,76 @@ class AsyncSoundCloudArtist:
             max_retries: Automatic retries (overrides the client's).
         """
         return await self._core._get("/v1/soundcloud/artist", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "labels": labels, "criteria": criteria}, model_or_raw(Profile.from_dict, fields), timeout, max_retries)
+
+
+class AsyncSoundCloudContact:
+    """``soundcloud.contact``: Booking emails and phones an artist published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Booking emails and phones an artist published.
+
+        Returns the email addresses and phone numbers a SoundCloud artist published, from a name or profile link. Each
+        comes with the page it was found on, from their bio, the links on their profile, link-in-bio page, own website
+        or other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: An account: its name (forss or @forss, any case; @123 is a name, 123 an ID), its link
+                (soundcloud.com/<name>, soundcloud.com/<name>/<tab>, also on m.soundcloud.com),
+                api.soundcloud.com/users/<id>, a URN (soundcloud:users:<id>) or a numeric ID. Not a share link
+                (on.soundcloud.com/<code>): send the link it opens. At most 2048 characters. Example: dariussyrossian
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/soundcloud/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class AsyncSoundCloudTrack:
@@ -100457,11 +102731,14 @@ class AsyncSoundCloud:
 
     SoundCloud tracks with exact play, like, repost, comment and download counts, genre, tags, license, and the
     ISRC, label and UPC that labels fill in. Artists with their bio, exact follower counts and the links they
-    list, and every public track an artist has posted, newest first.
+    list, the booking and contact emails and phone numbers artists publish in their bio and the pages it links,
+    and every public track an artist has posted, newest first.
     """
 
     artist: AsyncSoundCloudArtist
     """Exact followers, bio and social links."""
+    contact: AsyncSoundCloudContact
+    """Booking emails and phones an artist published."""
     track: AsyncSoundCloudTrack
     """Exact plays, likes, reposts and ISRC."""
     tracks: AsyncSoundCloudTracks
@@ -100469,6 +102746,7 @@ class AsyncSoundCloud:
 
     def __init__(self, core: AsyncCore) -> None:
         self.artist = AsyncSoundCloudArtist(core)
+        self.contact = AsyncSoundCloudContact(core)
         self.track = AsyncSoundCloudTrack(core)
         self.tracks = AsyncSoundCloudTracks(core)
 
@@ -102903,6 +105181,76 @@ class AsyncTelegramChannelPosts:
         return self._core._iterate("/v1/telegram/channel_posts", {"handle": handle, "contains": contains, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 36}), max_pages, max_credits, timeout, max_retries)
 
 
+class AsyncTelegramContact:
+    """``telegram.contact``: Emails and phones a channel published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a channel published.
+
+        Returns the email addresses and phone numbers a Telegram channel, group, user or bot published, from a
+        username or t.me link. Each comes with the page it was found on, from the description, the link-in-bio page,
+        website or other accounts it links, and whether its domain takes mail. Every page we tried is listed with what
+        became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A Telegram channel, group, user or bot: its username, with or without the @, in any case, or a
+                link (t.me/<name>, t.me/s/<name>, t.me/boost/<name>, <name>.t.me; telegram.me and telegram.dog too).
+                At most 2048 characters. Example: breakingmash
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/telegram/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
+
+
 class AsyncTelegramPost:
     """``telegram.post``: Views, reactions, media and forwards."""
 
@@ -103278,15 +105626,18 @@ class AsyncTelegramSearchChannels:
 class AsyncTelegram:
     """Telegram endpoints.
 
-    Telegram channels, groups and bots with their subscriber or member counts, bio, links and photo. Each
-    channel's posts with their text, media, views and reactions, newest first, or one post by its t.me link. Find
-    channels by topic or name in a search engine's web results, each filled in with its live record on request.
+    Telegram channels, groups and bots with their subscriber or member counts, bio, links and photo, and the
+    contact emails and phone numbers a channel publishes in its description and the pages it links. Each channel's
+    posts with their text, media, views and reactions, newest first, or one post by its t.me link. Find channels
+    by topic or name in a search engine's web results, each filled in with its live record on request.
     """
 
     channel: AsyncTelegramChannel
     """Subscribers, bio and links of channels and groups."""
     channel_posts: AsyncTelegramChannelPosts
     """Full history with views and reactions."""
+    contact: AsyncTelegramContact
+    """Emails and phones a channel published."""
     post: AsyncTelegramPost
     """Views, reactions, media and forwards."""
     search_channels: AsyncTelegramSearchChannels
@@ -103295,6 +105646,7 @@ class AsyncTelegram:
     def __init__(self, core: AsyncCore) -> None:
         self.channel = AsyncTelegramChannel(core)
         self.channel_posts = AsyncTelegramChannelPosts(core)
+        self.contact = AsyncTelegramContact(core)
         self.post = AsyncTelegramPost(core)
         self.search_channels = AsyncTelegramSearchChannels(core)
 
@@ -103548,6 +105900,75 @@ class AsyncThreadsComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/threads/comments", {"url": url, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 81}), max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncThreadsContact:
+    """``threads.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers a Threads creator published, from a username or profile link.
+        Each comes with the page it was found on, from their bio, link-in-bio page, own website or other accounts, and
+        whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A username or @username, a numeric account ID, or a profile link (threads.com/@<username> with
+                /replies, /reposts or /media and any query; threads.net too). 5 or more digits are an account ID;
+                @digits is a username. At most 2048 characters. Example: zuck
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/threads/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class AsyncThreadsPost:
@@ -104455,12 +106876,15 @@ class AsyncThreads:
     """Threads endpoints.
 
     Public Threads profiles with exact follower counts, and posts with exact likes, replies, reposts, quotes and
-    shares. Get the comments (replies) under a post and an account's posts with their media. Search posts by
-    keyword and accounts by name or username.
+    shares. Get the comments (replies) under a post, an account's posts with their media, and the contact emails
+    and phone numbers creators publish in their bio and the pages it links. Search posts by keyword and accounts
+    by name or username.
     """
 
     comments: AsyncThreadsComments
     """Replies to a public post, newest first."""
+    contact: AsyncThreadsContact
+    """Emails and phones a creator published."""
     post: AsyncThreadsPost
     """Post or reply with exact likes and reposts."""
     posts: AsyncThreadsPosts
@@ -104474,6 +106898,7 @@ class AsyncThreads:
 
     def __init__(self, core: AsyncCore) -> None:
         self.comments = AsyncThreadsComments(core)
+        self.contact = AsyncThreadsContact(core)
         self.post = AsyncThreadsPost(core)
         self.posts = AsyncThreadsPosts(core)
         self.profile = AsyncThreadsProfile(core)
@@ -104991,6 +107416,75 @@ class AsyncTikTokComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/tiktok/comments", {"url": url, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 81}), max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncTikTokContact:
+    """``tiktok.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers a TikTok creator published, from a username or profile link.
+        Each comes with the page it was found on, from their bio, link-in-bio page, own website or other accounts, and
+        whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A TikTok username, with or without the @, a profile link (tiktok.com/@<username>,
+                tiktok.com/share/user/<id>), a numeric user ID or a secUid (MS4wLjABAAAA…). Not a vm.tiktok.com share
+                link. At most 2048 characters. Example: mussbefitt
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/tiktok/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class AsyncTikTokDownload:
@@ -111513,14 +114007,15 @@ class AsyncTikTokTrendingPosts:
 class AsyncTikTok:
     """TikTok endpoints.
 
-    Public TikTok profiles with exact follower counts, videos and photo posts with their views and likes, comments
-    and transcripts. You also get engagement rates, audience countries, playlists, effects, LIVE rooms,
-    watermark-free downloads and what's trending by country. Search videos, hashtags and sounds by keyword, get
-    the search box's suggestions for a partial query, and find accounts by keyword, niche or place in a search
-    engine's web results. TikTok Ad Library: Ads shown in Europe from TikTok's public ad library, looked up by
-    link or ID or searched by keyword or advertiser. Each ad has its advertiser and who paid, text, media, landing
-    page, days shown, reach, targeting and takedowns. Creative Center's Top Ads board adds the best-performing ads
-    by market, the US included.
+    Public TikTok profiles with exact follower counts, videos and photo posts with their views and likes,
+    comments, transcripts, and the contact emails and phone numbers creators publish in their bio and the pages it
+    links. You also get engagement rates, audience countries, playlists, effects, LIVE rooms, watermark-free
+    downloads and what's trending by country. Search videos, hashtags and sounds by keyword, get the search box's
+    suggestions for a partial query, and find accounts by keyword, niche or place in a search engine's web
+    results. TikTok Ad Library: Ads shown in Europe from TikTok's public ad library, looked up by link or ID or
+    searched by keyword or advertiser. Each ad has its advertiser and who paid, text, media, landing page, days
+    shown, reach, targeting and takedowns. Creative Center's Top Ads board adds the best-performing ads by market,
+    the US included.
     """
 
     ad: AsyncTikTokAd
@@ -111531,6 +114026,8 @@ class AsyncTikTok:
     """Comment or reply with its likes and author."""
     comments: AsyncTikTokComments
     """Top-level comments with exact like and reply counts."""
+    contact: AsyncTikTokContact
+    """Emails and phones a creator published."""
     download: AsyncTikTokDownload
     """Watermark-free video files and slideshow photos."""
     effect: AsyncTikTokEffect
@@ -111603,6 +114100,7 @@ class AsyncTikTok:
         self.audience = AsyncTikTokAudience(core)
         self.comment = AsyncTikTokComment(core)
         self.comments = AsyncTikTokComments(core)
+        self.contact = AsyncTikTokContact(core)
         self.download = AsyncTikTokDownload(core)
         self.effect = AsyncTikTokEffect(core)
         self.effect_posts = AsyncTikTokEffectPosts(core)
@@ -112750,6 +115248,76 @@ class AsyncTruthSocial:
         self.profile = AsyncTruthSocialProfile(core)
 
 
+class AsyncTwitchContact:
+    """``twitch.contact``: Emails and phones a streamer published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a streamer published.
+
+        Returns the email addresses and phone numbers a Twitch streamer published, from a channel name or link. Each
+        comes with the page it was found on, from their bio, About panels, channel links, link-in-bio page, own
+        website or other accounts, and whether its domain takes mail. Every page we tried is listed with what became
+        of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A Twitch channel: its login, with or without the @ (ninja), twitch.tv/<login>, or its numeric ID
+                (19571641). A bare number is read as the ID: write an all-digit login with its @ (@12345). At most
+                2048 characters. Example: pokimane
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/twitch/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
+
+
 class AsyncTwitchProfile:
     """``twitch.profile``: Channel with exact followers and live status."""
 
@@ -112803,8 +115371,8 @@ class AsyncTwitchProfile:
 
         Returns a public Twitch channel from its login, link or numeric ID, with its bio, exact followers and whether
         it is live now. A live channel adds its stream title, category, tags and viewer count. It also has the display
-        name, avatar, banner, listed links, Partner or Affiliate status, creation date, video count and latest
-        broadcast.
+        name, avatar, banner, listed links, About panels, Partner or Affiliate status, creation date, video count and
+        latest broadcast.
 
         Cost: 1 credit. Failed requests and cache hits are free.
 
@@ -113493,10 +116061,13 @@ class AsyncTwitch:
     """Twitch endpoints.
 
     Public Twitch profiles with exact followers, links, Partner badge and whether the channel is live, with its
-    viewer count. Videos and clips come with exact views, category, chapters and video files. You also get the
+    viewer count. Videos and clips come with exact views, category, chapters and video files, and you get the
+    contact emails and phone numbers streamers publish in their bio and the pages it links. You also get the
     streams a channel has scheduled and a clip's transcript from speech-to-text.
     """
 
+    contact: AsyncTwitchContact
+    """Emails and phones a streamer published."""
     profile: AsyncTwitchProfile
     """Channel with exact followers and live status."""
     schedule: AsyncTwitchSchedule
@@ -113509,6 +116080,7 @@ class AsyncTwitch:
     """Past broadcasts, highlights and uploads of a channel."""
 
     def __init__(self, core: AsyncCore) -> None:
+        self.contact = AsyncTwitchContact(core)
         self.profile = AsyncTwitchProfile(core)
         self.schedule = AsyncTwitchSchedule(core)
         self.transcript = AsyncTwitchTranscript(core)
@@ -114096,6 +116668,76 @@ class AsyncXCommunityPosts:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/x/community_posts", {"url": url, "media": media, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 54}), max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncXContact:
+    """``x.contact``: Emails and phones an account published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones an account published.
+
+        Returns the email addresses and phone numbers an X (formerly Twitter) account published, from a username or
+        profile link. Each comes with the page it was found on, from the bio, website, link-in-bio page or other
+        accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: An X account: a username (@ optional, any case), a user ID, or a profile link: x.com/<username>
+                with any tab, twitter.com/<username>, mobile.twitter.com/<username>, x.com/i/user/<id>,
+                x.com/intent/user or /intent/follow with ?screen_name=<name> or ?user_id=<id>. A number is a user ID
+                unless no account has it; @123 is a username. At most 2048 characters. Example: fitnessista
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/x/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class AsyncXEngagement:
@@ -116433,11 +119075,12 @@ class AsyncX:
     """X endpoints.
 
     Public X (formerly Twitter) profiles with exact follower counts and engagement rates, and posts with their
-    full text, media and exact views, likes and reposts, transcripts of their videos, and the top replies to a
-    post as comments with the same counts. Communities come with their rules, admin and exact member count, Lists
-    with their owner and exact member and follower counts, Spaces with their host, listeners and recording, and
-    friendships say whether one account follows another and is followed back. Find accounts, posts, Communities
-    and hashtags by keyword in a search engine's web results.
+    full text, media and exact views, likes and reposts, transcripts of their videos, the top replies to a post as
+    comments with the same counts, and the contact emails and phone numbers an account publishes in its bio and
+    the pages it links. Communities come with their rules, admin and exact member count, Lists with their owner
+    and exact member and follower counts, Spaces with their host, listeners and recording, and friendships say
+    whether one account follows another and is followed back. Find accounts, posts, Communities and hashtags by
+    keyword in a search engine's web results.
     """
 
     comments: AsyncXComments
@@ -116446,6 +119089,8 @@ class AsyncX:
     """Rules, admin and exact member count."""
     community_posts: AsyncXCommunityPosts
     """Top posts and media with exact counts."""
+    contact: AsyncXContact
+    """Emails and phones an account published."""
     engagement: AsyncXEngagement
     """Engagement rate, views per post and posting cadence."""
     friendship: AsyncXFriendship
@@ -116479,6 +119124,7 @@ class AsyncX:
         self.comments = AsyncXComments(core)
         self.community = AsyncXCommunity(core)
         self.community_posts = AsyncXCommunityPosts(core)
+        self.contact = AsyncXContact(core)
         self.engagement = AsyncXEngagement(core)
         self.friendship = AsyncXFriendship(core)
         self.list = AsyncXList(core)
@@ -117276,6 +119922,76 @@ class AsyncYouTubeComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/youtube/comments", {"url": url, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 33}), max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncYouTubeContact:
+    """``youtube.contact``: Emails and phones a creator published."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Contact]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        handle: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Contact], Result[Dict[str, Any]]]:
+        """Emails and phones a creator published.
+
+        Returns the email addresses and phone numbers a YouTube creator published, from a channel handle, link or ID.
+        Each comes with the page it was found on, from the channel's description, its link-in-bio page, own website or
+        other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+
+        Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A YouTube channel: a handle (NASA, @NASA, any case), a channel link on any tab
+                (youtube.com/@NASA/about, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music. hosts),
+                a UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A bare string is a handle, even one shaped
+                like a video ID. At most 2048 characters. Example: @NASA
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/youtube/contact", {"handle": handle, "max_age": max_age, "max_credits": max_credits, "fields": fields}, model_or_raw(Contact.from_dict, fields), timeout, max_retries)
 
 
 class AsyncYouTubeDownload:
@@ -120966,7 +123682,8 @@ class AsyncYouTube:
     Public YouTube channel profiles with subscriber counts, and posts: any video, short or live stream with exact
     view, like and comment counts, or a channel's uploads, newest or most popular first. Get a video's timed
     transcript, from its captions or its audio, its comments a page at a time, and downloads of its files.
-    Engagement adds a channel's views per upload, median views and posting cadence. Read any public playlist or
+    Engagement adds a channel's views per upload, median views and posting cadence, and contact finds the emails
+    and phone numbers a creator publishes in their description and the pages it links. Read any public playlist or
     podcast with its owner, video count and exact views. Search YouTube by keyword for videos, shorts and live
     streams, or for channels, and get the suggestions its search box shows for a query.
     """
@@ -120975,6 +123692,8 @@ class AsyncYouTube:
     """Community posts of a channel: text, images, polls."""
     comments: AsyncYouTubeComments
     """Newest or top first, with likes and reply counts."""
+    contact: AsyncYouTubeContact
+    """Emails and phones a creator published."""
     download: AsyncYouTubeDownload
     """MP4 and audio files of shorts and videos."""
     engagement: AsyncYouTubeEngagement
@@ -121017,6 +123736,7 @@ class AsyncYouTube:
     def __init__(self, core: AsyncCore) -> None:
         self.channel_posts = AsyncYouTubeChannelPosts(core)
         self.comments = AsyncYouTubeComments(core)
+        self.contact = AsyncYouTubeContact(core)
         self.download = AsyncYouTubeDownload(core)
         self.engagement = AsyncYouTubeEngagement(core)
         self.hashtag_posts = AsyncYouTubeHashtagPosts(core)
@@ -123060,4 +125780,4 @@ class AsyncNotificationPreferencesResource:
         return await self._core._call("PATCH", "/v1/notification_preferences", {}, omit_not_given({"categories": categories}), NotificationPreferences.from_dict, timeout, max_retries)
 
 
-__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "ApplePodcastsTranscript", "ApplePodcasts", "BlueskyComments", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchCollections", "CosmosSearchPosts", "Cosmos", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "FandomComments", "FandomPost", "FandomSearchWikiPages", "FandomWiki", "FandomWikiActivity", "FandomWikiPage", "FandomWikiPageComments", "FandomWikiPages", "FandomWikiPosts", "FandomWikiRecentPosts", "Fandom", "GitHubActivity", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "GoogleMapsContributor", "GoogleMapsContributorReviews", "GoogleMapsPlace", "GoogleMapsPlacePhotos", "GoogleMapsPlacePosts", "GoogleMapsPlaceReviews", "GoogleMapsPost", "GoogleMapsSearchPlaces", "GoogleMaps", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "SpotifyTranscript", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokAudience", "TikTokComment", "TikTokComments", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokReposts", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokStories", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YelpSearchBusinesses", "Yelp", "YouTubeChannelPosts", "YouTubeComments", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingPurchaseLinkResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "MonitorsRunsResource", "MonitorsChangesResource", "MonitorsResource", "MonitorRunsChangesResource", "MonitorRunsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncApplePodcastsTranscript", "AsyncApplePodcasts", "AsyncBlueskyComments", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchCollections", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncFandomComments", "AsyncFandomPost", "AsyncFandomSearchWikiPages", "AsyncFandomWiki", "AsyncFandomWikiActivity", "AsyncFandomWikiPage", "AsyncFandomWikiPageComments", "AsyncFandomWikiPages", "AsyncFandomWikiPosts", "AsyncFandomWikiRecentPosts", "AsyncFandom", "AsyncGitHubActivity", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncGoogleMapsContributor", "AsyncGoogleMapsContributorReviews", "AsyncGoogleMapsPlace", "AsyncGoogleMapsPlacePhotos", "AsyncGoogleMapsPlacePosts", "AsyncGoogleMapsPlaceReviews", "AsyncGoogleMapsPost", "AsyncGoogleMapsSearchPlaces", "AsyncGoogleMaps", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotifyTranscript", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokAudience", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokReposts", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokStories", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYelpSearchBusinesses", "AsyncYelp", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingPurchaseLinkResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncMonitorsRunsResource", "AsyncMonitorsChangesResource", "AsyncMonitorsResource", "AsyncMonitorRunsChangesResource", "AsyncMonitorRunsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]
+__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "ApplePodcastsTranscript", "ApplePodcasts", "BlueskyComments", "BlueskyContact", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchCollections", "CosmosSearchPosts", "Cosmos", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookContact", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "FandomComments", "FandomPost", "FandomSearchWikiPages", "FandomWiki", "FandomWikiActivity", "FandomWikiPage", "FandomWikiPageComments", "FandomWikiPages", "FandomWikiPosts", "FandomWikiRecentPosts", "Fandom", "GitHubActivity", "GitHubContact", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "GoogleMapsContributor", "GoogleMapsContributorReviews", "GoogleMapsPlace", "GoogleMapsPlacePhotos", "GoogleMapsPlacePosts", "GoogleMapsPlaceReviews", "GoogleMapsPost", "GoogleMapsSearchPlaces", "GoogleMaps", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramContact", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInContact", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "LinktreeSearchProfiles", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestContact", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditContact", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatContact", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudContact", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "SpotifyTranscript", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramContact", "TelegramPost", "TelegramSearchChannels", "Telegram", "ThreadsComments", "ThreadsContact", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokAudience", "TikTokComment", "TikTokComments", "TikTokContact", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokReposts", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokStories", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchContact", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XContact", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "X", "YelpSearchBusinesses", "Yelp", "YouTubeChannelPosts", "YouTubeComments", "YouTubeContact", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingPurchaseLinkResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "MonitorsRunsResource", "MonitorsChangesResource", "MonitorsResource", "MonitorRunsChangesResource", "MonitorRunsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncApplePodcastsTranscript", "AsyncApplePodcasts", "AsyncBlueskyComments", "AsyncBlueskyContact", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchCollections", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookContact", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncFandomComments", "AsyncFandomPost", "AsyncFandomSearchWikiPages", "AsyncFandomWiki", "AsyncFandomWikiActivity", "AsyncFandomWikiPage", "AsyncFandomWikiPageComments", "AsyncFandomWikiPages", "AsyncFandomWikiPosts", "AsyncFandomWikiRecentPosts", "AsyncFandom", "AsyncGitHubActivity", "AsyncGitHubContact", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncGoogleMapsContributor", "AsyncGoogleMapsContributorReviews", "AsyncGoogleMapsPlace", "AsyncGoogleMapsPlacePhotos", "AsyncGoogleMapsPlacePosts", "AsyncGoogleMapsPlaceReviews", "AsyncGoogleMapsPost", "AsyncGoogleMapsSearchPlaces", "AsyncGoogleMaps", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramContact", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInContact", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktreeSearchProfiles", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestContact", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditContact", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatContact", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudContact", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotifyTranscript", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramContact", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsContact", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokAudience", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokContact", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokReposts", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokStories", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchContact", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXContact", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncX", "AsyncYelpSearchBusinesses", "AsyncYelp", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeContact", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingPurchaseLinkResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncMonitorsRunsResource", "AsyncMonitorsChangesResource", "AsyncMonitorsResource", "AsyncMonitorRunsChangesResource", "AsyncMonitorRunsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]
