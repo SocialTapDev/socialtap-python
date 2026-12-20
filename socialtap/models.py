@@ -34047,7 +34047,7 @@ class _InstagramSoundParamsRequired(TypedDict):
     url: str
     """An Instagram audio link (instagram.com/reels/audio/<id>/) or its numeric ID: a song's audio cluster or asset
     ID, or an original audio's ID. At most 2048 characters. Example:
-    https://www.instagram.com/reels/audio/822282777968975/
+    https://www.instagram.com/reels/audio/1584203999231664/
     """
 
 
@@ -34092,7 +34092,7 @@ class _InstagramSoundPostsParamsRequired(TypedDict):
     url: str
     """An Instagram audio link (instagram.com/reels/audio/<id>/) or its numeric ID: a song's audio cluster or asset
     ID, or an original audio's ID. At most 2048 characters. Example:
-    https://www.instagram.com/reels/audio/822282777968975/
+    https://www.instagram.com/reels/audio/1584203999231664/
     """
 
 

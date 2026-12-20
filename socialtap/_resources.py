@@ -26766,7 +26766,7 @@ class InstagramSound:
         Args:
             url: An Instagram audio link (instagram.com/reels/audio/<id>/) or its numeric ID: a song's audio cluster
                 or asset ID, or an original audio's ID. At most 2048 characters. Example:
-                https://www.instagram.com/reels/audio/822282777968975/
+                https://www.instagram.com/reels/audio/1584203999231664/
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -26868,7 +26868,7 @@ class InstagramSoundPosts:
         Args:
             url: An Instagram audio link (instagram.com/reels/audio/<id>/) or its numeric ID: a song's audio cluster
                 or asset ID, or an original audio's ID. At most 2048 characters. Example:
-                https://www.instagram.com/reels/audio/822282777968975/
+                https://www.instagram.com/reels/audio/1584203999231664/
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Example: 2026-10-01
@@ -26990,7 +26990,7 @@ class InstagramSoundPosts:
         Args:
             url: An Instagram audio link (instagram.com/reels/audio/<id>/) or its numeric ID: a song's audio cluster
                 or asset ID, or an original audio's ID. At most 2048 characters. Example:
-                https://www.instagram.com/reels/audio/822282777968975/
+                https://www.instagram.com/reels/audio/1584203999231664/
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Example: 2026-10-01
@@ -89757,7 +89757,7 @@ class AsyncInstagramSound:
         Args:
             url: An Instagram audio link (instagram.com/reels/audio/<id>/) or its numeric ID: a song's audio cluster
                 or asset ID, or an original audio's ID. At most 2048 characters. Example:
-                https://www.instagram.com/reels/audio/822282777968975/
+                https://www.instagram.com/reels/audio/1584203999231664/
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -89859,7 +89859,7 @@ class AsyncInstagramSoundPosts:
         Args:
             url: An Instagram audio link (instagram.com/reels/audio/<id>/) or its numeric ID: a song's audio cluster
                 or asset ID, or an original audio's ID. At most 2048 characters. Example:
-                https://www.instagram.com/reels/audio/822282777968975/
+                https://www.instagram.com/reels/audio/1584203999231664/
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Example: 2026-10-01
@@ -89981,7 +89981,7 @@ class AsyncInstagramSoundPosts:
         Args:
             url: An Instagram audio link (instagram.com/reels/audio/<id>/) or its numeric ID: a song's audio cluster
                 or asset ID, or an original audio's ID. At most 2048 characters. Example:
-                https://www.instagram.com/reels/audio/822282777968975/
+                https://www.instagram.com/reels/audio/1584203999231664/
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Example: 2026-10-01
