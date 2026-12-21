@@ -61631,6 +61631,7 @@ class ApiKeysResource:
         scopes: Union[List[Literal["endpoints", "jobs", "jobs:read", "account:read", "admin"]], NotGiven] = NOT_GIVEN,
         spend_limit: Union[Optional[SpendLimitParam], NotGiven] = NOT_GIVEN,
         confirm_above: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        max_credits: Union[Optional[int], NotGiven] = NOT_GIVEN,
         expires_at: Union[Optional[str], NotGiven] = NOT_GIVEN,
         ip_allowlist: Union[List[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
@@ -61639,9 +61640,10 @@ class ApiKeysResource:
     ) -> RouteResult[APIKeyCreated]:
         """Create an API key.
 
-        Creates an API key with the scopes, spend limit, expiry and IP allowlist you give; its secret is in this
-        answer only. A key creates only keys within its own scopes and limits, and never an admin key without a spend
-        limit, expiry or allowlist: only the dashboard makes those. An account has a cap on keys not revoked.
+        Creates an API key with the scopes, spend limit, most credits per request, expiry and IP allowlist you give;
+        its secret is in this answer only. A key creates only keys within its own scopes and limits, and never an
+        admin key without a spend limit, expiry or allowlist: only the dashboard makes those. An account has a cap on
+        keys not revoked.
 
         Free; needs an API key with the `admin` scope (POST /v1/api_keys).
 
@@ -61660,6 +61662,9 @@ class ApiKeysResource:
                 than this asks the person to confirm first, or stops free in a client that can't ask unless the call
                 sets max_credits. Default: the creating key's (none from the dashboard); a key with one can't set it
                 higher or remove it.
+            max_credits: Optional (left out by default; None sends null). Credits: the most one request made with the
+                key may be charged; a request that would cost more stops, free. Default: the creating key's (none from
+                the dashboard); a key with one can't set it higher or remove it.
             expires_at: Optional (left out by default; None sends null). RFC 3339, in the future. Default: never; made
                 with an API key, that key's expiry (never later). Format: date-time.
             ip_allowlist: Optional (left out by default; None sends null). IP addresses or CIDR ranges
@@ -61669,7 +61674,7 @@ class ApiKeysResource:
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return self._core._call("POST", "/v1/api_keys", {}, omit_not_given({"name": name, "mode": mode, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKeyCreated.from_dict, timeout, max_retries, True, idempotency_key)
+        return self._core._call("POST", "/v1/api_keys", {}, omit_not_given({"name": name, "mode": mode, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "max_credits": max_credits, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKeyCreated.from_dict, timeout, max_retries, True, idempotency_key)
 
     def list(
         self,
@@ -61743,6 +61748,7 @@ class ApiKeysResource:
         scopes: Union[Optional[List[Literal["endpoints", "jobs", "jobs:read", "account:read", "admin"]]], NotGiven] = NOT_GIVEN,
         spend_limit: Union[Optional[SpendLimitParam], NotGiven] = NOT_GIVEN,
         confirm_above: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        max_credits: Union[Optional[int], NotGiven] = NOT_GIVEN,
         expires_at: Union[Optional[str], NotGiven] = NOT_GIVEN,
         ip_allowlist: Union[Optional[List[str]], NotGiven] = NOT_GIVEN,
         timeout: Optional[float] = None,
@@ -61750,8 +61756,8 @@ class ApiKeysResource:
     ) -> RouteResult[APIKey]:
         """Update an API key.
 
-        Changes a key's name, scopes, spend limit, expiry or IP allowlist; fields left out keep their value. Changes
-        reach every server within a minute.
+        Changes a key's name, scopes, spend limit, most credits per request, expiry or IP allowlist; fields left out
+        keep their value. Changes reach every server within a minute.
 
         Free; needs an API key with the `admin` scope (PATCH /v1/api_keys/{id}).
 
@@ -61763,13 +61769,15 @@ class ApiKeysResource:
             spend_limit: Optional (left out by default; None sends null). New spend limit; null removes it.
             confirm_above: Optional (left out by default; None sends null). New confirmation threshold in credits;
                 null removes it. A key with one of its own can't set it higher or remove it.
+            max_credits: Optional (left out by default; None sends null). New most one request with the key may be
+                charged, in credits; null removes it. A key with one of its own can't set it higher or remove it.
             expires_at: Optional (left out by default; None sends null). New expiry (RFC 3339, in the future); null:
                 never expires. Format: date-time.
             ip_allowlist: Optional (left out by default; None sends null). New allowlist; [] or null: any IP.
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return self._core._call("PATCH", "/v1/api_keys/" + path_param(id), {}, omit_not_given({"name": name, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKey.from_dict, timeout, max_retries)
+        return self._core._call("PATCH", "/v1/api_keys/" + path_param(id), {}, omit_not_given({"name": name, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "max_credits": max_credits, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKey.from_dict, timeout, max_retries)
 
     def rotate_secret(
         self,
@@ -124601,6 +124609,7 @@ class AsyncApiKeysResource:
         scopes: Union[List[Literal["endpoints", "jobs", "jobs:read", "account:read", "admin"]], NotGiven] = NOT_GIVEN,
         spend_limit: Union[Optional[SpendLimitParam], NotGiven] = NOT_GIVEN,
         confirm_above: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        max_credits: Union[Optional[int], NotGiven] = NOT_GIVEN,
         expires_at: Union[Optional[str], NotGiven] = NOT_GIVEN,
         ip_allowlist: Union[List[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
@@ -124609,9 +124618,10 @@ class AsyncApiKeysResource:
     ) -> RouteResult[APIKeyCreated]:
         """Create an API key.
 
-        Creates an API key with the scopes, spend limit, expiry and IP allowlist you give; its secret is in this
-        answer only. A key creates only keys within its own scopes and limits, and never an admin key without a spend
-        limit, expiry or allowlist: only the dashboard makes those. An account has a cap on keys not revoked.
+        Creates an API key with the scopes, spend limit, most credits per request, expiry and IP allowlist you give;
+        its secret is in this answer only. A key creates only keys within its own scopes and limits, and never an
+        admin key without a spend limit, expiry or allowlist: only the dashboard makes those. An account has a cap on
+        keys not revoked.
 
         Free; needs an API key with the `admin` scope (POST /v1/api_keys).
 
@@ -124630,6 +124640,9 @@ class AsyncApiKeysResource:
                 than this asks the person to confirm first, or stops free in a client that can't ask unless the call
                 sets max_credits. Default: the creating key's (none from the dashboard); a key with one can't set it
                 higher or remove it.
+            max_credits: Optional (left out by default; None sends null). Credits: the most one request made with the
+                key may be charged; a request that would cost more stops, free. Default: the creating key's (none from
+                the dashboard); a key with one can't set it higher or remove it.
             expires_at: Optional (left out by default; None sends null). RFC 3339, in the future. Default: never; made
                 with an API key, that key's expiry (never later). Format: date-time.
             ip_allowlist: Optional (left out by default; None sends null). IP addresses or CIDR ranges
@@ -124639,7 +124652,7 @@ class AsyncApiKeysResource:
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return await self._core._call("POST", "/v1/api_keys", {}, omit_not_given({"name": name, "mode": mode, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKeyCreated.from_dict, timeout, max_retries, True, idempotency_key)
+        return await self._core._call("POST", "/v1/api_keys", {}, omit_not_given({"name": name, "mode": mode, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "max_credits": max_credits, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKeyCreated.from_dict, timeout, max_retries, True, idempotency_key)
 
     async def list(
         self,
@@ -124713,6 +124726,7 @@ class AsyncApiKeysResource:
         scopes: Union[Optional[List[Literal["endpoints", "jobs", "jobs:read", "account:read", "admin"]]], NotGiven] = NOT_GIVEN,
         spend_limit: Union[Optional[SpendLimitParam], NotGiven] = NOT_GIVEN,
         confirm_above: Union[Optional[int], NotGiven] = NOT_GIVEN,
+        max_credits: Union[Optional[int], NotGiven] = NOT_GIVEN,
         expires_at: Union[Optional[str], NotGiven] = NOT_GIVEN,
         ip_allowlist: Union[Optional[List[str]], NotGiven] = NOT_GIVEN,
         timeout: Optional[float] = None,
@@ -124720,8 +124734,8 @@ class AsyncApiKeysResource:
     ) -> RouteResult[APIKey]:
         """Update an API key.
 
-        Changes a key's name, scopes, spend limit, expiry or IP allowlist; fields left out keep their value. Changes
-        reach every server within a minute.
+        Changes a key's name, scopes, spend limit, most credits per request, expiry or IP allowlist; fields left out
+        keep their value. Changes reach every server within a minute.
 
         Free; needs an API key with the `admin` scope (PATCH /v1/api_keys/{id}).
 
@@ -124733,13 +124747,15 @@ class AsyncApiKeysResource:
             spend_limit: Optional (left out by default; None sends null). New spend limit; null removes it.
             confirm_above: Optional (left out by default; None sends null). New confirmation threshold in credits;
                 null removes it. A key with one of its own can't set it higher or remove it.
+            max_credits: Optional (left out by default; None sends null). New most one request with the key may be
+                charged, in credits; null removes it. A key with one of its own can't set it higher or remove it.
             expires_at: Optional (left out by default; None sends null). New expiry (RFC 3339, in the future); null:
                 never expires. Format: date-time.
             ip_allowlist: Optional (left out by default; None sends null). New allowlist; [] or null: any IP.
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return await self._core._call("PATCH", "/v1/api_keys/" + path_param(id), {}, omit_not_given({"name": name, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKey.from_dict, timeout, max_retries)
+        return await self._core._call("PATCH", "/v1/api_keys/" + path_param(id), {}, omit_not_given({"name": name, "scopes": scopes, "spend_limit": spend_limit, "confirm_above": confirm_above, "max_credits": max_credits, "expires_at": expires_at, "ip_allowlist": ip_allowlist}), APIKey.from_dict, timeout, max_retries)
 
     async def rotate_secret(
         self,

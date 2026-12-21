@@ -21214,6 +21214,12 @@ class APIKey:
     (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
     """
 
+    max_credits: Optional[int]
+    """Credits: the most one request made with the key may be charged, on every route (endpoints, jobs, MCP). A
+    request's own max_credits can only lower it. A request that would cost more stops before that work, free, with
+    insufficient_credits (reason key_max_credits). Null: no cap.
+    """
+
     expires_at: Optional[str]
     """When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time."""
 
@@ -21263,6 +21269,7 @@ class APIKey:
             scopes=_p.field(d, "scopes", lambda v: _p.array(v, _p.as_str)),
             spend_limit=_p.field(d, "spend_limit", lambda v: _p.opt(v, SpendLimitState.from_dict)),
             confirm_above=_p.field(d, "confirm_above", lambda v: _p.opt(v, _p.as_int)),
+            max_credits=_p.field(d, "max_credits", lambda v: _p.opt(v, _p.as_int)),
             expires_at=_p.field(d, "expires_at", lambda v: _p.opt(v, _p.as_str)),
             ip_allowlist=_p.field(d, "ip_allowlist", lambda v: _p.array(v, _p.as_str)),
             created_at=_p.field(d, "created_at", _p.as_str),
@@ -22314,6 +22321,12 @@ class APIKeyCreated:
     (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
     """
 
+    max_credits: Optional[int]
+    """Credits: the most one request made with the key may be charged, on every route (endpoints, jobs, MCP). A
+    request's own max_credits can only lower it. A request that would cost more stops before that work, free, with
+    insufficient_credits (reason key_max_credits). Null: no cap.
+    """
+
     expires_at: Optional[str]
     """When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time."""
 
@@ -22366,6 +22379,7 @@ class APIKeyCreated:
             scopes=_p.field(d, "scopes", lambda v: _p.array(v, _p.as_str)),
             spend_limit=_p.field(d, "spend_limit", lambda v: _p.opt(v, SpendLimitState.from_dict)),
             confirm_above=_p.field(d, "confirm_above", lambda v: _p.opt(v, _p.as_int)),
+            max_credits=_p.field(d, "max_credits", lambda v: _p.opt(v, _p.as_int)),
             expires_at=_p.field(d, "expires_at", lambda v: _p.opt(v, _p.as_str)),
             ip_allowlist=_p.field(d, "ip_allowlist", lambda v: _p.array(v, _p.as_str)),
             created_at=_p.field(d, "created_at", _p.as_str),
@@ -22438,6 +22452,12 @@ class APIKeyRevoked:
     (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
     """
 
+    max_credits: Optional[int]
+    """Credits: the most one request made with the key may be charged, on every route (endpoints, jobs, MCP). A
+    request's own max_credits can only lower it. A request that would cost more stops before that work, free, with
+    insufficient_credits (reason key_max_credits). Null: no cap.
+    """
+
     expires_at: Optional[str]
     """When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time."""
 
@@ -22497,6 +22517,7 @@ class APIKeyRevoked:
             scopes=_p.field(d, "scopes", lambda v: _p.array(v, _p.as_str)),
             spend_limit=_p.field(d, "spend_limit", lambda v: _p.opt(v, SpendLimitState.from_dict)),
             confirm_above=_p.field(d, "confirm_above", lambda v: _p.opt(v, _p.as_int)),
+            max_credits=_p.field(d, "max_credits", lambda v: _p.opt(v, _p.as_int)),
             expires_at=_p.field(d, "expires_at", lambda v: _p.opt(v, _p.as_str)),
             ip_allowlist=_p.field(d, "ip_allowlist", lambda v: _p.array(v, _p.as_str)),
             created_at=_p.field(d, "created_at", _p.as_str),

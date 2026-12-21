@@ -46,7 +46,8 @@ class ForbiddenError(APIError):
 
 class InsufficientCreditsError(APIError):
     """``insufficient_credits`` (HTTP 402): The account does not have enough credits for this request, or the request
-    costs more than the max_credits it was sent with (details.reason max_credits). Either way it is free.
+    costs more than the max_credits it was sent with (details.reason max_credits) or its API key's max_credits
+    (key_max_credits). Either way it is free.
 
     Remediation: Have a person buy credits at details.purchase_url: recommend the option that costs them least for
     their task (details.options lists each with its price and when it fits; details.checkout makes a checkout link
