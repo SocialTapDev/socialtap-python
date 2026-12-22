@@ -44329,8 +44329,8 @@ class TikTokShopReviewsJobRequest(_TikTokShopReviewsJobRequestRequired, total=Fa
 
 class _TikTokShopSearchProductsParamsRequired(TypedDict):
     query: str
-    """Keywords, matched against product titles, brands and shops, in any case. Accented and non-Latin words (café,
-    口红) match nothing, so they return an empty page. At most 200 characters. Example: ashwagandha
+    """Keywords, matched against product titles, brands and shops, in any case. TikTok Shop fills a search that
+    matches nothing with loosely related products. At most 200 characters. Example: ashwagandha
     """
 
 

@@ -51378,8 +51378,7 @@ class TikTokShopProduct:
 
         Returns a public TikTok Shop product from its link or ID, with its price, discount, units sold and every
         variant's price and stock. It also has the description, rating with its star breakdown, specifications,
-        category, images, shipping fee and delivery estimate, and the shop selling it with its rating, followers and
-        units sold.
+        images, shipping fee and delivery estimate, and the shop selling it with its rating, followers and units sold.
 
         Cost: 1 credit. Failed requests and cache hits are free.
 
@@ -51639,9 +51638,9 @@ class TikTokShopReviews:
     ) -> Union[ListResult[Review], ListResult[Dict[str, Any]]]:
         """Star ratings, text and photos for a product.
 
-        Returns the reviews a public TikTok Shop product page shows, from the product's link or ID, with star ratings,
-        text and photos. Each has the variant bought, its posting time and country, whether the purchase is verified
-        or the review incentivized, and the reviewer's masked name, TikTok user ID and avatar.
+        Returns the reviews TikTok Shop shows first on a public product, from its link or ID, with star ratings, text
+        and photos. Each has the variant bought, its posting time and country, whether the purchase is verified or the
+        review incentivized, and the reviewer's masked name, TikTok user ID and avatar.
 
         Cost per page: 1 credit. Failed requests and cache hits are free.
 
@@ -51845,10 +51844,9 @@ class TikTokShopSearchProducts:
     ) -> Union[ListResult[Product], ListResult[Dict[str, Any]]]:
         """Products by keyword, with price and units sold.
 
-        Returns TikTok Shop's US products matching a keyword, a page at a time, in TikTok Shop's relevance order. Each
-        has its link, title, image, price, price before discount and highest variant price, units sold, rating and
-        review count, brand and free shipping. It also has the shop selling it, with its storefront link and verified
-        badge.
+        Returns TikTok Shop's top US products for a keyword, in TikTok Shop's relevance order. Each has its link,
+        title, image, price, price before discount and highest variant price, units sold, rating and review count,
+        brand and free shipping. It also has the shop selling it, with its storefront link and verified badge.
 
         Cost per page: 1 credit. Failed requests and cache hits are free.
 
@@ -51859,9 +51857,8 @@ class TikTokShopSearchProducts:
         model would have to invent the others).
 
         Args:
-            query: Keywords, matched against product titles, brands and shops, in any case. Accented and non-Latin
-                words (café, 口红) match nothing, so they return an empty page. At most 200 characters. Example:
-                ashwagandha
+            query: Keywords, matched against product titles, brands and shops, in any case. TikTok Shop fills a search
+                that matches nothing with loosely related products. At most 200 characters. Example: ashwagandha
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -51940,9 +51937,8 @@ class TikTokShopSearchProducts:
         model would have to invent the others).
 
         Args:
-            query: Keywords, matched against product titles, brands and shops, in any case. Accented and non-Latin
-                words (café, 口红) match nothing, so they return an empty page. At most 200 characters. Example:
-                ashwagandha
+            query: Keywords, matched against product titles, brands and shops, in any case. TikTok Shop fills a search
+                that matches nothing with loosely related products. At most 200 characters. Example: ashwagandha
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
@@ -114387,8 +114383,7 @@ class AsyncTikTokShopProduct:
 
         Returns a public TikTok Shop product from its link or ID, with its price, discount, units sold and every
         variant's price and stock. It also has the description, rating with its star breakdown, specifications,
-        category, images, shipping fee and delivery estimate, and the shop selling it with its rating, followers and
-        units sold.
+        images, shipping fee and delivery estimate, and the shop selling it with its rating, followers and units sold.
 
         Cost: 1 credit. Failed requests and cache hits are free.
 
@@ -114648,9 +114643,9 @@ class AsyncTikTokShopReviews:
     ) -> Union[ListResult[Review], ListResult[Dict[str, Any]]]:
         """Star ratings, text and photos for a product.
 
-        Returns the reviews a public TikTok Shop product page shows, from the product's link or ID, with star ratings,
-        text and photos. Each has the variant bought, its posting time and country, whether the purchase is verified
-        or the review incentivized, and the reviewer's masked name, TikTok user ID and avatar.
+        Returns the reviews TikTok Shop shows first on a public product, from its link or ID, with star ratings, text
+        and photos. Each has the variant bought, its posting time and country, whether the purchase is verified or the
+        review incentivized, and the reviewer's masked name, TikTok user ID and avatar.
 
         Cost per page: 1 credit. Failed requests and cache hits are free.
 
@@ -114854,10 +114849,9 @@ class AsyncTikTokShopSearchProducts:
     ) -> Union[ListResult[Product], ListResult[Dict[str, Any]]]:
         """Products by keyword, with price and units sold.
 
-        Returns TikTok Shop's US products matching a keyword, a page at a time, in TikTok Shop's relevance order. Each
-        has its link, title, image, price, price before discount and highest variant price, units sold, rating and
-        review count, brand and free shipping. It also has the shop selling it, with its storefront link and verified
-        badge.
+        Returns TikTok Shop's top US products for a keyword, in TikTok Shop's relevance order. Each has its link,
+        title, image, price, price before discount and highest variant price, units sold, rating and review count,
+        brand and free shipping. It also has the shop selling it, with its storefront link and verified badge.
 
         Cost per page: 1 credit. Failed requests and cache hits are free.
 
@@ -114868,9 +114862,8 @@ class AsyncTikTokShopSearchProducts:
         model would have to invent the others).
 
         Args:
-            query: Keywords, matched against product titles, brands and shops, in any case. Accented and non-Latin
-                words (café, 口红) match nothing, so they return an empty page. At most 200 characters. Example:
-                ashwagandha
+            query: Keywords, matched against product titles, brands and shops, in any case. TikTok Shop fills a search
+                that matches nothing with loosely related products. At most 200 characters. Example: ashwagandha
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -114949,9 +114942,8 @@ class AsyncTikTokShopSearchProducts:
         model would have to invent the others).
 
         Args:
-            query: Keywords, matched against product titles, brands and shops, in any case. Accented and non-Latin
-                words (café, 口红) match nothing, so they return an empty page. At most 200 characters. Example:
-                ashwagandha
+            query: Keywords, matched against product titles, brands and shops, in any case. TikTok Shop fills a search
+                that matches nothing with loosely related products. At most 200 characters. Example: ashwagandha
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
