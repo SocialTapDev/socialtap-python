@@ -163,8 +163,8 @@ class PrivateOrUnavailableError(APIError):
 
 class NoTranscriptError(APIError):
     """``no_transcript`` (HTTP 404): The video or audio exists but has no transcript: no captions, and speech-to-text
-    found no speech or didn't run (the media is too long without transcribe_audio=true, or
-    transcribe_audio=false).
+    found no speech or didn't run (the media is too long without transcribe_audio=true, transcribe_audio=false, or
+    a max_credits below the speech-to-text price).
 
     Remediation: Do not retry. If the platform offers other languages, try one with lang.
     """

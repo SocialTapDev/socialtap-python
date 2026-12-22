@@ -3769,8 +3769,8 @@ class ApplePodcastsTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Apple shows no transcript logged out, so false always returns no_transcript. One of:
-                true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Apple shows
+                no transcript logged out, so false always returns no_transcript. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -6527,8 +6527,9 @@ class FacebookAdTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Ad Library videos have no captions, so false always returns no_transcript. A video past
-                the speech-to-text length limit returns no_transcript too. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Ad Library
+                videos have no captions, so false always returns no_transcript. A video past the speech-to-text length
+                limit returns no_transcript too. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -11469,8 +11470,9 @@ class FacebookTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. A video with only auto-translated captions counts as having none. A video past the
-                speech-to-text length limit returns invalid_input. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. A video with
+                only auto-translated captions counts as having none. A video past the speech-to-text length limit
+                returns invalid_input. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -27277,8 +27279,8 @@ class InstagramTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Instagram shows no captions logged out, so false returns no_transcript. One of: true,
-                false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Instagram
+                shows no captions logged out, so false returns no_transcript. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -27898,8 +27900,8 @@ class KickTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Kick clips have no captions, so false always returns no_transcript. One of: true,
-                false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Kick clips
+                have no captions, so false always returns no_transcript. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -32692,7 +32694,8 @@ class LinkedInTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -37522,7 +37525,8 @@ class RedditTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -38779,7 +38783,8 @@ class RumbleTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -41933,8 +41938,9 @@ class SpotifyTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Spotify shows no transcript logged out, so false always returns no_transcript. One of:
-                true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Spotify
+                shows no transcript logged out, so false always returns no_transcript. One of: true, false. Example:
+                true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -50724,7 +50730,8 @@ class TikTokTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -52849,8 +52856,9 @@ class TwitchTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Twitch clips have no captions and last a minute at most, so every clip is transcribed
-                unless you send false, which returns no_transcript. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Twitch clips
+                have no captions and last a minute at most, so every clip is transcribed unless you send false, which
+                returns no_transcript. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -56244,7 +56252,8 @@ class XTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -60590,7 +60599,8 @@ class YouTubeTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -66768,8 +66778,8 @@ class AsyncApplePodcastsTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Apple shows no transcript logged out, so false always returns no_transcript. One of:
-                true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Apple shows
+                no transcript logged out, so false always returns no_transcript. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -69526,8 +69536,9 @@ class AsyncFacebookAdTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Ad Library videos have no captions, so false always returns no_transcript. A video past
-                the speech-to-text length limit returns no_transcript too. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Ad Library
+                videos have no captions, so false always returns no_transcript. A video past the speech-to-text length
+                limit returns no_transcript too. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -74468,8 +74479,9 @@ class AsyncFacebookTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. A video with only auto-translated captions counts as having none. A video past the
-                speech-to-text length limit returns invalid_input. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. A video with
+                only auto-translated captions counts as having none. A video past the speech-to-text length limit
+                returns invalid_input. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -90276,8 +90288,8 @@ class AsyncInstagramTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Instagram shows no captions logged out, so false returns no_transcript. One of: true,
-                false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Instagram
+                shows no captions logged out, so false returns no_transcript. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -90897,8 +90909,8 @@ class AsyncKickTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Kick clips have no captions, so false always returns no_transcript. One of: true,
-                false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Kick clips
+                have no captions, so false always returns no_transcript. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -95691,7 +95703,8 @@ class AsyncLinkedInTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -100521,7 +100534,8 @@ class AsyncRedditTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -101778,7 +101792,8 @@ class AsyncRumbleTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -104932,8 +104947,9 @@ class AsyncSpotifyTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Spotify shows no transcript logged out, so false always returns no_transcript. One of:
-                true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Spotify
+                shows no transcript logged out, so false always returns no_transcript. One of: true, false. Example:
+                true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -113723,7 +113739,8 @@ class AsyncTikTokTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -115848,8 +115865,9 @@ class AsyncTwitchTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. Twitch clips have no captions and last a minute at most, so every clip is transcribed
-                unless you send false, which returns no_transcript. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. Twitch clips
+                have no captions and last a minute at most, so every clip is transcribed unless you send false, which
+                returns no_transcript. One of: true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -119243,7 +119261,8 @@ class AsyncXTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -123589,7 +123608,8 @@ class AsyncYouTubeTranscript:
             transcribe_audio: Speech-to-text for media without captions, at the speech-to-text price. Omitted: media
                 up to 3 minutes is transcribed; longer media returns no_transcript, free, with details.reason
                 transcribe_audio and the price. true: longer media too, up to the speech-to-text limit. false:
-                captions only. One of: true, false. Example: true
+                captions only, as when max_credits is below the speech-to-text price and this is omitted. One of:
+                true, false. Example: true
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
