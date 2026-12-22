@@ -1567,10 +1567,16 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "buy_credits",
         "title": "Buy credits",
-        "description": "Get a link to buy credits. Returns a link a person opens to buy credits for this account, without signing in: a page of every pack and plan it can buy, with the one you name selected. options gives each one's price and best_for. They pay on Stripe's checkout, and the credits are added when they do. Any key may make one: it spends nothing. Use it when your user wants more credits or a call answered insufficient_credits. Estimate the credits their task needs and pass the pack or plan that costs them least for it (options[].best_for; unsure: the recommended pack). Give them the url and say what the task needs, what you recommend and why.",
+        "description": "Get a link to buy credits. Returns a link a person opens to buy credits for this account, without signing in: a page of every pack and plan it can buy, with the one you name selected. options gives each one's price and best_for. They pay on Stripe's checkout, and the credits are added when they do. Any key may make one: it spends nothing. Use it when your user wants more credits or a call answered insufficient_credits. Estimate what their task still needs and pass it as credits: the page opens with the pack that covers it. For work that repeats every month pass the plan that fits (options[].best_for). Give them the url and say what the task needs, what you recommend and why.",
         "input_schema": {
             "type": "object",
             "properties": {
+                "credits": {
+                    "description": "How many credits the task still needs. The page opens with the cheapest pack that covers it, less what the account has. Not with pack or plan.",
+                    "maximum": 1000000000,
+                    "minimum": 1,
+                    "type": "integer",
+                },
                 "pack": {
                     "description": "A credit pack's ID (catalog packs) to select on the page.",
                     "maxLength": 20,
@@ -1591,10 +1597,10 @@ TOOL_DATA: List[Dict[str, Any]] = [
             "required": [],
             "additionalProperties": False,
         },
-        "read_only": False,
+        "read_only": True,
         "destructive": False,
         "idempotent": True,
-        "open_world": True,
+        "open_world": False,
     },
     {
         "name": "send_feedback",

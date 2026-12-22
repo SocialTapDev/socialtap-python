@@ -61337,6 +61337,7 @@ class BillingPurchaseLinkResource:
         *,
         pack: Union[Optional[str], NotGiven] = NOT_GIVEN,
         plan: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        credits: Union[Optional[int], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -61357,11 +61358,13 @@ class BillingPurchaseLinkResource:
                 page.
             plan: Optional (left out by default; None sends null). A monthly plan's ID (catalog plans) to select on
                 the page, for work that repeats every month. Not with pack.
+            credits: Optional (left out by default; None sends null). How many credits the task still needs. The page
+                opens with the cheapest pack that covers it, less what the account has. Not with pack or plan.
             idempotency_key: The Idempotency-Key (default: a new UUID, reused by this call's retries).
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return self._core._call("POST", "/v1/billing/purchase_link", {}, omit_not_given({"pack": pack, "plan": plan}), PurchaseLink.from_dict, timeout, max_retries, True, idempotency_key)
+        return self._core._call("POST", "/v1/billing/purchase_link", {}, omit_not_given({"pack": pack, "plan": plan, "credits": credits}), PurchaseLink.from_dict, timeout, max_retries, True, idempotency_key)
 
 
 class BillingAutoTopupResource:
@@ -124321,6 +124324,7 @@ class AsyncBillingPurchaseLinkResource:
         *,
         pack: Union[Optional[str], NotGiven] = NOT_GIVEN,
         plan: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        credits: Union[Optional[int], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
@@ -124341,11 +124345,13 @@ class AsyncBillingPurchaseLinkResource:
                 page.
             plan: Optional (left out by default; None sends null). A monthly plan's ID (catalog plans) to select on
                 the page, for work that repeats every month. Not with pack.
+            credits: Optional (left out by default; None sends null). How many credits the task still needs. The page
+                opens with the cheapest pack that covers it, less what the account has. Not with pack or plan.
             idempotency_key: The Idempotency-Key (default: a new UUID, reused by this call's retries).
             timeout: Seconds per attempt (overrides the client's).
             max_retries: Automatic retries (overrides the client's).
         """
-        return await self._core._call("POST", "/v1/billing/purchase_link", {}, omit_not_given({"pack": pack, "plan": plan}), PurchaseLink.from_dict, timeout, max_retries, True, idempotency_key)
+        return await self._core._call("POST", "/v1/billing/purchase_link", {}, omit_not_given({"pack": pack, "plan": plan, "credits": credits}), PurchaseLink.from_dict, timeout, max_retries, True, idempotency_key)
 
 
 class AsyncBillingAutoTopupResource:
