@@ -10102,7 +10102,7 @@ class FacebookSearchEvents:
 
 
 class FacebookSearchGroups:
-    """``facebook.search_groups``: Groups by topic, place or name."""
+    """``facebook.search_groups``: Groups by keyword, place or name."""
 
     def __init__(self, core: SyncCore) -> None:
         self._core = core
@@ -10171,7 +10171,7 @@ class FacebookSearchGroups:
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
     ) -> Union[ListResult[WebResult], ListResult[Dict[str, Any]]]:
-        """Groups by topic, place or name.
+        """Groups by keyword, place or name.
 
         Returns the Facebook groups a web search finds for a topic, place or name, with each group's link, vanity
         name, title and description. Its privacy comes when the index shows it. With fill=true, each result adds the
@@ -11563,7 +11563,7 @@ class Facebook:
     search_events: FacebookSearchEvents
     """Events by keyword, anywhere or in one city."""
     search_groups: FacebookSearchGroups
-    """Groups by topic, place or name."""
+    """Groups by keyword, place or name."""
     search_listings: FacebookSearchListings
     """Listings by keyword and location, with prices."""
     search_places: FacebookSearchPlaces
@@ -73110,7 +73110,7 @@ class AsyncFacebookSearchEvents:
 
 
 class AsyncFacebookSearchGroups:
-    """``facebook.search_groups``: Groups by topic, place or name."""
+    """``facebook.search_groups``: Groups by keyword, place or name."""
 
     def __init__(self, core: AsyncCore) -> None:
         self._core = core
@@ -73179,7 +73179,7 @@ class AsyncFacebookSearchGroups:
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
     ) -> Union[ListResult[WebResult], ListResult[Dict[str, Any]]]:
-        """Groups by topic, place or name.
+        """Groups by keyword, place or name.
 
         Returns the Facebook groups a web search finds for a topic, place or name, with each group's link, vanity
         name, title and description. Its privacy comes when the index shows it. With fill=true, each result adds the
@@ -74571,7 +74571,7 @@ class AsyncFacebook:
     search_events: AsyncFacebookSearchEvents
     """Events by keyword, anywhere or in one city."""
     search_groups: AsyncFacebookSearchGroups
-    """Groups by topic, place or name."""
+    """Groups by keyword, place or name."""
     search_listings: AsyncFacebookSearchListings
     """Listings by keyword and location, with prices."""
     search_places: AsyncFacebookSearchPlaces
