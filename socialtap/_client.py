@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any, Mapping, Optional
 
 from ._core import AsyncCore, SyncCore
-from ._resources import AccountResource, Amazon, ApiKeysResource, AppleMusic, ApplePodcasts, AsyncAccountResource, AsyncAmazon, AsyncApiKeysResource, AsyncAppleMusic, AsyncApplePodcasts, AsyncBillingResource, AsyncBluesky, AsyncCosmos, AsyncCreditTransactionsResource, AsyncEventsResource, AsyncFacebook, AsyncFandom, AsyncGitHub, AsyncGoogle, AsyncGoogleMaps, AsyncHackerNews, AsyncInstagram, AsyncJobsResource, AsyncKick, AsyncKomi, AsyncKwai, AsyncLinkedIn, AsyncLinkme, AsyncLinktree, AsyncLnkBio, AsyncMonitorRunsResource, AsyncMonitorsResource, AsyncNotificationPreferencesResource, AsyncPillar, AsyncPinterest, AsyncReddit, AsyncRequestsResource, AsyncRumble, AsyncSnapchat, AsyncSoundCloud, AsyncSpotify, AsyncTelegram, AsyncThreads, AsyncTikTok, AsyncTikTokShop, AsyncTruthSocial, AsyncTwitch, AsyncUsageResource, AsyncWebhookEndpointsResource, AsyncX, AsyncYelp, AsyncYouTube, BillingResource, Bluesky, Cosmos, CreditTransactionsResource, EventsResource, Facebook, Fandom, GitHub, Google, GoogleMaps, HackerNews, Instagram, JobsResource, Kick, Komi, Kwai, LinkedIn, Linkme, Linktree, LnkBio, MonitorRunsResource, MonitorsResource, NotificationPreferencesResource, Pillar, Pinterest, Reddit, RequestsResource, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, TikTokShop, TruthSocial, Twitch, UsageResource, WebhookEndpointsResource, X, Yelp, YouTube
+from ._resources import AccountResource, Amazon, ApiKeysResource, AppleMusic, ApplePodcasts, AsyncAccountResource, AsyncAmazon, AsyncApiKeysResource, AsyncAppleMusic, AsyncApplePodcasts, AsyncBillingResource, AsyncBluesky, AsyncCosmos, AsyncCreditTransactionsResource, AsyncDiscord, AsyncEventsResource, AsyncFacebook, AsyncFandom, AsyncGitHub, AsyncGoogle, AsyncGoogleMaps, AsyncHackerNews, AsyncInstagram, AsyncJobsResource, AsyncKick, AsyncKomi, AsyncKwai, AsyncLinkedIn, AsyncLinkme, AsyncLinktree, AsyncLnkBio, AsyncMonitorRunsResource, AsyncMonitorsResource, AsyncNotificationPreferencesResource, AsyncPillar, AsyncPinterest, AsyncReddit, AsyncRequestsResource, AsyncRoblox, AsyncRumble, AsyncSnapchat, AsyncSoundCloud, AsyncSpotify, AsyncTelegram, AsyncThreads, AsyncTikTok, AsyncTikTokShop, AsyncTruthSocial, AsyncTwitch, AsyncUsageResource, AsyncWebhookEndpointsResource, AsyncX, AsyncYelp, AsyncYouTube, BillingResource, Bluesky, Cosmos, CreditTransactionsResource, Discord, EventsResource, Facebook, Fandom, GitHub, Google, GoogleMaps, HackerNews, Instagram, JobsResource, Kick, Komi, Kwai, LinkedIn, Linkme, Linktree, LnkBio, MonitorRunsResource, MonitorsResource, NotificationPreferencesResource, Pillar, Pinterest, Reddit, RequestsResource, Roblox, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, TikTokShop, TruthSocial, Twitch, UsageResource, WebhookEndpointsResource, X, Yelp, YouTube
 from ._webhooks import Webhooks
 
 
@@ -33,8 +33,9 @@ class SocialTap(SyncCore):
     GitHub; repositories on GitHub; reviews on Amazon, Google Maps and TikTok Shop; sounds on Instagram and
     TikTok; suggestions on Google, Instagram, TikTok and YouTube; topics on Instagram and Pinterest; transcripts
     on Apple Podcasts, Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, Spotify, TikTok, Twitch, X and
-    YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web results on
-    Facebook, Instagram, LinkedIn, Linktree, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
+    YouTube; trends on Instagram and Pinterest; usernames on Discord, Instagram, Roblox, TikTok and X; web pages
+    on Pinterest; web results on Facebook, Instagram, LinkedIn, Linktree, Telegram, TikTok, X and Yelp; wiki pages
+    on Fandom.
 
     Args:
         api_key: API key (default: the SOCIALTAP_API_KEY environment variable).
@@ -55,6 +56,8 @@ class SocialTap(SyncCore):
     """Bluesky endpoints."""
     cosmos: Cosmos
     """Cosmos endpoints."""
+    discord: Discord
+    """Discord endpoints."""
     facebook: Facebook
     """Facebook endpoints."""
     fandom: Fandom
@@ -89,6 +92,8 @@ class SocialTap(SyncCore):
     """Pinterest endpoints."""
     reddit: Reddit
     """Reddit endpoints."""
+    roblox: Roblox
+    """Roblox endpoints."""
     rumble: Rumble
     """Rumble endpoints."""
     snapchat: Snapchat
@@ -160,6 +165,7 @@ class SocialTap(SyncCore):
         self.applepodcasts = ApplePodcasts(self)
         self.bluesky = Bluesky(self)
         self.cosmos = Cosmos(self)
+        self.discord = Discord(self)
         self.facebook = Facebook(self)
         self.fandom = Fandom(self)
         self.github = GitHub(self)
@@ -177,6 +183,7 @@ class SocialTap(SyncCore):
         self.pillar = Pillar(self)
         self.pinterest = Pinterest(self)
         self.reddit = Reddit(self)
+        self.roblox = Roblox(self)
         self.rumble = Rumble(self)
         self.snapchat = Snapchat(self)
         self.soundcloud = SoundCloud(self)
@@ -229,8 +236,9 @@ class AsyncSocialTap(AsyncCore):
     GitHub; repositories on GitHub; reviews on Amazon, Google Maps and TikTok Shop; sounds on Instagram and
     TikTok; suggestions on Google, Instagram, TikTok and YouTube; topics on Instagram and Pinterest; transcripts
     on Apple Podcasts, Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, Spotify, TikTok, Twitch, X and
-    YouTube; trends on Instagram and Pinterest; usernames on Instagram; web pages on Pinterest; web results on
-    Facebook, Instagram, LinkedIn, Linktree, Telegram, TikTok, X and Yelp; wiki pages on Fandom.
+    YouTube; trends on Instagram and Pinterest; usernames on Discord, Instagram, Roblox, TikTok and X; web pages
+    on Pinterest; web results on Facebook, Instagram, LinkedIn, Linktree, Telegram, TikTok, X and Yelp; wiki pages
+    on Fandom.
 
     Args:
         api_key: API key (default: the SOCIALTAP_API_KEY environment variable).
@@ -251,6 +259,8 @@ class AsyncSocialTap(AsyncCore):
     """Bluesky endpoints."""
     cosmos: AsyncCosmos
     """Cosmos endpoints."""
+    discord: AsyncDiscord
+    """Discord endpoints."""
     facebook: AsyncFacebook
     """Facebook endpoints."""
     fandom: AsyncFandom
@@ -285,6 +295,8 @@ class AsyncSocialTap(AsyncCore):
     """Pinterest endpoints."""
     reddit: AsyncReddit
     """Reddit endpoints."""
+    roblox: AsyncRoblox
+    """Roblox endpoints."""
     rumble: AsyncRumble
     """Rumble endpoints."""
     snapchat: AsyncSnapchat
@@ -356,6 +368,7 @@ class AsyncSocialTap(AsyncCore):
         self.applepodcasts = AsyncApplePodcasts(self)
         self.bluesky = AsyncBluesky(self)
         self.cosmos = AsyncCosmos(self)
+        self.discord = AsyncDiscord(self)
         self.facebook = AsyncFacebook(self)
         self.fandom = AsyncFandom(self)
         self.github = AsyncGitHub(self)
@@ -373,6 +386,7 @@ class AsyncSocialTap(AsyncCore):
         self.pillar = AsyncPillar(self)
         self.pinterest = AsyncPinterest(self)
         self.reddit = AsyncReddit(self)
+        self.roblox = AsyncRoblox(self)
         self.rumble = AsyncRumble(self)
         self.snapchat = AsyncSnapchat(self)
         self.soundcloud = AsyncSoundCloud(self)

@@ -35,6 +35,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "applepodcasts",
                         "bluesky",
                         "cosmos",
+                        "discord",
                         "facebook",
                         "fandom",
                         "github",
@@ -52,6 +53,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "pillar",
                         "pinterest",
                         "reddit",
+                        "roblox",
                         "rumble",
                         "snapchat",
                         "soundcloud",
@@ -6250,6 +6252,68 @@ TOOL_DATA: List[Dict[str, Any]] = [
         "open_world": True,
     },
     {
+        "name": "get_username",
+        "title": "Username by handle",
+        "description": "Whether a username is free to register on a platform, why not if it's taken, and the free alternatives its sign-up form suggests. Pass handle: a profile link, @handle, username or ID. Price per successful call: 1 credit.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Needed only with a bare username or ID.",
+                    "enum": [
+                        "discord",
+                        "instagram",
+                        "roblox",
+                        "tiktok",
+                        "x",
+                    ],
+                    "type": "string",
+                },
+                "handle": {
+                    "description": "A profile link, @handle, username or ID.",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise leaves out url and platform_specific: to get one, pass full (same price) or fields in the first call.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a stored copy up to this many seconds old.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most credits this call may charge: one that would cost more stops first, free.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "A previous result's next_cursor.",
+                    "type": "string",
+                },
+                "params": {
+                    "additionalProperties": True,
+                    "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+                    "type": "object",
+                },
+            },
+            "required": [
+                "handle",
+            ],
+            "additionalProperties": True,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
+    },
+    {
         "name": "get_community",
         "title": "Community by link",
         "description": "Public communities people join and post in (subreddits, Facebook groups), with their description, rules, privacy and member count. Pass url: its link or ID. Price per successful call: 1 credit.",
@@ -7475,64 +7539,6 @@ TOOL_DATA: List[Dict[str, Any]] = [
             },
             "required": [
                 "url",
-            ],
-            "additionalProperties": True,
-        },
-        "read_only": True,
-        "destructive": False,
-        "idempotent": False,
-        "open_world": True,
-    },
-    {
-        "name": "get_username",
-        "title": "Username by handle",
-        "description": "Whether a username is free to register on a platform, why not if it's taken, and the free alternatives its sign-up form suggests. Pass handle: a profile link, @handle, username or ID. Price per successful call: 1 credit.",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "platform": {
-                    "description": "Needed only with a bare username or ID.",
-                    "enum": [
-                        "instagram",
-                    ],
-                    "type": "string",
-                },
-                "handle": {
-                    "description": "The username to check, with or without the @, or a profile link (instagram.com/<username>/).",
-                    "maxLength": 2048,
-                    "type": "string",
-                },
-                "detail": {
-                    "default": "concise",
-                    "description": "concise leaves out url and platform_specific: to get one, pass full (same price) or fields in the first call.",
-                    "enum": [
-                        "concise",
-                        "full",
-                    ],
-                    "type": "string",
-                },
-                "max_age": {
-                    "description": "Accept a stored copy up to this many seconds old.",
-                    "minimum": 0,
-                    "type": "integer",
-                },
-                "max_credits": {
-                    "description": "The most credits this call may charge: one that would cost more stops first, free.",
-                    "minimum": 1,
-                    "type": "integer",
-                },
-                "cursor": {
-                    "description": "A previous result's next_cursor.",
-                    "type": "string",
-                },
-                "params": {
-                    "additionalProperties": True,
-                    "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
-                    "type": "object",
-                },
-            },
-            "required": [
-                "handle",
             ],
             "additionalProperties": True,
         },

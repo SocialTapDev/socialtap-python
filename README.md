@@ -7,7 +7,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.727.67). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-python). Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.732.67). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-python). Source: https://github.com/SocialTapDev/socialtap-python.
 
 Every account starts with 100 free credits: [create an account](https://socialtap.dev/signup/?ref=gh-socialtap-python).
 
@@ -151,6 +151,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `cosmos.profile` | `client.cosmos.profile.get()` | 1 credit |
 | `cosmos.search_collections` | `client.cosmos.search_collections.list()` | 1 credit |
 | `cosmos.search_posts` | `client.cosmos.search_posts.list()` | 1 credit |
+| `discord.username` | `client.discord.username.get()` | 1 credit |
 | `facebook.ad` | `client.facebook.ad.get()` | 1 credit |
 | `facebook.ad_transcript` | `client.facebook.ad_transcript.get()` | 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
 | `facebook.ads` | `client.facebook.ads.list()` | 1 credit |
@@ -323,6 +324,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `reddit.subreddit` | `client.reddit.subreddit.get()` | 1 credit |
 | `reddit.subreddit_posts` | `client.reddit.subreddit_posts.list()` | 1 credit |
 | `reddit.transcript` | `client.reddit.transcript.get()` | 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
+| `roblox.username` | `client.roblox.username.get()` | 1 credit |
 | `rumble.comments` | `client.rumble.comments.list()` | 1 credit |
 | `rumble.engagement` | `client.rumble.engagement.get()` | 1 credit |
 | `rumble.post` | `client.rumble.post.get()` | 1 credit |
@@ -401,6 +403,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `tiktok.transcript` | `client.tiktok.transcript.get()` | 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
 | `tiktok.trending_hashtags` | `client.tiktok.trending_hashtags.list()` | 1 credit |
 | `tiktok.trending_posts` | `client.tiktok.trending_posts.list()` | 1 credit |
+| `tiktok.username` | `client.tiktok.username.get()` | 1 credit |
 | `tiktokshop.product` | `client.tiktokshop.product.get()` | 1 credit |
 | `tiktokshop.products` | `client.tiktokshop.products.list()` | 1 credit |
 | `tiktokshop.reviews` | `client.tiktokshop.reviews.list()` | 1 credit |
@@ -432,6 +435,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `x.search_profiles` | `client.x.search_profiles.list()` | 1 credit + 1 per result filled in (with fill=true) |
 | `x.space` | `client.x.space.get()` | 1 credit |
 | `x.transcript` | `client.x.transcript.get()` | 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
+| `x.username` | `client.x.username.get()` | 1 credit |
 | `yelp.search_businesses` | `client.yelp.search_businesses.list()` | 1 credit |
 | `youtube.channel_posts` | `client.youtube.channel_posts.list()` | 1 credit |
 | `youtube.comments` | `client.youtube.comments.list()` | 1 credit |
@@ -719,6 +723,7 @@ print(r.is_error, r.output)
 | `list_top_ads` | Top ads |
 | `get_hashtag` | Hashtag by link |
 | `list_trending_hashtags` | Trending hashtags |
+| `get_username` | Username by handle |
 | `get_community` | Community by link |
 | `get_product` | Product by link |
 | `get_album` | Album by link |
@@ -739,7 +744,6 @@ print(r.is_error, r.output)
 | `get_relationship` | Relationship by handle |
 | `get_repository` | Repository by link |
 | `get_space` | Space by link |
-| `get_username` | Username by handle |
 | `get_web_page` | Web page by link |
 | `get_wiki_page` | Wiki page by link |
 | `list_playlists` | Playlists of a profile |
