@@ -6264,6 +6264,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "discord",
                         "instagram",
                         "roblox",
+                        "telegram",
                         "tiktok",
                         "x",
                     ],

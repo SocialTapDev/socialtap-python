@@ -7,7 +7,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.732.67). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-python). Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.733.67). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-python). Source: https://github.com/SocialTapDev/socialtap-python.
 
 Every account starts with 100 free credits: [create an account](https://socialtap.dev/signup/?ref=gh-socialtap-python).
 
@@ -358,6 +358,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `telegram.contact` | `client.telegram.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `telegram.post` | `client.telegram.post.get()` | 1 credit |
 | `telegram.search_channels` | `client.telegram.search_channels.list()` | 1 credit + 1 per result filled in (with fill=true) |
+| `telegram.username` | `client.telegram.username.get()` | 1 credit |
 | `threads.comments` | `client.threads.comments.list()` | 1 credit |
 | `threads.contact` | `client.threads.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `threads.post` | `client.threads.post.get()` | 1 credit |
