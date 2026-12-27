@@ -22,7 +22,8 @@ class SocialTapToolkit:
     """The default tools (``DEFAULT_TOOLS``; ``tools=[...]`` for others, ``tools="all"`` for every one) as LangChain
     ``StructuredTool`` objects with sync and async execution. The defaults' ``call_endpoint`` reaches every endpoint.
 
-    ``client`` / ``async_client`` carry the key and settings (default: new clients reading ``SOCIALTAP_API_KEY``).
+    ``client`` / ``async_client`` carry the key and settings (default: new clients reading ``SOCIALTAP_API_KEY``, or
+    running keyless on the free trial when unset).
     """
 
     def __init__(

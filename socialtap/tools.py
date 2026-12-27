@@ -60,9 +60,10 @@ def find_tool(name: str) -> Optional[ToolDefinition]:
 
 
 def call_tool(client: SyncCore, name: str, arguments: Optional[Mapping[str, Any]] = None, *, timeout: Optional[float] = None) -> ToolResult:
-    """Call one tool with the client's API key: ``call_tool(client, "get_transcript", {"url": url})``. Transport
-    failures (no connection, a 5xx, the per-IP limit) raise like any request and are retried for tools that may be
-    repeated; the tool's own failures are results with ``is_error``."""
+    """Call one tool with the client's API key, or without one on the keyless trial:
+    ``call_tool(client, "get_transcript", {"url": url})``. Transport failures (no connection, a 5xx, the per-IP limit)
+    raise like any request and are retried for tools that may be repeated; the tool's own failures are results with
+    ``is_error``."""
     path, body, headers, retry = _request(name, arguments, CLIENT_NAME)
     r, decoded = client.request("POST", path, body=body, retry=retry, timeout=timeout, extra_headers=headers)
     return _result(name, decoded, r.status)

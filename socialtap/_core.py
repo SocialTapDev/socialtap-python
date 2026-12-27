@@ -41,7 +41,7 @@ from typing import (
 )
 
 from . import _parse as _p
-from ._constants import API_KEY_ENV, CLIENT_NAME, DEFAULT_BASE_URL, DEFAULT_LONG_TIMEOUT_S, DEFAULT_MAX_RETRIES, DEFAULT_TIMEOUT_S, ERROR_CODES, HEADERS, SIGNUP_URL, VERSION
+from ._constants import API_KEY_ENV, CLIENT_NAME, DEFAULT_BASE_URL, DEFAULT_LONG_TIMEOUT_S, DEFAULT_MAX_RETRIES, DEFAULT_TIMEOUT_S, ERROR_CODES, HEADERS, VERSION
 from ._exceptions import APIConnectionError, APIDecodeError, APIError, APITimeoutError, RetryAfterExceededError, SocialTapError
 from .errors import make_api_error
 from .models import EnvelopeMeta, EnvelopePage, EnvelopeRouteMeta
@@ -290,9 +290,7 @@ class _Base:
         default_headers: Optional[Mapping[str, str]],
     ) -> None:
         key = api_key if api_key is not None else os.environ.get(API_KEY_ENV)
-        if not key:
-            raise SocialTapError(f"missing API key: pass api_key or set {API_KEY_ENV}" + (f". Get one at {SIGNUP_URL}" if SIGNUP_URL else ""))
-        self.api_key = key
+        self.api_key = (key or "").strip()
         self.base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
         self.timeout = DEFAULT_TIMEOUT_S if timeout is None else timeout
         self._timeout_set = timeout is not None
@@ -334,7 +332,8 @@ class _Base:
             q["max_age"] = str(max(user if isinstance(user, int) and not isinstance(user, bool) else 0, elapsed))
         url = self.base_url + path + ("?" + urllib.parse.urlencode(q) if q else "")
         h = {"accept": "application/json", "user-agent": f"{CLIENT_NAME}/{VERSION}", **self._default_headers, **(headers or {})}
-        h[HEADERS["api_key"]] = self.api_key
+        if self.api_key:
+            h[HEADERS["api_key"]] = self.api_key
         data = None
         if body is not None:
             h["content-type"] = "application/json"
@@ -461,6 +460,8 @@ class _Base:
     @staticmethod
     def _meta(r: Response, b: Mapping[str, Any], parse_meta: Callable[[Any], M]) -> Tuple[M, int, Optional[int]]:
         raw = _p.obj(b.get("meta"))
+        if isinstance(raw.get("warnings"), list) and any(isinstance(w, dict) and "doc_url" not in w for w in raw["warnings"]):
+            raw = {**raw, "warnings": [{**w, "doc_url": ""} if isinstance(w, dict) and "doc_url" not in w else w for w in raw["warnings"]]}
         charged = _int_header(r.headers, HEADERS["credits_charged"])
         if charged is None:
             charged = raw["credits_charged"] if isinstance(raw.get("credits_charged"), int) else 0

@@ -76,9 +76,30 @@ class RuntimeTest(unittest.TestCase):
         self.addCleanup(lambda: os.environ.__setitem__(API_KEY_ENV, saved) if saved is not None else os.environ.pop(API_KEY_ENV, None))
         os.environ[API_KEY_ENV] = "st_from_env"
         self.assertEqual(SyncCore(base_url=self.mock.url).api_key, "st_from_env")
+        os.environ[API_KEY_ENV] = "   "
+        self.assertEqual(SyncCore(base_url=self.mock.url).api_key, "")
         del os.environ[API_KEY_ENV]
-        with self.assertRaisesRegex(SocialTapError, API_KEY_ENV):
-            SyncCore()
+
+        keyless = SyncCore(base_url=self.mock.url, max_retries=0)
+        self.assertEqual(keyless.api_key, "")
+        self.mock.reply(Reply(200, {"data": {"ok": True}, "meta": {**META, "warnings": [{"code": "keyless_trial", "message": "24 left"}]}}))
+        kres = self.get(keyless)
+        self.assertEqual(kres.data, {"ok": True})
+        self.assertNotIn(HEADERS["api_key"], self.mock.requests[1].headers)
+
+        async_keyless = AsyncCore(base_url=self.mock.url, max_retries=0)
+        self.assertEqual(async_keyless.api_key, "")
+        self.mock.reply(ok({"async": True}))
+        ares = asyncio.run(async_keyless._get("/v1/test/item", {}, ident, None, None))
+        self.assertEqual(ares.data, {"async": True})
+        self.assertNotIn(HEADERS["api_key"], self.mock.requests[2].headers)
+
+        self.mock.reply(error_reply("unauthorized", details={"reason": "trial_used"}))
+        with self.assertRaises(APIError) as caught:
+            self.get(keyless)
+        self.assertEqual(caught.exception.status, 401)
+        self.assertEqual(caught.exception.code, "unauthorized")
+        self.assertEqual((caught.exception.details or {}).get("reason"), "trial_used")
 
     def test_long_timeout(self) -> None:
         # An endpoint that may transcribe audio gets the long timeout, unless the call or the client sets one.

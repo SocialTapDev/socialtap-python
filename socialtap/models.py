@@ -47751,7 +47751,7 @@ class YouTubeSearchPostsParams(_YouTubeSearchPostsParamsRequired, total=False):
     """youtube.search_posts's params, as a job item sends them."""
     kind: Literal["all", "video", "short", "live"]
     """all: YouTube's result list without its shelves, such as rows of shorts (use short for those). video: YouTube's
-    Videos filter. short: shorts, with rounded view counts and no verification badge. live: streams on air now.
+    Videos filter. short: shorts, with no verification badge for single channels. live: streams on air now.
     platform_type tells results apart. One of: all, video, short, live. Default: all. Example: short
     """
     duration: Literal["short", "medium", "long"]

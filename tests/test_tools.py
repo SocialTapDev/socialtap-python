@@ -6,10 +6,11 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import json
+import os
 import unittest
 from typing import Any
 
-from socialtap import VERSION, AsyncSocialTap, SocialTap, SocialTapError
+from socialtap import API_KEY_ENV, HEADERS, VERSION, AsyncSocialTap, SocialTap, SocialTapError
 from socialtap.tools import DEFAULT_TOOLS, MCP_PATH, MCP_PROTOCOL_VERSION, TOOLS, acall_tool, call_tool, find_tool
 
 from .mock_server import MockServer, Reply
@@ -83,6 +84,18 @@ class ToolsTest(unittest.TestCase):
         client = AsyncSocialTap(api_key=API_KEY, base_url=self.mock.url)
         r = asyncio.run(acall_tool(client, TOOLS[0].name, {"q": 1}))
         self.assertEqual(r.output, {"ok": 2})
+
+    def test_keyless(self) -> None:
+        saved = os.environ.get(API_KEY_ENV)
+        self.addCleanup(lambda: os.environ.__setitem__(API_KEY_ENV, saved) if saved is not None else os.environ.pop(API_KEY_ENV, None))
+        os.environ.pop(API_KEY_ENV, None)
+        self.mock.reply(tool_reply({"ok": "sync"}), tool_reply({"ok": "async"}))
+        r1 = call_tool(SocialTap(base_url=self.mock.url), TOOLS[0].name, {"q": 1})
+        self.assertEqual(r1.output, {"ok": "sync"})
+        self.assertNotIn(HEADERS["api_key"], self.mock.requests[0].headers)
+        r2 = asyncio.run(acall_tool(AsyncSocialTap(base_url=self.mock.url), TOOLS[0].name, {"q": 2}))
+        self.assertEqual(r2.output, {"ok": "async"})
+        self.assertNotIn(HEADERS["api_key"], self.mock.requests[1].headers)
 
 
 @unittest.skipUnless(importlib.util.find_spec("langchain_core"), "langchain-core is not installed (the langchain extra)")

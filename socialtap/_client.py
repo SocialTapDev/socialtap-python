@@ -11,7 +11,8 @@ from ._webhooks import Webhooks
 
 
 class SocialTap(SyncCore):
-    """The SocialTap API client: ``SocialTap(api_key=...)`` (default: the SOCIALTAP_API_KEY environment variable).
+    """The SocialTap API client: ``SocialTap(api_key=...)`` (default: the SOCIALTAP_API_KEY environment variable;
+    omit to use the keyless trial).
 
     SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a
     search and get live data back in one schema. Failed requests are free. Available now: activity on Fandom and
@@ -38,7 +39,7 @@ class SocialTap(SyncCore):
     wiki pages on Fandom.
 
     Args:
-        api_key: API key (default: the SOCIALTAP_API_KEY environment variable).
+        api_key: API key (default: the SOCIALTAP_API_KEY environment variable; omit to use the keyless trial).
         base_url: API origin (default: the production API).
         timeout: Seconds per attempt.
         max_retries: Automatic retries of retryable failures (0 disables them).
@@ -214,7 +215,8 @@ class SocialTap(SyncCore):
 
 class AsyncSocialTap(AsyncCore):
     """The SocialTap API client: ``AsyncSocialTap(api_key=...)`` (default: the SOCIALTAP_API_KEY environment
-    variable). Methods are coroutines; the default transport runs in a worker thread.
+    variable; omit to use the keyless trial). Methods are coroutines; the default transport runs in a worker
+    thread.
 
     SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a
     search and get live data back in one schema. Failed requests are free. Available now: activity on Fandom and
@@ -241,7 +243,7 @@ class AsyncSocialTap(AsyncCore):
     wiki pages on Fandom.
 
     Args:
-        api_key: API key (default: the SOCIALTAP_API_KEY environment variable).
+        api_key: API key (default: the SOCIALTAP_API_KEY environment variable; omit to use the keyless trial).
         base_url: API origin (default: the production API).
         timeout: Seconds per attempt.
         max_retries: Automatic retries of retryable failures (0 disables them).
