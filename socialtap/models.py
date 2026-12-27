@@ -21336,6 +21336,11 @@ class APIKey:
     have left the account since. Null when no person did (an operator, or a key from before this was recorded).
     """
 
+    oauth_client: Optional[str]
+    """The OAuth client ID that created this key (a first-party integration such as st_app_zapier, a dynamic
+    registration oac_…, or a metadata document URL). Absent for keys made in the dashboard or through auth.md.
+    """
+
     @classmethod
     def from_dict(cls, data: Any) -> APIKey:
         """Read a decoded JSON object. Raises APIDecodeError when a member is missing or of the wrong type (see _parse)."""
@@ -21359,6 +21364,7 @@ class APIKey:
             previous_secret_expires_at=_p.field(d, "previous_secret_expires_at", lambda v: _p.opt(v, _p.as_str)),
             created_by_key=_p.field(d, "created_by_key", lambda v: _p.opt(v, _p.as_str)),
             created_by_user=_p.field(d, "created_by_user", lambda v: _p.opt(v, _p.as_str)),
+            oauth_client=_p.field(d, "oauth_client", lambda v: _p.opt(v, _p.as_str)),
         )
 
 
@@ -22445,6 +22451,11 @@ class APIKeyCreated:
     have left the account since. Null when no person did (an operator, or a key from before this was recorded).
     """
 
+    oauth_client: Optional[str]
+    """The OAuth client ID that created this key (a first-party integration such as st_app_zapier, a dynamic
+    registration oac_…, or a metadata document URL). Absent for keys made in the dashboard or through auth.md.
+    """
+
     secret: str
     """The key itself: send it in the x-api-key header. Shown only once: store it now."""
 
@@ -22471,6 +22482,7 @@ class APIKeyCreated:
             previous_secret_expires_at=_p.field(d, "previous_secret_expires_at", lambda v: _p.opt(v, _p.as_str)),
             created_by_key=_p.field(d, "created_by_key", lambda v: _p.opt(v, _p.as_str)),
             created_by_user=_p.field(d, "created_by_user", lambda v: _p.opt(v, _p.as_str)),
+            oauth_client=_p.field(d, "oauth_client", lambda v: _p.opt(v, _p.as_str)),
             secret=_p.field(d, "secret", _p.as_str),
         )
 
@@ -22576,6 +22588,11 @@ class APIKeyRevoked:
     have left the account since. Null when no person did (an operator, or a key from before this was recorded).
     """
 
+    oauth_client: Optional[str]
+    """The OAuth client ID that created this key (a first-party integration such as st_app_zapier, a dynamic
+    registration oac_…, or a metadata document URL). Absent for keys made in the dashboard or through auth.md.
+    """
+
     also_revoked: List[APIKeyRef]
     """The keys with the admin scope this key created, gave admin or rotated, and those keys' in turn, revoked with
     it.
@@ -22609,6 +22626,7 @@ class APIKeyRevoked:
             previous_secret_expires_at=_p.field(d, "previous_secret_expires_at", lambda v: _p.opt(v, _p.as_str)),
             created_by_key=_p.field(d, "created_by_key", lambda v: _p.opt(v, _p.as_str)),
             created_by_user=_p.field(d, "created_by_user", lambda v: _p.opt(v, _p.as_str)),
+            oauth_client=_p.field(d, "oauth_client", lambda v: _p.opt(v, _p.as_str)),
             also_revoked=_p.field(d, "also_revoked", lambda v: _p.array(v, APIKeyRef.from_dict)),
             left_standing=_p.field(d, "left_standing", lambda v: _p.array(v, APIKeyRef.from_dict)),
         )
