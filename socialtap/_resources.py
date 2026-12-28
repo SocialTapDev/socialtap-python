@@ -6736,8 +6736,7 @@ class FacebookAds:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. For a facebook.com/<digits> link, send
-                the digits. At most 2048 characters. Example:
+                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
             country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). Only ads
                 delivered in this country. Example: US
@@ -6875,8 +6874,7 @@ class FacebookAds:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. For a facebook.com/<digits> link, send
-                the digits. At most 2048 characters. Example:
+                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
             country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). Only ads
                 delivered in this country. Example: US
@@ -6988,8 +6986,7 @@ class FacebookAdvertiser:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. For a facebook.com/<digits> link, send
-                the digits. At most 2048 characters. Example:
+                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
@@ -70128,8 +70125,7 @@ class AsyncFacebookAds:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. For a facebook.com/<digits> link, send
-                the digits. At most 2048 characters. Example:
+                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
             country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). Only ads
                 delivered in this country. Example: US
@@ -70267,8 +70263,7 @@ class AsyncFacebookAds:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. For a facebook.com/<digits> link, send
-                the digits. At most 2048 characters. Example:
+                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
             country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). Only ads
                 delivered in this country. Example: US
@@ -70380,8 +70375,7 @@ class AsyncFacebookAdvertiser:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. For a facebook.com/<digits> link, send
-                the digits. At most 2048 characters. Example:
+                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.

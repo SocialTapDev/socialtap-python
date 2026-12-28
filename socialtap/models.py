@@ -5518,14 +5518,10 @@ class FacebookProfileSpecific:
     """True for a memorialized account ("Remembering …")."""
 
     talking_about_count: Optional[int]
-    """People Facebook counts as talking about the account. Only the profile's own page shows it, and most answers
-    don't read that page: null then.
-    """
+    """People Facebook counts as talking about the account. Null when the profile's page states none."""
 
     were_here_count: Optional[int]
-    """People who checked in at a place's Page; null for other accounts. Only the profile's own page shows it, and
-    most answers don't read that page: null then too.
-    """
+    """People who checked in at a place's Page; null for other accounts, or when the page states none."""
 
     email: Optional[str]
     """The public contact email the profile shows."""
@@ -26504,8 +26500,8 @@ class FacebookAdTranscriptJobRequest(_FacebookAdTranscriptJobRequestRequired, to
 class _FacebookAdsParamsRequired(TypedDict):
     handle: str
     """The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are
-    ignored), its Page's link or name, or its Page ID. For a facebook.com/<digits> link, send the digits. At most
-    2048 characters. Example: https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
+    ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+    https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
     """
 
 
@@ -26603,8 +26599,8 @@ class FacebookAdsJobRequest(_FacebookAdsJobRequestRequired, total=False):
 class _FacebookAdvertiserParamsRequired(TypedDict):
     handle: str
     """The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are
-    ignored), its Page's link or name, or its Page ID. For a facebook.com/<digits> link, send the digits. At most
-    2048 characters. Example: https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page
+    ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+    https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page
     """
 
 
