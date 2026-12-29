@@ -4394,7 +4394,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                     "type": "string",
                 },
                 "handle": {
-                    "description": "The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are ignored), its Page's link or name, or its Page ID.",
+                    "description": "The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are ignored), its Page's link (/share/<code> too)…",
                     "maxLength": 2048,
                     "type": "string",
                 },

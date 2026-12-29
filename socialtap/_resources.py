@@ -6736,7 +6736,8 @@ class FacebookAds:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+                filters are ignored), its Page's link (/share/<code> too) or name, or its Page ID. At most 2048
+                characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
             country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). Only ads
                 delivered in this country. Example: US
@@ -6874,7 +6875,8 @@ class FacebookAds:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+                filters are ignored), its Page's link (/share/<code> too) or name, or its Page ID. At most 2048
+                characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
             country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). Only ads
                 delivered in this country. Example: US
@@ -6986,7 +6988,8 @@ class FacebookAdvertiser:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+                filters are ignored), its Page's link (/share/<code> too) or name, or its Page ID. At most 2048
+                characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
@@ -7332,7 +7335,7 @@ class FacebookContact:
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link
                 (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
-                /pages/category/…, fb.me/<name>). At most 2048 characters. Example: mantraindianfolsom
+                /pages/category/…, fb.me/<name>, /share/<code>). At most 2048 characters. Example: mantraindianfolsom
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -7402,7 +7405,7 @@ class FacebookEngagement:
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link
                 (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
-                /pages/category/…, fb.me/<name>). At most 2048 characters. Example: NASA
+                /pages/category/…, fb.me/<name>, /share/<code>). At most 2048 characters. Example: NASA
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -7562,9 +7565,9 @@ class FacebookEvents:
 
         Args:
             handle: A Page's or person's vanity name (jannuslive, any case), numeric profile ID or link
-                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). Send the
-                name to get the profile's name, picture and badge in hosts. At most 2048 characters. Example:
-                jannuslive
+                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
+                /share/<code>). Send the name to get the profile's name, picture and badge in hosts. At most 2048
+                characters. Example: jannuslive
             time: upcoming: soonest first, events under way included. past: latest first. A link to the profile's
                 past_hosted_events tab doesn't set past. One of: upcoming, past. Default: upcoming.
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
@@ -7660,9 +7663,9 @@ class FacebookEvents:
 
         Args:
             handle: A Page's or person's vanity name (jannuslive, any case), numeric profile ID or link
-                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). Send the
-                name to get the profile's name, picture and badge in hosts. At most 2048 characters. Example:
-                jannuslive
+                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
+                /share/<code>). Send the name to get the profile's name, picture and badge in hosts. At most 2048
+                characters. Example: jannuslive
             time: upcoming: soonest first, events under way included. past: latest first. A link to the profile's
                 past_hosted_events tab doesn't set past. One of: upcoming, past. Default: upcoming.
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
@@ -8164,8 +8167,8 @@ class FacebookPhotos:
 
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name>
-                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters.
-                Example: NASA
+                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048
+                characters. Example: NASA
             tab: uploaded: the profile's own photos (Facebook's <name>'s Photos). tagged: photos others tagged it in
                 (Photos of <name>), an empty list for a Page, which has none. A link to the photos_of tab doesn't set
                 tagged. One of: uploaded, tagged. Default: uploaded.
@@ -8294,8 +8297,8 @@ class FacebookPhotos:
 
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name>
-                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters.
-                Example: NASA
+                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048
+                characters. Example: NASA
             tab: uploaded: the profile's own photos (Facebook's <name>'s Photos). tagged: photos others tagged it in
                 (Photos of <name>), an empty list for a Page, which has none. A link to the photos_of tab doesn't set
                 tagged. One of: uploaded, tagged. Default: uploaded.
@@ -8732,8 +8735,8 @@ class FacebookPosts:
 
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name>
-                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters.
-                Example: NASA
+                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048
+                characters. Example: NASA
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Facebook applies since and until to the timeline itself. Example: 2026-10-01
@@ -8855,8 +8858,8 @@ class FacebookPosts:
 
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name>
-                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters.
-                Example: NASA
+                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048
+                characters. Example: NASA
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Facebook applies since and until to the timeline itself. Example: 2026-10-01
@@ -8962,7 +8965,7 @@ class FacebookProfile:
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link
                 (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
-                /pages/category/…, fb.me/<name>). At most 2048 characters. Example: NASA
+                /pages/category/…, fb.me/<name>, /share/<code>). At most 2048 characters. Example: NASA
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -9073,8 +9076,8 @@ class FacebookReels:
 
         Args:
             handle: A Page's or person's vanity name (natgeo, any case), numeric profile ID or link
-                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most
-                2048 characters. Example: natgeo
+                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
+                /share/<code>). At most 2048 characters. Example: natgeo
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Example: 2026-10-01
@@ -9197,8 +9200,8 @@ class FacebookReels:
 
         Args:
             handle: A Page's or person's vanity name (natgeo, any case), numeric profile ID or link
-                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most
-                2048 characters. Example: natgeo
+                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
+                /share/<code>). At most 2048 characters. Example: natgeo
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Example: 2026-10-01
@@ -70125,7 +70128,8 @@ class AsyncFacebookAds:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+                filters are ignored), its Page's link (/share/<code> too) or name, or its Page ID. At most 2048
+                characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
             country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). Only ads
                 delivered in this country. Example: US
@@ -70263,7 +70267,8 @@ class AsyncFacebookAds:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+                filters are ignored), its Page's link (/share/<code> too) or name, or its Page ID. At most 2048
+                characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
             country: Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). Only ads
                 delivered in this country. Example: US
@@ -70375,7 +70380,8 @@ class AsyncFacebookAdvertiser:
 
         Args:
             handle: The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose
-                filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+                filters are ignored), its Page's link (/share/<code> too) or name, or its Page ID. At most 2048
+                characters. Example:
                 https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
@@ -70721,7 +70727,7 @@ class AsyncFacebookContact:
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link
                 (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
-                /pages/category/…, fb.me/<name>). At most 2048 characters. Example: mantraindianfolsom
+                /pages/category/…, fb.me/<name>, /share/<code>). At most 2048 characters. Example: mantraindianfolsom
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -70791,7 +70797,7 @@ class AsyncFacebookEngagement:
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link
                 (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
-                /pages/category/…, fb.me/<name>). At most 2048 characters. Example: NASA
+                /pages/category/…, fb.me/<name>, /share/<code>). At most 2048 characters. Example: NASA
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -70951,9 +70957,9 @@ class AsyncFacebookEvents:
 
         Args:
             handle: A Page's or person's vanity name (jannuslive, any case), numeric profile ID or link
-                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). Send the
-                name to get the profile's name, picture and badge in hosts. At most 2048 characters. Example:
-                jannuslive
+                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
+                /share/<code>). Send the name to get the profile's name, picture and badge in hosts. At most 2048
+                characters. Example: jannuslive
             time: upcoming: soonest first, events under way included. past: latest first. A link to the profile's
                 past_hosted_events tab doesn't set past. One of: upcoming, past. Default: upcoming.
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
@@ -71049,9 +71055,9 @@ class AsyncFacebookEvents:
 
         Args:
             handle: A Page's or person's vanity name (jannuslive, any case), numeric profile ID or link
-                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). Send the
-                name to get the profile's name, picture and badge in hosts. At most 2048 characters. Example:
-                jannuslive
+                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
+                /share/<code>). Send the name to get the profile's name, picture and badge in hosts. At most 2048
+                characters. Example: jannuslive
             time: upcoming: soonest first, events under way included. past: latest first. A link to the profile's
                 past_hosted_events tab doesn't set past. One of: upcoming, past. Default: upcoming.
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
@@ -71553,8 +71559,8 @@ class AsyncFacebookPhotos:
 
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name>
-                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters.
-                Example: NASA
+                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048
+                characters. Example: NASA
             tab: uploaded: the profile's own photos (Facebook's <name>'s Photos). tagged: photos others tagged it in
                 (Photos of <name>), an empty list for a Page, which has none. A link to the photos_of tab doesn't set
                 tagged. One of: uploaded, tagged. Default: uploaded.
@@ -71683,8 +71689,8 @@ class AsyncFacebookPhotos:
 
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name>
-                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters.
-                Example: NASA
+                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048
+                characters. Example: NASA
             tab: uploaded: the profile's own photos (Facebook's <name>'s Photos). tagged: photos others tagged it in
                 (Photos of <name>), an empty list for a Page, which has none. A link to the photos_of tab doesn't set
                 tagged. One of: uploaded, tagged. Default: uploaded.
@@ -72121,8 +72127,8 @@ class AsyncFacebookPosts:
 
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name>
-                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters.
-                Example: NASA
+                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048
+                characters. Example: NASA
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Facebook applies since and until to the timeline itself. Example: 2026-10-01
@@ -72244,8 +72250,8 @@ class AsyncFacebookPosts:
 
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name>
-                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters.
-                Example: NASA
+                with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048
+                characters. Example: NASA
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Facebook applies since and until to the timeline itself. Example: 2026-10-01
@@ -72351,7 +72357,7 @@ class AsyncFacebookProfile:
         Args:
             handle: A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link
                 (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
-                /pages/category/…, fb.me/<name>). At most 2048 characters. Example: NASA
+                /pages/category/…, fb.me/<name>, /share/<code>). At most 2048 characters. Example: NASA
             max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
                 live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
             max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
@@ -72462,8 +72468,8 @@ class AsyncFacebookReels:
 
         Args:
             handle: A Page's or person's vanity name (natgeo, any case), numeric profile ID or link
-                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most
-                2048 characters. Example: natgeo
+                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
+                /share/<code>). At most 2048 characters. Example: natgeo
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Example: 2026-10-01
@@ -72586,8 +72592,8 @@ class AsyncFacebookReels:
 
         Args:
             handle: A Page's or person's vanity name (natgeo, any case), numeric profile ID or link
-                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most
-                2048 characters. Example: natgeo
+                (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>,
+                /share/<code>). At most 2048 characters. Example: natgeo
             since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
                 UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
                 order filters each page. Example: 2026-10-01
