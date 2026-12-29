@@ -21410,6 +21410,11 @@ class Account:
     keep_response_bodies: bool
     """Whether each request's answer body is kept, for 7 days (GET /v1/requests/{id}/response); off by default."""
 
+    billing_mode: str
+    """How payments for this account are processed: direct (supports auto top-up and saved cards) or managed (tax and
+    invoicing handled at checkout). Known values: direct, managed.
+    """
+
     api_key: Optional[APIKey]
     """The key that made this request; null for a dashboard session."""
 
@@ -21418,9 +21423,10 @@ class Account:
     throwaway mail service. domain_daily_limit, network_daily_limit: too many new accounts today from its email
     domain, or from its network. mailbox_used: this mailbox already had them. repeat_person: an earlier free
     account on the same browser, network or script had them (what was left of them is taken back when found
-    later); saving a card, with no charge, adds them. A daily limit is tried again at the next session, on a later
-    day; the others stand. Everything else works as on any account, buying credits included. New values may be
-    added. Known values: disposable_address, domain_daily_limit, network_daily_limit, mailbox_used, repeat_person.
+    later); for direct-billing accounts, saving a card with no charge adds them. A daily limit is tried again at
+    the next session, on a later day; the others stand. Everything else works as on any account, buying credits
+    included. New values may be added. Known values: disposable_address, domain_daily_limit, network_daily_limit,
+    mailbox_used, repeat_person.
     """
 
     created_at: str
@@ -21442,6 +21448,7 @@ class Account:
             max_rps=_p.field(d, "max_rps", _p.as_int),
             monitor_min_interval_s=_p.field(d, "monitor_min_interval_s", _p.as_int),
             keep_response_bodies=_p.field(d, "keep_response_bodies", _p.as_bool),
+            billing_mode=_p.field(d, "billing_mode", _p.as_str),
             api_key=_p.field(d, "api_key", lambda v: _p.opt(v, APIKey.from_dict)),
             free_credits_skipped=_p.field(d, "free_credits_skipped", lambda v: _p.opt(v, _p.as_str)),
             created_at=_p.field(d, "created_at", _p.as_str),
