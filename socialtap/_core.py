@@ -9,18 +9,22 @@ Zero dependencies: the default transport is urllib. AsyncSocialTap runs the same
 from __future__ import annotations
 
 import asyncio
+import base64
 import email.utils
 import http.client
 import json
 import math
 import os
 import random
+import select
 import socket
+import ssl
+import threading
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import weakref
 from dataclasses import dataclass, field
 from typing import (
     Any,
@@ -49,6 +53,8 @@ from .models import EnvelopeMeta, EnvelopePage, EnvelopeRouteMeta
 T = TypeVar("T")
 M = TypeVar("M")
 X = TypeVar("X")
+_S = TypeVar("_S", bound="SyncCore")
+_A = TypeVar("_A", bound="AsyncCore")
 QueryValue = Union[str, int, float, bool, None, Sequence[Any], Mapping[str, Any]]
 """A query param's value. A list (analysis, labels, where, …) is sent comma-separated, or as a JSON array when an entry
 is an object or holds a comma; a mapping (a brand with its aliases) as JSON."""
@@ -212,45 +218,288 @@ class Response:
     body: bytes
 
 
+_REDIRECTS = frozenset({301, 302, 303, 307, 308})
+_MAX_REDIRECTS = 10
+_STALE_CONN_ERRORS = (
+    http.client.RemoteDisconnected,
+    http.client.BadStatusLine,
+    http.client.CannotSendRequest,
+    http.client.ResponseNotReady,
+    ConnectionResetError,
+    BrokenPipeError,
+    ConnectionAbortedError,
+)
+_PoolKey = Tuple[str, str, int, Optional[str]]
+
+
 def _may_follow_redirect(url: str, to: str) -> bool:
     """Whether a redirect may carry the API key: to the same origin, or from http to https on the same host and port."""
     a, b = urllib.parse.urlsplit(url), urllib.parse.urlsplit(to)
     return a.netloc.lower() == b.netloc.lower() and (a.scheme == b.scheme or (a.scheme == "http" and b.scheme == "https"))
 
 
-class _KeySafeRedirects(urllib.request.HTTPRedirectHandler):
-    """urllib's redirects, only where the key may go: it travels in its own header, which urllib sends to any host a
-    response names."""
+def _is_conn_alive(conn: http.client.HTTPConnection) -> bool:
+    """Best-effort check whether an idle pooled connection is still open."""
+    sock = conn.sock
+    if sock is None:
+        return False
+    try:
+        if sock.fileno() < 0:
+            return False
+        # Skip select on TLS sockets: TLS 1.3 servers may send post-handshake NewSessionTicket bytes
+        # while the connection is healthy; reactive reconnect-once handles server-closed TLS sockets.
+        if isinstance(sock, ssl.SSLSocket):
+            return True
+        readable, _, _ = select.select([sock], [], [], 0)
+        return not readable
+    except (OSError, ValueError):
+        return False
 
-    def redirect_request(self, req: urllib.request.Request, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Optional[urllib.request.Request]:
-        if not _may_follow_redirect(req.full_url, newurl):
-            fp.close()
-            raise SocialTapError(f"refused a redirect to {newurl}: your API key would follow it. If you set a base URL, use the origin that answers.")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+def _proxy_auth_header(parsed_proxy: urllib.parse.SplitResult) -> Optional[str]:
+    if parsed_proxy.username is None and parsed_proxy.password is None:
+        return None
+    user = urllib.parse.unquote(parsed_proxy.username or "")
+    pwd = urllib.parse.unquote(parsed_proxy.password or "")
+    token = base64.b64encode(f"{user}:{pwd}".encode("utf-8")).decode("ascii")
+    return f"Basic {token}"
+
+
+def _close_pool(lock: threading.Lock, pool: Dict[_PoolKey, List[Tuple[http.client.HTTPConnection, float]]]) -> None:
+    with lock:
+        conns = [conn for bucket in pool.values() for conn, _ in bucket]
+        pool.clear()
+    for conn in conns:
+        try:
+            conn.close()
+        except OSError:
+            pass
 
 
 class UrllibTransport:
-    """The default transport: the standard library's urllib (no dependencies)."""
+    """The default transport: a thread-safe stdlib http.client keep-alive connection pool (no dependencies)."""
 
-    def __init__(self) -> None:
-        self._opener = urllib.request.build_opener(_KeySafeRedirects)
+    def __init__(
+        self,
+        *,
+        max_pool_size: int = 10,
+        idle_timeout: float = 60.0,
+        ssl_context: Optional[ssl.SSLContext] = None,
+        proxies: Optional[Mapping[str, str]] = None,
+    ) -> None:
+        self._max_pool_size = max(1, max_pool_size)
+        self._idle_timeout = idle_timeout
+        self._ssl_context = ssl_context if ssl_context is not None else ssl.create_default_context()
+        self._proxies: Optional[Dict[str, str]] = {k.lower(): v for k, v in proxies.items()} if proxies is not None else None
+        self._lock = threading.Lock()
+        self._pool: Dict[_PoolKey, List[Tuple[http.client.HTTPConnection, float]]] = {}
+        self._closed = False
+        self._finalizer = weakref.finalize(self, _close_pool, self._lock, self._pool)
+
+    def close(self) -> None:
+        """Close all idle pooled connections."""
+        with self._lock:
+            self._closed = True
+        self._finalizer()
+
+    def _resolve_proxy(self, scheme: str, host: str, netloc: str) -> Optional[str]:
+        if self._proxies is not None:
+            return self._proxies.get(scheme) or self._proxies.get("all") or None
+        proxies = urllib.request.getproxies()
+        proxy = proxies.get(scheme) or proxies.get("all")
+        if not proxy:
+            return None
+        if urllib.request.proxy_bypass(netloc) or urllib.request.proxy_bypass(host):
+            return None
+        return proxy
+
+    def _new_conn(self, scheme: str, host: str, port: int, timeout: float, proxy_url: Optional[str]) -> http.client.HTTPConnection:
+        if proxy_url:
+            raw_proxy = proxy_url if "://" in proxy_url else f"http://{proxy_url}"
+            p = urllib.parse.urlsplit(raw_proxy)
+            p_scheme = p.scheme.lower()
+            p_host = p.hostname
+            if not p_host:
+                raise SocialTapError(f"invalid proxy URL: {proxy_url}")
+            p_port = p.port or (443 if p_scheme == "https" else 80)
+            if scheme == "https":
+                conn: http.client.HTTPConnection = http.client.HTTPSConnection(p_host, p_port, timeout=timeout, context=self._ssl_context)
+                auth = _proxy_auth_header(p)
+                tunnel_headers = {"Proxy-Authorization": auth} if auth else None
+                conn.set_tunnel(host, port, headers=tunnel_headers)
+                return conn
+            if p_scheme == "https":
+                return http.client.HTTPSConnection(p_host, p_port, timeout=timeout, context=self._ssl_context)
+            return http.client.HTTPConnection(p_host, p_port, timeout=timeout)
+        if scheme == "https":
+            return http.client.HTTPSConnection(host, port, timeout=timeout, context=self._ssl_context)
+        return http.client.HTTPConnection(host, port, timeout=timeout)
+
+    def _acquire(self, key: _PoolKey, timeout: float) -> Tuple[http.client.HTTPConnection, bool]:
+        scheme, host, port, proxy_url = key
+        now = time.monotonic()
+        stale: List[http.client.HTTPConnection] = []
+        picked: Optional[http.client.HTTPConnection] = None
+        with self._lock:
+            bucket = self._pool.get(key)
+            while bucket:
+                conn, last_used = bucket.pop()
+                if (now - last_used) > self._idle_timeout or not _is_conn_alive(conn):
+                    stale.append(conn)
+                    continue
+                picked = conn
+                break
+            if bucket is not None and not bucket:
+                del self._pool[key]
+        for conn in stale:
+            try:
+                conn.close()
+            except OSError:
+                pass
+        if picked is not None:
+            picked.timeout = timeout
+            if picked.sock is not None:
+                try:
+                    picked.sock.settimeout(timeout)
+                except OSError:
+                    try:
+                        picked.close()
+                    except OSError:
+                        pass
+                    return self._new_conn(scheme, host, port, timeout, proxy_url), False
+            return picked, True
+        return self._new_conn(scheme, host, port, timeout, proxy_url), False
+
+    def _release(self, key: _PoolKey, conn: http.client.HTTPConnection) -> None:
+        if conn.sock is None:
+            try:
+                conn.close()
+            except OSError:
+                pass
+            return
+        with self._lock:
+            if self._closed:
+                discard = True
+            else:
+                bucket = self._pool.setdefault(key, [])
+                if len(bucket) < self._max_pool_size:
+                    bucket.append((conn, time.monotonic()))
+                    discard = False
+                else:
+                    discard = True
+        if discard:
+            try:
+                conn.close()
+            except OSError:
+                pass
+
+    def _send_once(
+        self,
+        method: str,
+        url: str,
+        headers: Mapping[str, str],
+        body: Optional[bytes],
+        timeout: float,
+    ) -> Response:
+        parsed = urllib.parse.urlsplit(url)
+        scheme = parsed.scheme.lower()
+        if scheme not in ("http", "https"):
+            raise SocialTapError(f"unsupported URL scheme: {parsed.scheme}")
+        host = parsed.hostname
+        if not host:
+            raise SocialTapError(f"invalid URL (no host): {url}")
+        port = parsed.port or (443 if scheme == "https" else 80)
+        proxy_url = self._resolve_proxy(scheme, host, parsed.netloc)
+        key: _PoolKey = (scheme, host.lower(), port, proxy_url)
+
+        req_headers = dict(headers)
+        if proxy_url and scheme == "http":
+            target = url
+            raw_proxy = proxy_url if "://" in proxy_url else f"http://{proxy_url}"
+            auth = _proxy_auth_header(urllib.parse.urlsplit(raw_proxy))
+            if auth and not any(k.lower() == "proxy-authorization" for k in req_headers):
+                req_headers["Proxy-Authorization"] = auth
+        else:
+            target = parsed.path or "/"
+            if parsed.query:
+                target += "?" + parsed.query
+
+        conn, reused = self._acquire(key, timeout)
+        while True:
+            try:
+                conn.request(method, target, body=body, headers=req_headers)
+                r = conn.getresponse()
+                data = r.read()
+                resp_headers = {k.lower(): v for k, v in r.headers.items()}
+                status = r.status
+                will_close = r.will_close
+            except _STALE_CONN_ERRORS as e:
+                try:
+                    conn.close()
+                except OSError:
+                    pass
+                if reused:
+                    conn = self._new_conn(scheme, host, port, timeout, proxy_url)
+                    reused = False
+                    continue
+                raise APIConnectionError(f"connection error: {e}") from e
+            except (socket.timeout, TimeoutError) as e:
+                try:
+                    conn.close()
+                except OSError:
+                    pass
+                raise APITimeoutError(f"request timed out after {timeout} s") from e
+            except (http.client.HTTPException, OSError) as e:
+                try:
+                    conn.close()
+                except OSError:
+                    pass
+                raise APIConnectionError(f"connection error: {e}") from e
+            if will_close:
+                try:
+                    conn.close()
+                except OSError:
+                    pass
+            else:
+                self._release(key, conn)
+            return Response(status, resp_headers, data)
 
     def send(self, request: Request) -> Response:
-        req = urllib.request.Request(request.url, data=request.body, headers=dict(request.headers), method=request.method)
+        url = request.url
+        method = request.method
+        headers = dict(request.headers)
+        body = request.body
+        for hops in range(_MAX_REDIRECTS + 1):
+            resp = self._send_once(method, url, headers, body, request.timeout)
+            location = resp.headers.get("location") if resp.status in _REDIRECTS else None
+            if location is None:
+                return resp
+            next_url = urllib.parse.urljoin(url, location)
+            if not _may_follow_redirect(url, next_url):
+                raise SocialTapError(
+                    f"refused a redirect to {next_url}: your API key would follow it. If you set a base URL, use the origin that answers."
+                )
+            if hops >= _MAX_REDIRECTS:
+                raise SocialTapError(f"stopped after {_MAX_REDIRECTS} redirects")
+            if (resp.status == 303 and method != "HEAD") or (resp.status in (301, 302) and method == "POST"):
+                method = "GET"
+                body = None
+                headers = {k: v for k, v in headers.items() if k.lower() not in ("content-type", "content-length")}
+            url = next_url
+        raise SocialTapError(f"stopped after {_MAX_REDIRECTS} redirects")
+
+
+def _int_param(v: Any) -> Optional[int]:
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, int):
+        return v
+    if isinstance(v, str) and v.strip():
         try:
-            with self._opener.open(req, timeout=request.timeout) as r:  # noqa: S310 (https/http only: base_url)
-                return Response(r.status, {k.lower(): v for k, v in r.headers.items()}, r.read())
-        except urllib.error.HTTPError as e:
-            with e:
-                return Response(e.code, {k.lower(): v for k, v in e.headers.items()}, e.read())
-        except (socket.timeout, TimeoutError) as e:
-            raise APITimeoutError(f"request timed out after {request.timeout} s") from e
-        except urllib.error.URLError as e:
-            if isinstance(e.reason, (socket.timeout, TimeoutError)):
-                raise APITimeoutError(f"request timed out after {request.timeout} s") from e
-            raise APIConnectionError(f"connection error: {e.reason}") from e
-        except (http.client.HTTPException, OSError) as e:
-            raise APIConnectionError(f"connection error: {e}") from e
+            return int(v)
+        except ValueError:
+            return None
+    return None
 
 
 def _int_header(h: Mapping[str, str], name: str) -> Optional[int]:
@@ -298,6 +547,12 @@ class _Base:
         self._transport = transport if transport is not None else UrllibTransport()
         self._default_headers = dict(default_headers or {})
         self._random: Callable[[], float] = random.random
+
+    def close(self) -> None:
+        """Close the underlying transport and any idle pooled connections."""
+        closer = getattr(self._transport, "close", None)
+        if callable(closer):
+            closer()
 
     def _long(self, timeout: Optional[float]) -> Optional[float]:
         """The timeout of a call to an endpoint that may transcribe audio: DEFAULT_LONG_TIMEOUT_S, unless the call or
@@ -493,6 +748,12 @@ class SyncCore(_Base):
         )
         self._sleep: Callable[[float], None] = time.sleep
 
+    def __enter__(self: _S) -> _S:
+        return self
+
+    def __exit__(self, *args: Any) -> None:
+        self.close()
+
     def request(
         self,
         method: str,
@@ -635,11 +896,19 @@ class SyncCore(_Base):
         timeout: Optional[float],
         max_retries: Optional[int],
     ) -> Paginator[T]:
+        user_max = _int_param(query.get("max_credits"))
+        pager: Paginator[T]
+
         def fetch(cursor: Optional[str]) -> ListResult[T]:
-            return self._list(path, {**query, "cursor": cursor}, parse, timeout, max_retries)
+            q: Dict[str, QueryValue] = {**query, "cursor": cursor}
+            if max_credits is not None:
+                remaining = max_credits - pager.credits_charged
+                q["max_credits"] = min(user_max, remaining) if user_max is not None else remaining
+            return self._list(path, q, parse, timeout, max_retries)
 
         start = query.get("cursor")
-        return Paginator(fetch, start if isinstance(start, str) else None, _page_price(query, page_price), max_pages, max_credits)
+        pager = Paginator(fetch, start if isinstance(start, str) else None, _page_price(query, page_price), max_pages, max_credits)
+        return pager
 
 
 class AsyncCore(_Base):
@@ -659,6 +928,16 @@ class AsyncCore(_Base):
             api_key=api_key, base_url=base_url, timeout=timeout, max_retries=max_retries, transport=transport, default_headers=default_headers
         )
         self._sleep: Callable[[float], Awaitable[None]] = asyncio.sleep
+
+    async def aclose(self) -> None:
+        """Close the underlying transport and any idle pooled connections."""
+        self.close()
+
+    async def __aenter__(self: _A) -> _A:
+        return self
+
+    async def __aexit__(self, *args: Any) -> None:
+        await self.aclose()
 
     async def request(
         self,
@@ -799,11 +1078,19 @@ class AsyncCore(_Base):
         timeout: Optional[float],
         max_retries: Optional[int],
     ) -> AsyncPaginator[T]:
+        user_max = _int_param(query.get("max_credits"))
+        pager: AsyncPaginator[T]
+
         async def fetch(cursor: Optional[str]) -> ListResult[T]:
-            return await self._list(path, {**query, "cursor": cursor}, parse, timeout, max_retries)
+            q: Dict[str, QueryValue] = {**query, "cursor": cursor}
+            if max_credits is not None:
+                remaining = max_credits - pager.credits_charged
+                q["max_credits"] = min(user_max, remaining) if user_max is not None else remaining
+            return await self._list(path, q, parse, timeout, max_retries)
 
         start = query.get("cursor")
-        return AsyncPaginator(fetch, start if isinstance(start, str) else None, _page_price(query, page_price), max_pages, max_credits)
+        pager = AsyncPaginator(fetch, start if isinstance(start, str) else None, _page_price(query, page_price), max_pages, max_credits)
+        return pager
 
 
 
@@ -838,9 +1125,11 @@ class _Pager:
         if self._max_pages is not None and self.pages_fetched >= self._max_pages:
             self.stop_reason = "max_pages"
             return False
-        if self._max_credits is not None and self.credits_charged + self._page_price > self._max_credits:
-            self.stop_reason = "max_credits"
-            return False
+        if self._max_credits is not None:
+            remaining = self._max_credits - self.credits_charged
+            if remaining <= 0 or remaining < self._page_price:
+                self.stop_reason = "max_credits"
+                return False
         return True
 
     def _advance(self, page: ListEnvelope[Any, Any]) -> bool:

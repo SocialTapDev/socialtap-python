@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import concurrent.futures
 import json
 import os
 import unittest
@@ -20,11 +22,13 @@ from socialtap import (
     APIConnectionError,
     APIDecodeError,
     APIError,
+    APITimeoutError,
     AsyncCore,
     EnvelopePage,
     RetryAfterExceededError,
     SocialTapError,
     SyncCore,
+    UrllibTransport,
 )
 from socialtap._constants import DEFAULT_LONG_TIMEOUT_S, DEFAULT_TIMEOUT_S
 from socialtap._core import _may_follow_redirect, omit_not_given, path_param
@@ -59,6 +63,7 @@ class RuntimeTest(unittest.TestCase):
 
     def make(self, **kw: Any) -> SyncCore:
         c = SyncCore(api_key="st_live_runtime", base_url=self.mock.url, **kw)
+        self.addCleanup(c.close)
         c._sleep = self.sleeps.append
         c._random = lambda: 0.0
         return c
@@ -256,6 +261,8 @@ class RuntimeTest(unittest.TestCase):
         self.assertEqual(self.get(client).data, {"ok": 1})
         self.assertEqual(len(self.mock.requests), 2)
         self.assertIsNotNone(self.mock.requests[1].param("max_age"))
+        # Fresh connection (no idle keep-alive socket) so both attempts hit the retry budget directly.
+        client.close()
         self.mock.reply(Reply(destroy=True), Reply(destroy=True))
         with self.assertRaises(APIConnectionError):
             self.get(client)
@@ -299,6 +306,107 @@ class RuntimeTest(unittest.TestCase):
         it = self.client._iterate("/v1/test/list", {"fill": "true"}, ident, (1, {"fill": 5}), None, 4, None, None)
         self.assertEqual((it.to_list(), it.stop_reason), ([], "max_credits"))
 
+    def test_iterate_propagates_remaining_max_credits(self) -> None:
+        more = {"has_more": True, "next_cursor": "c1.next", "next_cursor_expires_at": "2030-01-01T00:00:00Z"}
+
+        def page(charged: str) -> Reply:
+            return Reply(200, {"data": [1], "page": more, "meta": META}, headers={HEADERS["credits_charged"]: charged})
+
+        # Variable-cost pages shrink max_credits by actual credits charged and stop once remaining <= 0.
+        self.mock.reply(page("6"), page("4"))
+        it = self.client._iterate("/v1/test/list", {}, ident, 1, None, 10, None, None)
+        self.assertEqual(it.to_list(), [1, 1])
+        self.assertEqual((it.pages_fetched, it.credits_charged, it.stop_reason), (2, 10, "max_credits"))
+        self.assertEqual([r.param("max_credits") for r in self.mock.requests], ["10", "4"])
+
+        # Per-page user max_credits combined with iterate max_credits sends min(user_max, remaining).
+        self.mock.requests.clear()
+        self.mock.reply(page("4"), page("4"), page("2"))
+        it2 = self.client._iterate("/v1/test/list", {"max_credits": 4}, ident, 1, None, 10, None, None)
+        self.assertEqual(it2.to_list(), [1, 1, 1])
+        self.assertEqual((it2.pages_fetched, it2.credits_charged, it2.stop_reason), (3, 10, "max_credits"))
+        self.assertEqual([r.param("max_credits") for r in self.mock.requests], ["4", "4", "2"])
+
+    def test_keep_alive_pool_reuse_and_close(self) -> None:
+        self.mock.reply(ok({"n": 1}), ok({"n": 2}), ok({"n": 3}), ok({"n": 4}))
+        with SyncCore(api_key="st_live_runtime", base_url=self.mock.url, max_retries=0) as c:
+            for i in range(1, 4):
+                self.assertEqual(c._get("/v1/test/item", {}, ident, None, None).data, {"n": i})
+            peers = [r.peer for r in self.mock.requests]
+            self.assertEqual(len(set(peers)), 1, f"expected keep-alive reuse, got peers {peers}")
+            self.assertIsInstance(c._transport, UrllibTransport)
+            self.assertEqual(sum(len(b) for b in c._transport._pool.values()), 1)
+        # Exiting context manager calls close() and drains/closes pooled sockets.
+        self.assertEqual(c._transport._pool, {})
+        # A new client after close uses a fresh TCP connection.
+        with SyncCore(api_key="st_live_runtime", base_url=self.mock.url, max_retries=0) as c2:
+            self.assertEqual(c2._get("/v1/test/item", {}, ident, None, None).data, {"n": 4})
+            self.assertNotEqual(self.mock.requests[3].peer, peers[0])
+
+    def test_keep_alive_stale_connection_reconnect(self) -> None:
+        # 1) Server closes connection while idle (reactive RemoteDisconnected on reused socket):
+        #    UrllibTransport transparently reconnects ONCE even with max_retries=0.
+        client = self.make(max_retries=0)
+        self.mock.reply(ok({"n": 1}), Reply(destroy=True), ok({"n": 2}))
+        self.assertEqual(self.get(client).data, {"n": 1})
+        self.assertEqual(self.get(client).data, {"n": 2})
+        self.assertEqual(len(self.mock.requests), 3)
+        self.assertEqual(self.mock.requests[0].peer, self.mock.requests[1].peer)
+        self.assertNotEqual(self.mock.requests[1].peer, self.mock.requests[2].peer)
+
+        # 2) Server sends Connection: close: connection is NOT pooled and next request uses a fresh socket.
+        self.mock.requests.clear()
+        self.mock.reply(ok({"n": 3}, connection="close"), ok({"n": 4}))
+        client.close()
+        client2 = self.make(max_retries=0)
+        self.assertEqual(self.get(client2).data, {"n": 3})
+        self.assertEqual(self.get(client2).data, {"n": 4})
+        self.assertNotEqual(self.mock.requests[0].peer, self.mock.requests[1].peer)
+
+        # 3) A brand-new (non-reused) connection that drops with max_retries=0 raises APIConnectionError.
+        fresh = self.make(max_retries=0)
+        self.mock.reply(Reply(destroy=True))
+        with self.assertRaises(APIConnectionError):
+            self.get(fresh)
+
+    def test_keep_alive_timeout_on_reused_connection(self) -> None:
+        client = self.make(max_retries=0, timeout=5.0)
+        self.mock.reply(ok({"n": 1}), Reply(200, {"data": {"n": 2}, "meta": META}, delay=0.3))
+        self.assertEqual(self.get(client).data, {"n": 1})
+        with self.assertRaises(APITimeoutError):
+            client._get("/v1/test/item", {}, ident, 0.05, 0)
+
+    def test_keep_alive_thread_safety(self) -> None:
+        transport = UrllibTransport(max_pool_size=4)
+        self.addCleanup(transport.close)
+        client = SyncCore(api_key="st_live_runtime", base_url=self.mock.url, max_retries=0, transport=transport)
+        total = 24
+        self.mock.reply(*[ok({"ok": True}) for _ in range(total)])
+
+        def call(_: int) -> Any:
+            return client._get("/v1/test/item", {}, ident, None, None).data
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+            results = list(pool.map(call, range(total)))
+        self.assertEqual(len(results), total)
+        self.assertTrue(all(r == {"ok": True} for r in results))
+        self.assertLessEqual(sum(len(b) for b in transport._pool.values()), 4)
+
+    def test_keep_alive_http_proxy(self) -> None:
+        proxy = MockServer()
+        self.addCleanup(proxy.close)
+        proxy.reply(ok({"proxied": True}))
+        proxy_url = proxy.url.replace("http://", "http://alice:s3cr3t@")
+        transport = UrllibTransport(proxies={"http": proxy_url})
+        self.addCleanup(transport.close)
+        client = SyncCore(api_key="st_live_runtime", base_url="http://api.example.test", max_retries=0, transport=transport)
+        res = client._get("/v1/test/item", {"q": "1"}, ident, None, None)
+        self.assertEqual(res.data, {"proxied": True})
+        self.assertEqual(len(proxy.requests), 1)
+        self.assertEqual(proxy.requests[0].raw_target, "http://api.example.test/v1/test/item?q=1")
+        want_auth = "Basic " + base64.b64encode(b"alice:s3cr3t").decode("ascii")
+        self.assertEqual(proxy.requests[0].headers.get("proxy-authorization"), want_auth)
+
 
 class AsyncRuntimeTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -306,6 +414,7 @@ class AsyncRuntimeTest(unittest.TestCase):
         self.addCleanup(self.mock.close)
         self.sleeps: List[float] = []
         self.client = AsyncCore(api_key="st_live_runtime", base_url=self.mock.url)
+        self.addCleanup(self.client.close)
 
         async def sleep(s: float) -> None:
             self.sleeps.append(s)
@@ -331,11 +440,29 @@ class AsyncRuntimeTest(unittest.TestCase):
         self.mock.reply(*[Reply(200, {"data": [1], "page": more, "meta": META}, headers={HEADERS["credits_charged"]: "5"})] * 2)
 
         async def run() -> None:
-            it = self.client._iterate("/v1/test/list", {}, ident, 5, 2, None, None, None)
-            self.assertEqual(await it.to_list(), [1, 1])
-            self.assertEqual((it.pages_fetched, it.credits_charged, it.stop_reason), (2, 10, "max_pages"))
+            async with self.client as c:
+                it = c._iterate("/v1/test/list", {}, ident, 5, 2, None, None, None)
+                self.assertEqual(await it.to_list(), [1, 1])
+                self.assertEqual((it.pages_fetched, it.credits_charged, it.stop_reason), (2, 10, "max_pages"))
 
         asyncio.run(run())
+
+    def test_iterate_propagates_remaining_max_credits(self) -> None:
+        more = {"has_more": True, "next_cursor": "c1.next", "next_cursor_expires_at": "2030-01-01T00:00:00Z"}
+
+        def page(charged: str) -> Reply:
+            return Reply(200, {"data": [1], "page": more, "meta": META}, headers={HEADERS["credits_charged"]: charged})
+
+        self.mock.reply(page("6"), page("4"))
+
+        async def run() -> None:
+            async with AsyncCore(api_key="st_live_runtime", base_url=self.mock.url) as c:
+                it = c._iterate("/v1/test/list", {}, ident, 1, None, 10, None, None)
+                self.assertEqual(await it.to_list(), [1, 1])
+                self.assertEqual((it.pages_fetched, it.credits_charged, it.stop_reason), (2, 10, "max_credits"))
+
+        asyncio.run(run())
+        self.assertEqual([r.param("max_credits") for r in self.mock.requests], ["10", "4"])
 
 
 if __name__ == "__main__":

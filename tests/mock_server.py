@@ -5,10 +5,11 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import urllib.parse
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 
 @dataclass
@@ -19,6 +20,8 @@ class Reply:
     headers: Dict[str, str] = field(default_factory=dict)
     destroy: bool = False
     """Drop the connection without answering (a lost response)."""
+    delay: float = 0.0
+    """Sleep before replying (for timeout tests)."""
 
 
 @dataclass
@@ -28,6 +31,8 @@ class Recorded:
     query: Dict[str, List[str]]
     headers: Dict[str, str]
     body: bytes
+    peer: Tuple[str, int] = ("", 0)
+    raw_target: str = ""
 
     def param(self, name: str) -> Optional[str]:
         v = self.query.get(name)
@@ -53,9 +58,19 @@ class MockServer:
                 u = urllib.parse.urlsplit(self.path)
                 with mock._lock:
                     mock.requests.append(
-                        Recorded(self.command, u.path, urllib.parse.parse_qs(u.query), {k.lower(): v for k, v in self.headers.items()}, body)
+                        Recorded(
+                            self.command,
+                            u.path,
+                            urllib.parse.parse_qs(u.query),
+                            {k.lower(): v for k, v in self.headers.items()},
+                            body,
+                            (str(self.client_address[0]), int(self.client_address[1])),
+                            self.path,
+                        )
                     )
                     r = mock._replies.pop(0) if mock._replies else Reply(599, {"error": {"code": "mock_exhausted", "message": "mock: no reply queued"}})
+                if r.delay > 0:
+                    time.sleep(r.delay)
                 if r.destroy:
                     self.close_connection = True
                     self.connection.close()
