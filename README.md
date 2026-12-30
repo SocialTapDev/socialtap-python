@@ -7,7 +7,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The Python SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.746.71). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-python). Source: https://github.com/SocialTapDev/socialtap-python.
+Generated from the SocialTap catalog (version 1.747.71). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-python). Source: https://github.com/SocialTapDev/socialtap-python.
 
 Every account starts with 100 free credits: [create an account](https://socialtap.dev/signup/?ref=gh-socialtap-python).
 
@@ -179,6 +179,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `facebook.search_places` | `client.facebook.search_places.list()` | 1 credit |
 | `facebook.search_posts` | `client.facebook.search_posts.list()` | 1 credit + 1 per result filled in (with fill=true) |
 | `facebook.search_profiles` | `client.facebook.search_profiles.list()` | 1 credit + 1 per result filled in (with fill=true) |
+| `facebook.search_videos` | `client.facebook.search_videos.list()` | 1 credit |
 | `facebook.transcript` | `client.facebook.transcript.get()` | 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
 | `fandom.comments` | `client.fandom.comments.list()` | 1 credit |
 | `fandom.post` | `client.fandom.post.get()` | 1 credit |
@@ -310,6 +311,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `pinterest.top_trends` | `client.pinterest.top_trends.list()` | 1 credit |
 | `pinterest.topic` | `client.pinterest.topic.get()` | 1 credit |
 | `pinterest.web_page` | `client.pinterest.web_page.get()` | 1 credit |
+| `reddit.ad` | `client.reddit.ad.get()` | 1 credit |
 | `reddit.comments` | `client.reddit.comments.list()` | 1 credit |
 | `reddit.contact` | `client.reddit.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `reddit.engagement` | `client.reddit.engagement.get()` | 1 credit |
@@ -317,6 +319,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `reddit.posts` | `client.reddit.posts.list()` | 1 credit |
 | `reddit.profile` | `client.reddit.profile.get()` | 1 credit |
 | `reddit.profile_comments` | `client.reddit.profile_comments.list()` | 1 credit |
+| `reddit.search_ads` | `client.reddit.search_ads.list()` | 1 credit |
 | `reddit.search_comments` | `client.reddit.search_comments.list()` | 1 credit |
 | `reddit.search_posts` | `client.reddit.search_posts.list()` | 1 credit |
 | `reddit.search_profiles` | `client.reddit.search_profiles.list()` | 1 credit |
@@ -439,6 +442,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `x.username` | `client.x.username.get()` | 1 credit |
 | `yelp.search_businesses` | `client.yelp.search_businesses.list()` | 1 credit |
 | `youtube.channel_posts` | `client.youtube.channel_posts.list()` | 1 credit |
+| `youtube.channel_search` | `client.youtube.channel_search.list()` | 1 credit |
 | `youtube.comments` | `client.youtube.comments.list()` | 1 credit |
 | `youtube.contact` | `client.youtube.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `youtube.download` | `client.youtube.download.get()` | 1 credit |
@@ -683,6 +687,7 @@ print(r.is_error, r.output)
 | `list_channel_posts` | Channel posts of a profile |
 | `list_liked_posts` | Liked posts of a profile |
 | `list_reels` | Reels of a profile |
+| `list_channel_search` | Channel search of a profile |
 | `list_community_recent_posts` | Community recent posts |
 | `list_effect_posts` | Effect posts |
 | `list_feed_posts` | Feed posts |

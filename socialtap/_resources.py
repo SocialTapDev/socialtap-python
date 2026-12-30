@@ -11478,6 +11478,242 @@ class FacebookSearchProfiles:
         return self._core._iterate("/v1/facebook/search_profiles", {"query": query, "account_type": account_type, "fill": fill, "country": country, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(WebResult.from_dict, fields), (1, {"fill": 51, "analysis": 103}), max_pages, max_credits, timeout, max_retries)
 
 
+class FacebookSearchVideos:
+    """``facebook.search_videos``: Public videos and reels by keyword."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Public videos and reels by keyword.
+
+        Returns public Facebook Watch videos and reels matching your keywords, a page at a time, in Facebook's
+        ranking. Each has its link, caption, thumbnail, duration, views and creator, and full video posts add exact
+        reaction, comment and share counts, publish time and video files.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 10 items per page (Facebook's video search ranking); `page.next_cursor` continues the list. An
+        empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words or a phrase to search Facebook videos and reels for. At most 500 characters. Example: coffee
+            sort: Order of the results. relevance: Facebook's default video ranking. newest: Facebook's Most Recent
+                filter. One of: relevance, newest. Default: relevance.
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 10. Default: 10.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety,
+                buying_intent, criteria, disclosure, entities, format, image_safety_labels, labels, language,
+                near_duplicate_of, outlier_score, promotion_type, relevance, safety_labels, sentiment, themes, topics,
+                toxicity, video_brand_safety, video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/facebook/search_videos", {"query": query, "sort": sort, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of facebook.search_videos, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits, 19 with analysis= (text; image and video
+        analyses add per image or video) and is not fetched when it could take the total over). After the loop, the
+        paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard that stopped it) and end_reason
+        (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words or a phrase to search Facebook videos and reels for. At most 500 characters. Example: coffee
+            sort: Order of the results. relevance: Facebook's default video ranking. newest: Facebook's Most Recent
+                filter. One of: relevance, newest. Default: relevance.
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 10. Default: 10.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety,
+                buying_intent, criteria, disclosure, entities, format, image_safety_labels, labels, language,
+                near_duplicate_of, outlier_score, promotion_type, relevance, safety_labels, sentiment, themes, topics,
+                toxicity, video_brand_safety, video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/facebook/search_videos", {"query": query, "sort": sort, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 19}), max_pages, max_credits, timeout, max_retries)
+
+
 class FacebookTranscript:
     """``facebook.transcript``: Timed transcript of a video or reel."""
 
@@ -11656,6 +11892,8 @@ class Facebook:
     """Public posts and videos by keyword."""
     search_profiles: FacebookSearchProfiles
     """Pages and people by name, niche or place."""
+    search_videos: FacebookSearchVideos
+    """Public videos and reels by keyword."""
     transcript: FacebookTranscript
     """Timed transcript of a video or reel."""
 
@@ -11687,6 +11925,7 @@ class Facebook:
         self.search_places = FacebookSearchPlaces(core)
         self.search_posts = FacebookSearchPosts(core)
         self.search_profiles = FacebookSearchProfiles(core)
+        self.search_videos = FacebookSearchVideos(core)
         self.transcript = FacebookTranscript(core)
 
 
@@ -35109,6 +35348,94 @@ class Pinterest:
         self.web_page = PinterestWebPage(core)
 
 
+class RedditAd:
+    """``reddit.ad``: Creative, payer, impressions and EU targeting."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Ad]: ...
+
+    @overload
+    def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Ad], Result[Dict[str, Any]]]:
+        """Creative, payer, impressions and EU targeting.
+
+        Returns one ad from Reddit's public EU Ads Library from its link or UUID, with its advertiser, payer,
+        creative, run dates and targeting. It includes headlines, body text, images, videos, carousel or dynamic
+        product cards, call to action, destination link and per-country EU impression ranges.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Reddit Ads Library ad link (ads.reddit.com/ads-library/<id>/details/ALL,
+                ads.reddit.com/ads-library/<id>/details/<country>, ads.reddit.com/ads-library/<id>) or its UUID. At
+                most 2048 characters. Example:
+                https://ads.reddit.com/ads-library/00138aeb-433c-c668-256e-ec74ab72b242/details/ALL
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers criteria, entities, format,
+                image_safety_labels, labels, language, near_duplicate_of, topics, video_safety_labels.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._get("/v1/reddit/ad", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "labels": labels, "criteria": criteria}, model_or_raw(Ad.from_dict, fields), timeout, max_retries)
+
+
 class RedditComments:
     """``reddit.comments``: Post comments and replies, in thread order."""
 
@@ -36244,6 +36571,258 @@ class RedditProfileComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/reddit/profile_comments", {"handle": handle, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 41}), max_pages, max_credits, timeout, max_retries)
+
+
+class RedditSearchAds:
+    """``reddit.search_ads``: EU ads by keyword, advertiser or targeting."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Ad]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Ad], ListResult[Dict[str, Any]]]:
+        """EU ads by keyword, advertiser or targeting.
+
+        Searches Reddit's public EU Ads Library by keyword, advertiser name or username, a page at a time, in library
+        ID order. Each result includes the advertiser, payer, creative headline, body, media, call to action,
+        destination link, run dates, targeting disclosures and per-country EU impression ranges.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 20 items per page (library ID order); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Case-insensitive substring matched against promoted post title, body text, author username and
+                business name. At most 200 characters. Example: coffee
+            country: EU member state: an ISO 3166-1 alpha-2 code (case-insensitive): AT, BE, BG, CY, CZ, DE, DK, EE,
+                ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI or SK. Omit for all EU
+                countries. Example: DE
+            targeting: Only ads using all of these targeting types, comma-separated: keyword, community,
+                custom_audience, custom_excluded_audience, third_party_audience, engagement_retargeting, interest,
+                gender or device. At most 250 characters. Example: keyword,interest
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Only ads that served on or after this time. Reddit returns library ID order,
+                so since and until filter the search server-side and per page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only ads that served
+                before this time. Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 20. Default: 20.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers criteria, entities, format,
+                image_safety_labels, labels, language, near_duplicate_of, topics, video_safety_labels.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/reddit/search_ads", {"query": query, "country": country, "targeting": targeting, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "labels": labels, "criteria": criteria}, model_or_raw(Ad.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Ad]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Ad], Paginator[Dict[str, Any]]]:
+        """Every item of reddit.search_ads, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits, 21 with analysis= (text; image and video
+        analyses add per image or video) and is not fetched when it could take the total over). After the loop, the
+        paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard that stopped it) and end_reason
+        (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Case-insensitive substring matched against promoted post title, body text, author username and
+                business name. At most 200 characters. Example: coffee
+            country: EU member state: an ISO 3166-1 alpha-2 code (case-insensitive): AT, BE, BG, CY, CZ, DE, DK, EE,
+                ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI or SK. Omit for all EU
+                countries. Example: DE
+            targeting: Only ads using all of these targeting types, comma-separated: keyword, community,
+                custom_audience, custom_excluded_audience, third_party_audience, engagement_retargeting, interest,
+                gender or device. At most 250 characters. Example: keyword,interest
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Only ads that served on or after this time. Reddit returns library ID order,
+                so since and until filter the search server-side and per page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only ads that served
+                before this time. Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 20. Default: 20.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers criteria, entities, format,
+                image_safety_labels, labels, language, near_duplicate_of, topics, video_safety_labels.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/reddit/search_ads", {"query": query, "country": country, "targeting": targeting, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "labels": labels, "criteria": criteria}, model_or_raw(Ad.from_dict, fields), (1, {"analysis": 21}), max_pages, max_credits, timeout, max_retries)
 
 
 class RedditSearchComments:
@@ -37644,9 +38223,14 @@ class Reddit:
     profiles with karma and trophies. You also get subreddits with their rules and weekly visitors, a user's posts
     and comments, engagement figures over their latest posts, transcripts of video posts, and the contact emails
     and phone numbers users publish in their profile and the pages it links. Search posts and comments by keyword,
-    sitewide or in one subreddit, and find users and subreddits by name or topic.
+    sitewide or in one subreddit, and find users and subreddits by name or topic. Reddit Ads Library: Ads shown in
+    the European Union from Reddit's public Ads Library, searched by keyword, advertiser or targeting type, or
+    looked up by link or ID. Each ad has its advertiser, payer, creative, run dates, EU countries, impression
+    ranges and targeting.
     """
 
+    ad: RedditAd
+    """Creative, payer, impressions and EU targeting."""
     comments: RedditComments
     """Post comments and replies, in thread order."""
     contact: RedditContact
@@ -37661,6 +38245,8 @@ class Reddit:
     """Karma, cake day, trophies and moderated subreddits."""
     profile_comments: RedditProfileComments
     """Comment history of a user, sorted New or Top."""
+    search_ads: RedditSearchAds
+    """EU ads by keyword, advertiser or targeting."""
     search_comments: RedditSearchComments
     """Comments by keyword, sitewide or in a subreddit."""
     search_posts: RedditSearchPosts
@@ -37677,6 +38263,7 @@ class Reddit:
     """Video post transcript, from captions or audio."""
 
     def __init__(self, core: SyncCore) -> None:
+        self.ad = RedditAd(core)
         self.comments = RedditComments(core)
         self.contact = RedditContact(core)
         self.engagement = RedditEngagement(core)
@@ -37684,6 +38271,7 @@ class Reddit:
         self.posts = RedditPosts(core)
         self.profile = RedditProfile(core)
         self.profile_comments = RedditProfileComments(core)
+        self.search_ads = RedditSearchAds(core)
         self.search_comments = RedditSearchComments(core)
         self.search_posts = RedditSearchPosts(core)
         self.search_profiles = RedditSearchProfiles(core)
@@ -57248,6 +57836,270 @@ class YouTubeChannelPosts:
         return self._core._iterate("/v1/youtube/channel_posts", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 19}), max_pages, max_credits, timeout, max_retries)
 
 
+class YouTubeChannelSearch:
+    """``youtube.channel_search``: Videos, shorts and streams in one channel."""
+
+    def __init__(self, core: SyncCore) -> None:
+        self._core = core
+
+    @overload
+    def list(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    def list(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    def list(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Videos, shorts and streams in one channel.
+
+        Returns the videos, shorts and live streams in a public YouTube channel matching a keyword, a page at a time,
+        in YouTube's search order. Each has its title, description snippet, channel, exact view count, upload day and
+        length. Streams on air omit views, upload time and length.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 30 items per page (YouTube's relevance ranking (its search order)); `page.next_cursor` continues
+        the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A YouTube channel: a handle (MrBeast, @MrBeast, in any case), a channel link on any tab
+                (youtube.com/@MrBeast/search, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music.
+                hosts), a UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A merged channel's old ID searches
+                the channel it became. At most 2048 characters. Example: @MrBeast
+            contains: Words or a phrase to search inside the channel, in any language. YouTube's operators pass
+                through: "exact phrase", intitle:word, -word, #hashtag. At most 500 characters. Example: squid game
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. published_at comes from a relative upload label ("3 weeks ago"), so it
+                filters each page by label range. Streams on air are kept. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 30. Default: 30.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety,
+                buying_intent, criteria, disclosure, entities, format, image_safety_labels, labels, language,
+                near_duplicate_of, outlier_score, promotion_type, relevance, safety_labels, sentiment, themes, topics,
+                toxicity, video_brand_safety, video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._list("/v1/youtube/channel_search", {"handle": handle, "contains": contains, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Paginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Paginator[Post], Paginator[Dict[str, Any]]]:
+        """Every item of youtube.channel_search, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits, 54 with analysis= (text; image and video
+        analyses add per image or video) and is not fetched when it could take the total over). After the loop, the
+        paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard that stopped it) and end_reason
+        (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A YouTube channel: a handle (MrBeast, @MrBeast, in any case), a channel link on any tab
+                (youtube.com/@MrBeast/search, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music.
+                hosts), a UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A merged channel's old ID searches
+                the channel it became. At most 2048 characters. Example: @MrBeast
+            contains: Words or a phrase to search inside the channel, in any language. YouTube's operators pass
+                through: "exact phrase", intitle:word, -word, #hashtag. At most 500 characters. Example: squid game
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. published_at comes from a relative upload label ("3 weeks ago"), so it
+                filters each page by label range. Streams on air are kept. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 30. Default: 30.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety,
+                buying_intent, criteria, disclosure, entities, format, image_safety_labels, labels, language,
+                near_duplicate_of, outlier_score, promotion_type, relevance, safety_labels, sentiment, themes, topics,
+                toxicity, video_brand_safety, video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/youtube/channel_search", {"handle": handle, "contains": contains, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 54}), max_pages, max_credits, timeout, max_retries)
+
+
 class YouTubeComments:
     """``youtube.comments``: Newest or top first, with likes and reply counts."""
 
@@ -61283,6 +62135,8 @@ class YouTube:
 
     channel_posts: YouTubeChannelPosts
     """Community posts of a channel: text, images, polls."""
+    channel_search: YouTubeChannelSearch
+    """Videos, shorts and streams in one channel."""
     comments: YouTubeComments
     """Newest or top first, with likes and reply counts."""
     contact: YouTubeContact
@@ -61328,6 +62182,7 @@ class YouTube:
 
     def __init__(self, core: SyncCore) -> None:
         self.channel_posts = YouTubeChannelPosts(core)
+        self.channel_search = YouTubeChannelSearch(core)
         self.comments = YouTubeComments(core)
         self.contact = YouTubeContact(core)
         self.download = YouTubeDownload(core)
@@ -74870,6 +75725,242 @@ class AsyncFacebookSearchProfiles:
         return self._core._iterate("/v1/facebook/search_profiles", {"query": query, "account_type": account_type, "fill": fill, "country": country, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(WebResult.from_dict, fields), (1, {"fill": 51, "analysis": 103}), max_pages, max_credits, timeout, max_retries)
 
 
+class AsyncFacebookSearchVideos:
+    """``facebook.search_videos``: Public videos and reels by keyword."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Public videos and reels by keyword.
+
+        Returns public Facebook Watch videos and reels matching your keywords, a page at a time, in Facebook's
+        ranking. Each has its link, caption, thumbnail, duration, views and creator, and full video posts add exact
+        reaction, comment and share counts, publish time and video files.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 10 items per page (Facebook's video search ranking); `page.next_cursor` continues the list. An
+        empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words or a phrase to search Facebook videos and reels for. At most 500 characters. Example: coffee
+            sort: Order of the results. relevance: Facebook's default video ranking. newest: Facebook's Most Recent
+                filter. One of: relevance, newest. Default: relevance.
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 10. Default: 10.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety,
+                buying_intent, criteria, disclosure, entities, format, image_safety_labels, labels, language,
+                near_duplicate_of, outlier_score, promotion_type, relevance, safety_labels, sentiment, themes, topics,
+                toxicity, video_brand_safety, video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/facebook/search_videos", {"query": query, "sort": sort, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        query: str,
+        sort: Optional[Literal["relevance", "newest"]] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of facebook.search_videos, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits, 19 with analysis= (text; image and video
+        analyses add per image or video) and is not fetched when it could take the total over). After the loop, the
+        paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard that stopped it) and end_reason
+        (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Words or a phrase to search Facebook videos and reels for. At most 500 characters. Example: coffee
+            sort: Order of the results. relevance: Facebook's default video ranking. newest: Facebook's Most Recent
+                filter. One of: relevance, newest. Default: relevance.
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 10. Default: 10.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety,
+                buying_intent, criteria, disclosure, entities, format, image_safety_labels, labels, language,
+                near_duplicate_of, outlier_score, promotion_type, relevance, safety_labels, sentiment, themes, topics,
+                toxicity, video_brand_safety, video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/facebook/search_videos", {"query": query, "sort": sort, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 19}), max_pages, max_credits, timeout, max_retries)
+
+
 class AsyncFacebookTranscript:
     """``facebook.transcript``: Timed transcript of a video or reel."""
 
@@ -75048,6 +76139,8 @@ class AsyncFacebook:
     """Public posts and videos by keyword."""
     search_profiles: AsyncFacebookSearchProfiles
     """Pages and people by name, niche or place."""
+    search_videos: AsyncFacebookSearchVideos
+    """Public videos and reels by keyword."""
     transcript: AsyncFacebookTranscript
     """Timed transcript of a video or reel."""
 
@@ -75079,6 +76172,7 @@ class AsyncFacebook:
         self.search_places = AsyncFacebookSearchPlaces(core)
         self.search_posts = AsyncFacebookSearchPosts(core)
         self.search_profiles = AsyncFacebookSearchProfiles(core)
+        self.search_videos = AsyncFacebookSearchVideos(core)
         self.transcript = AsyncFacebookTranscript(core)
 
 
@@ -98501,6 +99595,94 @@ class AsyncPinterest:
         self.web_page = AsyncPinterestWebPage(core)
 
 
+class AsyncRedditAd:
+    """``reddit.ad``: Creative, payer, impressions and EU targeting."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Ad]: ...
+
+    @overload
+    async def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Result[Dict[str, Any]]: ...
+
+    async def get(
+        self,
+        *,
+        url: str,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[Result[Ad], Result[Dict[str, Any]]]:
+        """Creative, payer, impressions and EU targeting.
+
+        Returns one ad from Reddit's public EU Ads Library from its link or UUID, with its advertiser, payer,
+        creative, run dates and targeting. It includes headlines, body text, images, videos, carousel or dynamic
+        product cards, call to action, destination link and per-country EU impression ranges.
+
+        Cost: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            url: A Reddit Ads Library ad link (ads.reddit.com/ads-library/<id>/details/ALL,
+                ads.reddit.com/ads-library/<id>/details/<country>, ads.reddit.com/ads-library/<id>) or its UUID. At
+                most 2048 characters. Example:
+                https://ads.reddit.com/ads-library/00138aeb-433c-c668-256e-ec74ab72b242/details/ALL
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers criteria, entities, format,
+                image_safety_labels, labels, language, near_duplicate_of, topics, video_safety_labels.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._get("/v1/reddit/ad", {"url": url, "max_age": max_age, "max_credits": max_credits, "fields": fields, "analysis": analysis, "labels": labels, "criteria": criteria}, model_or_raw(Ad.from_dict, fields), timeout, max_retries)
+
+
 class AsyncRedditComments:
     """``reddit.comments``: Post comments and replies, in thread order."""
 
@@ -99636,6 +100818,258 @@ class AsyncRedditProfileComments:
             max_retries: Automatic retries (overrides the client's).
         """
         return self._core._iterate("/v1/reddit/profile_comments", {"handle": handle, "sort": sort, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Comment.from_dict, fields), (1, {"analysis": 41}), max_pages, max_credits, timeout, max_retries)
+
+
+class AsyncRedditSearchAds:
+    """``reddit.search_ads``: EU ads by keyword, advertiser or targeting."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Ad]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Ad], ListResult[Dict[str, Any]]]:
+        """EU ads by keyword, advertiser or targeting.
+
+        Searches Reddit's public EU Ads Library by keyword, advertiser name or username, a page at a time, in library
+        ID order. Each result includes the advertiser, payer, creative headline, body, media, call to action,
+        destination link, run dates, targeting disclosures and per-country EU impression ranges.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 20 items per page (library ID order); `page.next_cursor` continues the list. An empty page with
+        has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Case-insensitive substring matched against promoted post title, body text, author username and
+                business name. At most 200 characters. Example: coffee
+            country: EU member state: an ISO 3166-1 alpha-2 code (case-insensitive): AT, BE, BG, CY, CZ, DE, DK, EE,
+                ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI or SK. Omit for all EU
+                countries. Example: DE
+            targeting: Only ads using all of these targeting types, comma-separated: keyword, community,
+                custom_audience, custom_excluded_audience, third_party_audience, engagement_retargeting, interest,
+                gender or device. At most 250 characters. Example: keyword,interest
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Only ads that served on or after this time. Reddit returns library ID order,
+                so since and until filter the search server-side and per page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only ads that served
+                before this time. Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 20. Default: 20.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers criteria, entities, format,
+                image_safety_labels, labels, language, near_duplicate_of, topics, video_safety_labels.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/reddit/search_ads", {"query": query, "country": country, "targeting": targeting, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "labels": labels, "criteria": criteria}, model_or_raw(Ad.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Ad]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        query: str,
+        country: Optional[str] = None,
+        targeting: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["criteria", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "topics", "video_safety_labels"]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Ad], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of reddit.search_ads, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits, 21 with analysis= (text; image and video
+        analyses add per image or video) and is not fetched when it could take the total over). After the loop, the
+        paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard that stopped it) and end_reason
+        (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            query: Case-insensitive substring matched against promoted post title, body text, author username and
+                business name. At most 200 characters. Example: coffee
+            country: EU member state: an ISO 3166-1 alpha-2 code (case-insensitive): AT, BE, BG, CY, CZ, DE, DK, EE,
+                ES, FI, FR, GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI or SK. Omit for all EU
+                countries. Example: DE
+            targeting: Only ads using all of these targeting types, comma-separated: keyword, community,
+                custom_audience, custom_excluded_audience, third_party_audience, engagement_retargeting, interest,
+                gender or device. At most 250 characters. Example: keyword,interest
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. Only ads that served on or after this time. Reddit returns library ID order,
+                so since and until filter the search server-side and per page. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only ads that served
+                before this time. Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 20. Default: 20.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers criteria, entities, format,
+                image_safety_labels, labels, language, near_duplicate_of, topics, video_safety_labels.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/reddit/search_ads", {"query": query, "country": country, "targeting": targeting, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "labels": labels, "criteria": criteria}, model_or_raw(Ad.from_dict, fields), (1, {"analysis": 21}), max_pages, max_credits, timeout, max_retries)
 
 
 class AsyncRedditSearchComments:
@@ -101036,9 +102470,14 @@ class AsyncReddit:
     profiles with karma and trophies. You also get subreddits with their rules and weekly visitors, a user's posts
     and comments, engagement figures over their latest posts, transcripts of video posts, and the contact emails
     and phone numbers users publish in their profile and the pages it links. Search posts and comments by keyword,
-    sitewide or in one subreddit, and find users and subreddits by name or topic.
+    sitewide or in one subreddit, and find users and subreddits by name or topic. Reddit Ads Library: Ads shown in
+    the European Union from Reddit's public Ads Library, searched by keyword, advertiser or targeting type, or
+    looked up by link or ID. Each ad has its advertiser, payer, creative, run dates, EU countries, impression
+    ranges and targeting.
     """
 
+    ad: AsyncRedditAd
+    """Creative, payer, impressions and EU targeting."""
     comments: AsyncRedditComments
     """Post comments and replies, in thread order."""
     contact: AsyncRedditContact
@@ -101053,6 +102492,8 @@ class AsyncReddit:
     """Karma, cake day, trophies and moderated subreddits."""
     profile_comments: AsyncRedditProfileComments
     """Comment history of a user, sorted New or Top."""
+    search_ads: AsyncRedditSearchAds
+    """EU ads by keyword, advertiser or targeting."""
     search_comments: AsyncRedditSearchComments
     """Comments by keyword, sitewide or in a subreddit."""
     search_posts: AsyncRedditSearchPosts
@@ -101069,6 +102510,7 @@ class AsyncReddit:
     """Video post transcript, from captions or audio."""
 
     def __init__(self, core: AsyncCore) -> None:
+        self.ad = AsyncRedditAd(core)
         self.comments = AsyncRedditComments(core)
         self.contact = AsyncRedditContact(core)
         self.engagement = AsyncRedditEngagement(core)
@@ -101076,6 +102518,7 @@ class AsyncReddit:
         self.posts = AsyncRedditPosts(core)
         self.profile = AsyncRedditProfile(core)
         self.profile_comments = AsyncRedditProfileComments(core)
+        self.search_ads = AsyncRedditSearchAds(core)
         self.search_comments = AsyncRedditSearchComments(core)
         self.search_posts = AsyncRedditSearchPosts(core)
         self.search_profiles = AsyncRedditSearchProfiles(core)
@@ -120640,6 +122083,270 @@ class AsyncYouTubeChannelPosts:
         return self._core._iterate("/v1/youtube/channel_posts", {"handle": handle, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 19}), max_pages, max_credits, timeout, max_retries)
 
 
+class AsyncYouTubeChannelSearch:
+    """``youtube.channel_search``: Videos, shorts and streams in one channel."""
+
+    def __init__(self, core: AsyncCore) -> None:
+        self._core = core
+
+    @overload
+    async def list(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Post]: ...
+
+    @overload
+    async def list(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> ListResult[Dict[str, Any]]: ...
+
+    async def list(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[ListResult[Post], ListResult[Dict[str, Any]]]:
+        """Videos, shorts and streams in one channel.
+
+        Returns the videos, shorts and live streams in a public YouTube channel matching a keyword, a page at a time,
+        in YouTube's search order. Each has its title, description snippet, channel, exact view count, upload day and
+        length. Streams on air omit views, upload time and length.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        Lists up to 30 items per page (YouTube's relevance ranking (its search order)); `page.next_cursor` continues
+        the list. An empty page with has_more is not the end.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A YouTube channel: a handle (MrBeast, @MrBeast, in any case), a channel link on any tab
+                (youtube.com/@MrBeast/search, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music.
+                hosts), a UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A merged channel's old ID searches
+                the channel it became. At most 2048 characters. Example: @MrBeast
+            contains: Words or a phrase to search inside the channel, in any language. YouTube's operators pass
+                through: "exact phrase", intitle:word, -word, #hashtag. At most 500 characters. Example: squid game
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. published_at comes from a relative upload label ("3 weeks ago"), so it
+                filters each page by label range. Streams on air are kept. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: The most this request may be charged, in credits. One that would cost more stops first, free,
+                with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its
+                maximum. Minimum: 1.
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 30. Default: 30.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety,
+                buying_intent, criteria, disclosure, entities, format, image_safety_labels, labels, language,
+                near_duplicate_of, outlier_score, promotion_type, relevance, safety_labels, sentiment, themes, topics,
+                toxicity, video_brand_safety, video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return await self._core._list("/v1/youtube/channel_search", {"handle": handle, "contains": contains, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), timeout, max_retries)
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: None = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Post]: ...
+
+    @overload
+    def iterate(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: str,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> AsyncPaginator[Dict[str, Any]]: ...
+
+    def iterate(
+        self,
+        *,
+        handle: str,
+        contains: str,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+        max_age: Optional[int] = None,
+        max_credits: Optional[int] = None,
+        fields: Optional[str] = None,
+        limit: Optional[int] = None,
+        cursor: Optional[str] = None,
+        where: Optional[Union[str, Sequence[str]]] = None,
+        analysis: Optional[Union[str, Sequence[Literal["attack_target", "brand_mentions", "brand_safety", "buying_intent", "criteria", "disclosure", "entities", "format", "image_safety_labels", "labels", "language", "near_duplicate_of", "outlier_score", "promotion_type", "relevance", "safety_labels", "sentiment", "themes", "topics", "toxicity", "video_brand_safety", "video_safety_labels"]]]] = None,
+        about: Optional[str] = None,
+        brand: Optional[Union[str, Mapping[str, Any], Sequence[Union[str, Mapping[str, Any]]]]] = None,
+        labels: Optional[Union[str, Sequence[str]]] = None,
+        criteria: Optional[Union[str, Sequence[str]]] = None,
+        max_pages: Optional[int] = None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
+    ) -> Union[AsyncPaginator[Post], AsyncPaginator[Dict[str, Any]]]:
+        """Every item of youtube.channel_search, page by page (starts at cursor when given).
+
+        Guards: max_pages, and max_credits (a page costs at most 1 credits, 54 with analysis= (text; image and video
+        analyses add per image or video) and is not fetched when it could take the total over). After the loop, the
+        paginator's pages_fetched, credits_charged, stop_reason ("end" or the guard that stopped it) and end_reason
+        (the API's page.end_reason) say what happened.
+
+        Cost per page: 1 credit. Failed requests and cache hits are free.
+
+        With fields=, data (each item of a list) is the object as received: a dict of only the selected members (a
+        model would have to invent the others).
+
+        Args:
+            handle: A YouTube channel: a handle (MrBeast, @MrBeast, in any case), a channel link on any tab
+                (youtube.com/@MrBeast/search, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music.
+                hosts), a UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A merged channel's old ID searches
+                the channel it became. At most 2048 characters. Example: @MrBeast
+            contains: Words or a phrase to search inside the channel, in any language. YouTube's operators pass
+                through: "exact phrase", intitle:word, -word, #hashtag. At most 500 characters. Example: squid game
+            since: Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight
+                UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another
+                order filters each page. published_at comes from a relative upload label ("3 weeks ago"), so it
+                filters each page by label range. Streams on air are kept. Example: 2026-10-01
+            until: Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08
+            max_age: Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch
+                live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+            max_credits: Stop before the total could exceed this many credits. Each page is also sent it as its own
+                cap (max_credits).
+            fields: Return only these fields of each item: comma-separated paths
+                (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are
+                rejected. The price and caching don't change; page and meta are always whole.
+            limit: Items per page, up to the endpoint's page size (the default; larger values are reduced to it).
+                Every page costs the same, so a smaller limit makes a walk cost more. Range: 1 to 30. Default: 30.
+            cursor: page.next_cursor from the previous response, with the other parameters unchanged. Omit for the
+                first page.
+            where: Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or
+                ~ (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit;
+                every item fetched is charged.
+            analysis: Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+                data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text
+                analyses add one extra per page, in proportion to the items judged, image analyses per image, video
+                analyses per video. Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety,
+                buying_intent, criteria, disclosure, entities, format, image_safety_labels, labels, language,
+                near_duplicate_of, outlier_score, promotion_type, relevance, safety_labels, sentiment, themes, topics,
+                toxicity, video_brand_safety, video_safety_labels.
+            about: What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item
+                against it.
+            brand: Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or
+                {"name", "aliases", "handles", "domains"} objects.
+            labels: Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the
+                ones that fit.
+            criteria: Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a
+                refund?"]): each item gets true or false per question, with its probability.
+            max_pages: Stop after this many pages.
+            timeout: Seconds per attempt (overrides the client's).
+            max_retries: Automatic retries (overrides the client's).
+        """
+        return self._core._iterate("/v1/youtube/channel_search", {"handle": handle, "contains": contains, "since": since, "until": until, "max_age": max_age, "max_credits": max_credits, "fields": fields, "limit": limit, "cursor": cursor, "where": where, "analysis": analysis, "about": about, "brand": brand, "labels": labels, "criteria": criteria}, model_or_raw(Post.from_dict, fields), (1, {"analysis": 54}), max_pages, max_credits, timeout, max_retries)
+
+
 class AsyncYouTubeComments:
     """``youtube.comments``: Newest or top first, with likes and reply counts."""
 
@@ -124675,6 +126382,8 @@ class AsyncYouTube:
 
     channel_posts: AsyncYouTubeChannelPosts
     """Community posts of a channel: text, images, polls."""
+    channel_search: AsyncYouTubeChannelSearch
+    """Videos, shorts and streams in one channel."""
     comments: AsyncYouTubeComments
     """Newest or top first, with likes and reply counts."""
     contact: AsyncYouTubeContact
@@ -124720,6 +126429,7 @@ class AsyncYouTube:
 
     def __init__(self, core: AsyncCore) -> None:
         self.channel_posts = AsyncYouTubeChannelPosts(core)
+        self.channel_search = AsyncYouTubeChannelSearch(core)
         self.comments = AsyncYouTubeComments(core)
         self.contact = AsyncYouTubeContact(core)
         self.download = AsyncYouTubeDownload(core)
@@ -126776,4 +128486,4 @@ class AsyncNotificationPreferencesResource:
         return await self._core._call("PATCH", "/v1/notification_preferences", {}, omit_not_given({"categories": categories}), NotificationPreferences.from_dict, timeout, max_retries)
 
 
-__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "ApplePodcastsTranscript", "ApplePodcasts", "BlueskyComments", "BlueskyContact", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchCollections", "CosmosSearchPosts", "Cosmos", "DiscordUsername", "Discord", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookContact", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookTranscript", "Facebook", "FandomComments", "FandomPost", "FandomSearchWikiPages", "FandomWiki", "FandomWikiActivity", "FandomWikiPage", "FandomWikiPageComments", "FandomWikiPages", "FandomWikiPosts", "FandomWikiRecentPosts", "Fandom", "GitHubActivity", "GitHubContact", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "GoogleMapsContributor", "GoogleMapsContributorReviews", "GoogleMapsPlace", "GoogleMapsPlacePhotos", "GoogleMapsPlacePosts", "GoogleMapsPlaceReviews", "GoogleMapsPost", "GoogleMapsSearchPlaces", "GoogleMaps", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramContact", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInContact", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "LinktreeSearchProfiles", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestContact", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditComments", "RedditContact", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RobloxUsername", "Roblox", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatContact", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudContact", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "SpotifyTranscript", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramContact", "TelegramPost", "TelegramSearchChannels", "TelegramUsername", "Telegram", "ThreadsComments", "ThreadsContact", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokAudience", "TikTokComment", "TikTokComments", "TikTokContact", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokReposts", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokStories", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTokUsername", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchContact", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XContact", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "XUsername", "X", "YelpSearchBusinesses", "Yelp", "YouTubeChannelPosts", "YouTubeComments", "YouTubeContact", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingPurchaseLinkResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "MonitorsRunsResource", "MonitorsChangesResource", "MonitorsResource", "MonitorRunsChangesResource", "MonitorRunsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncApplePodcastsTranscript", "AsyncApplePodcasts", "AsyncBlueskyComments", "AsyncBlueskyContact", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchCollections", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncDiscordUsername", "AsyncDiscord", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookContact", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncFandomComments", "AsyncFandomPost", "AsyncFandomSearchWikiPages", "AsyncFandomWiki", "AsyncFandomWikiActivity", "AsyncFandomWikiPage", "AsyncFandomWikiPageComments", "AsyncFandomWikiPages", "AsyncFandomWikiPosts", "AsyncFandomWikiRecentPosts", "AsyncFandom", "AsyncGitHubActivity", "AsyncGitHubContact", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncGoogleMapsContributor", "AsyncGoogleMapsContributorReviews", "AsyncGoogleMapsPlace", "AsyncGoogleMapsPlacePhotos", "AsyncGoogleMapsPlacePosts", "AsyncGoogleMapsPlaceReviews", "AsyncGoogleMapsPost", "AsyncGoogleMapsSearchPlaces", "AsyncGoogleMaps", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramContact", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInContact", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktreeSearchProfiles", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestContact", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditComments", "AsyncRedditContact", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRobloxUsername", "AsyncRoblox", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatContact", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudContact", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotifyTranscript", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramContact", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegramUsername", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsContact", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokAudience", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokContact", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokReposts", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokStories", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTokUsername", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchContact", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXContact", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncXUsername", "AsyncX", "AsyncYelpSearchBusinesses", "AsyncYelp", "AsyncYouTubeChannelPosts", "AsyncYouTubeComments", "AsyncYouTubeContact", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingPurchaseLinkResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncMonitorsRunsResource", "AsyncMonitorsChangesResource", "AsyncMonitorsResource", "AsyncMonitorRunsChangesResource", "AsyncMonitorRunsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]
+__all__ = ["AmazonDealProducts", "AmazonOffers", "AmazonProduct", "AmazonReviews", "AmazonSearchProducts", "AmazonSeller", "AmazonShop", "AmazonShopLists", "AmazonShopPosts", "AmazonTopProducts", "Amazon", "AppleMusicAlbum", "AppleMusicArtist", "AppleMusicSearchAlbums", "AppleMusicSearchArtists", "AppleMusicSearchPlaylists", "AppleMusicSearchTracks", "AppleMusicTopAlbums", "AppleMusicTopPlaylists", "AppleMusicTopTracks", "AppleMusicTrack", "AppleMusic", "ApplePodcastsTranscript", "ApplePodcasts", "BlueskyComments", "BlueskyContact", "BlueskyPost", "BlueskyPosts", "BlueskyProfile", "BlueskySearchPosts", "Bluesky", "CosmosCollection", "CosmosCollectionPosts", "CosmosCollections", "CosmosPost", "CosmosPosts", "CosmosProfile", "CosmosSearchCollections", "CosmosSearchPosts", "Cosmos", "DiscordUsername", "Discord", "FacebookAd", "FacebookAdTranscript", "FacebookAds", "FacebookAdvertiser", "FacebookComments", "FacebookContact", "FacebookEngagement", "FacebookEvent", "FacebookEvents", "FacebookGroup", "FacebookGroupPosts", "FacebookListing", "FacebookPhotos", "FacebookPlaceEvents", "FacebookPost", "FacebookPosts", "FacebookProfile", "FacebookReels", "FacebookReplies", "FacebookSearchAds", "FacebookSearchAdvertisers", "FacebookSearchEvents", "FacebookSearchGroups", "FacebookSearchListings", "FacebookSearchPlaces", "FacebookSearchPosts", "FacebookSearchProfiles", "FacebookSearchVideos", "FacebookTranscript", "Facebook", "FandomComments", "FandomPost", "FandomSearchWikiPages", "FandomWiki", "FandomWikiActivity", "FandomWikiPage", "FandomWikiPageComments", "FandomWikiPages", "FandomWikiPosts", "FandomWikiRecentPosts", "Fandom", "GitHubActivity", "GitHubContact", "GitHubContributions", "GitHubFollowers", "GitHubFollowing", "GitHubIssue", "GitHubIssueComments", "GitHubIssues", "GitHubPinnedRepositories", "GitHubProfile", "GitHubProfilePullRequests", "GitHubReadme", "GitHubReleases", "GitHubRepositories", "GitHubRepository", "GitHubRepositoryContributors", "GitHubSearchIssues", "GitHubSearchProfiles", "GitHubSearchRepositories", "GitHubTrendingProfiles", "GitHubTrendingRepositories", "GitHub", "GoogleAd", "GoogleAds", "GoogleAdvertiser", "GoogleSearchAds", "GoogleSearchAdvertisers", "GoogleSearchSuggestions", "Google", "GoogleMapsContributor", "GoogleMapsContributorReviews", "GoogleMapsPlace", "GoogleMapsPlacePhotos", "GoogleMapsPlacePosts", "GoogleMapsPlaceReviews", "GoogleMapsPost", "GoogleMapsSearchPlaces", "GoogleMaps", "HackerNewsComment", "HackerNewsComments", "HackerNewsFeedStories", "HackerNewsSearchComments", "HackerNewsSearchStories", "HackerNewsStory", "HackerNewsUser", "HackerNewsUserComments", "HackerNewsUserFavorites", "HackerNewsUserStories", "HackerNewsWhoishiringJobs", "HackerNews", "InstagramComment", "InstagramComments", "InstagramContact", "InstagramEmbed", "InstagramEngagement", "InstagramHashtag", "InstagramHashtagPosts", "InstagramHighlights", "InstagramPlace", "InstagramPlacePosts", "InstagramPlaylistStories", "InstagramPopularTrends", "InstagramPost", "InstagramPosts", "InstagramProfile", "InstagramReels", "InstagramSearchHashtags", "InstagramSearchPlaces", "InstagramSearchPosts", "InstagramSearchProfiles", "InstagramSearchSounds", "InstagramSearchSuggestions", "InstagramSimilarProfiles", "InstagramSound", "InstagramSoundPosts", "InstagramStory", "InstagramTopic", "InstagramTranscript", "InstagramTrendingPosts", "InstagramUsername", "Instagram", "KickPost", "KickTranscript", "Kick", "KomiPage", "Komi", "KwaiPost", "KwaiPosts", "KwaiProfile", "Kwai", "LnkBioProfile", "LnkBio", "LinkedInAd", "LinkedInComments", "LinkedInContact", "LinkedInEmployees", "LinkedInEngagement", "LinkedInFollowing", "LinkedInJob", "LinkedInJobRelatedJobs", "LinkedInJobs", "LinkedInLikedPosts", "LinkedInPost", "LinkedInPostReactions", "LinkedInPostReposts", "LinkedInPosts", "LinkedInProfile", "LinkedInProfileComments", "LinkedInProfileGroups", "LinkedInSearchAds", "LinkedInSearchJobs", "LinkedInSearchPosts", "LinkedInSearchProfiles", "LinkedInTranscript", "LinkedIn", "LinkmeProfile", "Linkme", "LinktreeProfile", "LinktreeSearchProfiles", "Linktree", "PillarPage", "Pillar", "PinterestBoard", "PinterestBoardPins", "PinterestBoards", "PinterestContact", "PinterestPin", "PinterestPins", "PinterestProfile", "PinterestSearchPins", "PinterestTopTrends", "PinterestTopic", "PinterestWebPage", "Pinterest", "RedditAd", "RedditComments", "RedditContact", "RedditEngagement", "RedditPost", "RedditPosts", "RedditProfile", "RedditProfileComments", "RedditSearchAds", "RedditSearchComments", "RedditSearchPosts", "RedditSearchProfiles", "RedditSearchSubreddits", "RedditSubreddit", "RedditSubredditPosts", "RedditTranscript", "Reddit", "RobloxUsername", "Roblox", "RumbleComments", "RumbleEngagement", "RumblePost", "RumblePosts", "RumbleProfile", "RumbleSearchPosts", "RumbleTranscript", "Rumble", "SnapchatComments", "SnapchatContact", "SnapchatProfile", "SnapchatSpotlight", "Snapchat", "SoundCloudArtist", "SoundCloudContact", "SoundCloudTrack", "SoundCloudTracks", "SoundCloud", "SpotifyAlbum", "SpotifyArtist", "SpotifyPlaylist", "SpotifyPlaylistTracks", "SpotifyPodcast", "SpotifyPodcastEpisodes", "SpotifySearchAlbums", "SpotifySearchArtists", "SpotifySearchPlaylists", "SpotifySearchPodcasts", "SpotifySearchTracks", "SpotifyTrack", "SpotifyTranscript", "Spotify", "TelegramChannel", "TelegramChannelPosts", "TelegramContact", "TelegramPost", "TelegramSearchChannels", "TelegramUsername", "Telegram", "ThreadsComments", "ThreadsContact", "ThreadsPost", "ThreadsPosts", "ThreadsProfile", "ThreadsSearchPosts", "ThreadsSearchProfiles", "Threads", "TikTokAd", "TikTokAudience", "TikTokComment", "TikTokComments", "TikTokContact", "TikTokDownload", "TikTokEffect", "TikTokEffectPosts", "TikTokEngagement", "TikTokFollowers", "TikTokFollowing", "TikTokHashtag", "TikTokHashtagPosts", "TikTokLikedPosts", "TikTokLive", "TikTokPlacePosts", "TikTokPlaylistPosts", "TikTokPlaylists", "TikTokPost", "TikTokPosts", "TikTokProfile", "TikTokReplies", "TikTokReposts", "TikTokSearchAds", "TikTokSearchHashtags", "TikTokSearchPosts", "TikTokSearchProfiles", "TikTokSearchSounds", "TikTokSearchSuggestions", "TikTokSearchTop", "TikTokSound", "TikTokSoundPosts", "TikTokStories", "TikTokTopAds", "TikTokTopPosts", "TikTokTranscript", "TikTokTrendingHashtags", "TikTokTrendingPosts", "TikTokUsername", "TikTok", "TikTokShopProduct", "TikTokShopProducts", "TikTokShopReviews", "TikTokShopSearchProducts", "TikTokShop", "TruthSocialPost", "TruthSocialPosts", "TruthSocialProfile", "TruthSocial", "TwitchContact", "TwitchProfile", "TwitchSchedule", "TwitchTranscript", "TwitchVideo", "TwitchVideos", "Twitch", "XComments", "XCommunity", "XCommunityPosts", "XContact", "XEngagement", "XFriendship", "XList", "XListFollowers", "XPost", "XPosts", "XProfile", "XProfileMentions", "XSearchCommunities", "XSearchHashtags", "XSearchPosts", "XSearchProfiles", "XSpace", "XTranscript", "XUsername", "X", "YelpSearchBusinesses", "Yelp", "YouTubeChannelPosts", "YouTubeChannelSearch", "YouTubeComments", "YouTubeContact", "YouTubeDownload", "YouTubeEngagement", "YouTubeHashtagPosts", "YouTubePlaylist", "YouTubePlaylistPosts", "YouTubePlaylists", "YouTubePost", "YouTubePostRelatedPosts", "YouTubePosts", "YouTubeProfile", "YouTubeReplies", "YouTubeSearchPlaylists", "YouTubeSearchPosts", "YouTubeSearchProfiles", "YouTubeSearchSuggestions", "YouTubeSoundPosts", "YouTubeTopPosts", "YouTubeTranscript", "YouTubeTrendingPosts", "YouTube", "JobWithResults", "JobWaitError", "AccountResource", "UsageRateResource", "UsageResource", "CreditTransactionsResource", "BillingCheckoutResource", "BillingSubscriptionResource", "BillingPurchaseLinkResource", "BillingAutoTopupResource", "BillingPurchasesResource", "BillingResource", "RequestsResource", "ApiKeysResource", "JobsResultsResource", "JobsResource", "MonitorsRunsResource", "MonitorsChangesResource", "MonitorsResource", "MonitorRunsChangesResource", "MonitorRunsResource", "WebhookEndpointsDeliveriesResource", "WebhookEndpointsResource", "EventsResource", "NotificationPreferencesResource", "AsyncAmazonDealProducts", "AsyncAmazonOffers", "AsyncAmazonProduct", "AsyncAmazonReviews", "AsyncAmazonSearchProducts", "AsyncAmazonSeller", "AsyncAmazonShop", "AsyncAmazonShopLists", "AsyncAmazonShopPosts", "AsyncAmazonTopProducts", "AsyncAmazon", "AsyncAppleMusicAlbum", "AsyncAppleMusicArtist", "AsyncAppleMusicSearchAlbums", "AsyncAppleMusicSearchArtists", "AsyncAppleMusicSearchPlaylists", "AsyncAppleMusicSearchTracks", "AsyncAppleMusicTopAlbums", "AsyncAppleMusicTopPlaylists", "AsyncAppleMusicTopTracks", "AsyncAppleMusicTrack", "AsyncAppleMusic", "AsyncApplePodcastsTranscript", "AsyncApplePodcasts", "AsyncBlueskyComments", "AsyncBlueskyContact", "AsyncBlueskyPost", "AsyncBlueskyPosts", "AsyncBlueskyProfile", "AsyncBlueskySearchPosts", "AsyncBluesky", "AsyncCosmosCollection", "AsyncCosmosCollectionPosts", "AsyncCosmosCollections", "AsyncCosmosPost", "AsyncCosmosPosts", "AsyncCosmosProfile", "AsyncCosmosSearchCollections", "AsyncCosmosSearchPosts", "AsyncCosmos", "AsyncDiscordUsername", "AsyncDiscord", "AsyncFacebookAd", "AsyncFacebookAdTranscript", "AsyncFacebookAds", "AsyncFacebookAdvertiser", "AsyncFacebookComments", "AsyncFacebookContact", "AsyncFacebookEngagement", "AsyncFacebookEvent", "AsyncFacebookEvents", "AsyncFacebookGroup", "AsyncFacebookGroupPosts", "AsyncFacebookListing", "AsyncFacebookPhotos", "AsyncFacebookPlaceEvents", "AsyncFacebookPost", "AsyncFacebookPosts", "AsyncFacebookProfile", "AsyncFacebookReels", "AsyncFacebookReplies", "AsyncFacebookSearchAds", "AsyncFacebookSearchAdvertisers", "AsyncFacebookSearchEvents", "AsyncFacebookSearchGroups", "AsyncFacebookSearchListings", "AsyncFacebookSearchPlaces", "AsyncFacebookSearchPosts", "AsyncFacebookSearchProfiles", "AsyncFacebookSearchVideos", "AsyncFacebookTranscript", "AsyncFacebook", "AsyncFandomComments", "AsyncFandomPost", "AsyncFandomSearchWikiPages", "AsyncFandomWiki", "AsyncFandomWikiActivity", "AsyncFandomWikiPage", "AsyncFandomWikiPageComments", "AsyncFandomWikiPages", "AsyncFandomWikiPosts", "AsyncFandomWikiRecentPosts", "AsyncFandom", "AsyncGitHubActivity", "AsyncGitHubContact", "AsyncGitHubContributions", "AsyncGitHubFollowers", "AsyncGitHubFollowing", "AsyncGitHubIssue", "AsyncGitHubIssueComments", "AsyncGitHubIssues", "AsyncGitHubPinnedRepositories", "AsyncGitHubProfile", "AsyncGitHubProfilePullRequests", "AsyncGitHubReadme", "AsyncGitHubReleases", "AsyncGitHubRepositories", "AsyncGitHubRepository", "AsyncGitHubRepositoryContributors", "AsyncGitHubSearchIssues", "AsyncGitHubSearchProfiles", "AsyncGitHubSearchRepositories", "AsyncGitHubTrendingProfiles", "AsyncGitHubTrendingRepositories", "AsyncGitHub", "AsyncGoogleAd", "AsyncGoogleAds", "AsyncGoogleAdvertiser", "AsyncGoogleSearchAds", "AsyncGoogleSearchAdvertisers", "AsyncGoogleSearchSuggestions", "AsyncGoogle", "AsyncGoogleMapsContributor", "AsyncGoogleMapsContributorReviews", "AsyncGoogleMapsPlace", "AsyncGoogleMapsPlacePhotos", "AsyncGoogleMapsPlacePosts", "AsyncGoogleMapsPlaceReviews", "AsyncGoogleMapsPost", "AsyncGoogleMapsSearchPlaces", "AsyncGoogleMaps", "AsyncHackerNewsComment", "AsyncHackerNewsComments", "AsyncHackerNewsFeedStories", "AsyncHackerNewsSearchComments", "AsyncHackerNewsSearchStories", "AsyncHackerNewsStory", "AsyncHackerNewsUser", "AsyncHackerNewsUserComments", "AsyncHackerNewsUserFavorites", "AsyncHackerNewsUserStories", "AsyncHackerNewsWhoishiringJobs", "AsyncHackerNews", "AsyncInstagramComment", "AsyncInstagramComments", "AsyncInstagramContact", "AsyncInstagramEmbed", "AsyncInstagramEngagement", "AsyncInstagramHashtag", "AsyncInstagramHashtagPosts", "AsyncInstagramHighlights", "AsyncInstagramPlace", "AsyncInstagramPlacePosts", "AsyncInstagramPlaylistStories", "AsyncInstagramPopularTrends", "AsyncInstagramPost", "AsyncInstagramPosts", "AsyncInstagramProfile", "AsyncInstagramReels", "AsyncInstagramSearchHashtags", "AsyncInstagramSearchPlaces", "AsyncInstagramSearchPosts", "AsyncInstagramSearchProfiles", "AsyncInstagramSearchSounds", "AsyncInstagramSearchSuggestions", "AsyncInstagramSimilarProfiles", "AsyncInstagramSound", "AsyncInstagramSoundPosts", "AsyncInstagramStory", "AsyncInstagramTopic", "AsyncInstagramTranscript", "AsyncInstagramTrendingPosts", "AsyncInstagramUsername", "AsyncInstagram", "AsyncKickPost", "AsyncKickTranscript", "AsyncKick", "AsyncKomiPage", "AsyncKomi", "AsyncKwaiPost", "AsyncKwaiPosts", "AsyncKwaiProfile", "AsyncKwai", "AsyncLnkBioProfile", "AsyncLnkBio", "AsyncLinkedInAd", "AsyncLinkedInComments", "AsyncLinkedInContact", "AsyncLinkedInEmployees", "AsyncLinkedInEngagement", "AsyncLinkedInFollowing", "AsyncLinkedInJob", "AsyncLinkedInJobRelatedJobs", "AsyncLinkedInJobs", "AsyncLinkedInLikedPosts", "AsyncLinkedInPost", "AsyncLinkedInPostReactions", "AsyncLinkedInPostReposts", "AsyncLinkedInPosts", "AsyncLinkedInProfile", "AsyncLinkedInProfileComments", "AsyncLinkedInProfileGroups", "AsyncLinkedInSearchAds", "AsyncLinkedInSearchJobs", "AsyncLinkedInSearchPosts", "AsyncLinkedInSearchProfiles", "AsyncLinkedInTranscript", "AsyncLinkedIn", "AsyncLinkmeProfile", "AsyncLinkme", "AsyncLinktreeProfile", "AsyncLinktreeSearchProfiles", "AsyncLinktree", "AsyncPillarPage", "AsyncPillar", "AsyncPinterestBoard", "AsyncPinterestBoardPins", "AsyncPinterestBoards", "AsyncPinterestContact", "AsyncPinterestPin", "AsyncPinterestPins", "AsyncPinterestProfile", "AsyncPinterestSearchPins", "AsyncPinterestTopTrends", "AsyncPinterestTopic", "AsyncPinterestWebPage", "AsyncPinterest", "AsyncRedditAd", "AsyncRedditComments", "AsyncRedditContact", "AsyncRedditEngagement", "AsyncRedditPost", "AsyncRedditPosts", "AsyncRedditProfile", "AsyncRedditProfileComments", "AsyncRedditSearchAds", "AsyncRedditSearchComments", "AsyncRedditSearchPosts", "AsyncRedditSearchProfiles", "AsyncRedditSearchSubreddits", "AsyncRedditSubreddit", "AsyncRedditSubredditPosts", "AsyncRedditTranscript", "AsyncReddit", "AsyncRobloxUsername", "AsyncRoblox", "AsyncRumbleComments", "AsyncRumbleEngagement", "AsyncRumblePost", "AsyncRumblePosts", "AsyncRumbleProfile", "AsyncRumbleSearchPosts", "AsyncRumbleTranscript", "AsyncRumble", "AsyncSnapchatComments", "AsyncSnapchatContact", "AsyncSnapchatProfile", "AsyncSnapchatSpotlight", "AsyncSnapchat", "AsyncSoundCloudArtist", "AsyncSoundCloudContact", "AsyncSoundCloudTrack", "AsyncSoundCloudTracks", "AsyncSoundCloud", "AsyncSpotifyAlbum", "AsyncSpotifyArtist", "AsyncSpotifyPlaylist", "AsyncSpotifyPlaylistTracks", "AsyncSpotifyPodcast", "AsyncSpotifyPodcastEpisodes", "AsyncSpotifySearchAlbums", "AsyncSpotifySearchArtists", "AsyncSpotifySearchPlaylists", "AsyncSpotifySearchPodcasts", "AsyncSpotifySearchTracks", "AsyncSpotifyTrack", "AsyncSpotifyTranscript", "AsyncSpotify", "AsyncTelegramChannel", "AsyncTelegramChannelPosts", "AsyncTelegramContact", "AsyncTelegramPost", "AsyncTelegramSearchChannels", "AsyncTelegramUsername", "AsyncTelegram", "AsyncThreadsComments", "AsyncThreadsContact", "AsyncThreadsPost", "AsyncThreadsPosts", "AsyncThreadsProfile", "AsyncThreadsSearchPosts", "AsyncThreadsSearchProfiles", "AsyncThreads", "AsyncTikTokAd", "AsyncTikTokAudience", "AsyncTikTokComment", "AsyncTikTokComments", "AsyncTikTokContact", "AsyncTikTokDownload", "AsyncTikTokEffect", "AsyncTikTokEffectPosts", "AsyncTikTokEngagement", "AsyncTikTokFollowers", "AsyncTikTokFollowing", "AsyncTikTokHashtag", "AsyncTikTokHashtagPosts", "AsyncTikTokLikedPosts", "AsyncTikTokLive", "AsyncTikTokPlacePosts", "AsyncTikTokPlaylistPosts", "AsyncTikTokPlaylists", "AsyncTikTokPost", "AsyncTikTokPosts", "AsyncTikTokProfile", "AsyncTikTokReplies", "AsyncTikTokReposts", "AsyncTikTokSearchAds", "AsyncTikTokSearchHashtags", "AsyncTikTokSearchPosts", "AsyncTikTokSearchProfiles", "AsyncTikTokSearchSounds", "AsyncTikTokSearchSuggestions", "AsyncTikTokSearchTop", "AsyncTikTokSound", "AsyncTikTokSoundPosts", "AsyncTikTokStories", "AsyncTikTokTopAds", "AsyncTikTokTopPosts", "AsyncTikTokTranscript", "AsyncTikTokTrendingHashtags", "AsyncTikTokTrendingPosts", "AsyncTikTokUsername", "AsyncTikTok", "AsyncTikTokShopProduct", "AsyncTikTokShopProducts", "AsyncTikTokShopReviews", "AsyncTikTokShopSearchProducts", "AsyncTikTokShop", "AsyncTruthSocialPost", "AsyncTruthSocialPosts", "AsyncTruthSocialProfile", "AsyncTruthSocial", "AsyncTwitchContact", "AsyncTwitchProfile", "AsyncTwitchSchedule", "AsyncTwitchTranscript", "AsyncTwitchVideo", "AsyncTwitchVideos", "AsyncTwitch", "AsyncXComments", "AsyncXCommunity", "AsyncXCommunityPosts", "AsyncXContact", "AsyncXEngagement", "AsyncXFriendship", "AsyncXList", "AsyncXListFollowers", "AsyncXPost", "AsyncXPosts", "AsyncXProfile", "AsyncXProfileMentions", "AsyncXSearchCommunities", "AsyncXSearchHashtags", "AsyncXSearchPosts", "AsyncXSearchProfiles", "AsyncXSpace", "AsyncXTranscript", "AsyncXUsername", "AsyncX", "AsyncYelpSearchBusinesses", "AsyncYelp", "AsyncYouTubeChannelPosts", "AsyncYouTubeChannelSearch", "AsyncYouTubeComments", "AsyncYouTubeContact", "AsyncYouTubeDownload", "AsyncYouTubeEngagement", "AsyncYouTubeHashtagPosts", "AsyncYouTubePlaylist", "AsyncYouTubePlaylistPosts", "AsyncYouTubePlaylists", "AsyncYouTubePost", "AsyncYouTubePostRelatedPosts", "AsyncYouTubePosts", "AsyncYouTubeProfile", "AsyncYouTubeReplies", "AsyncYouTubeSearchPlaylists", "AsyncYouTubeSearchPosts", "AsyncYouTubeSearchProfiles", "AsyncYouTubeSearchSuggestions", "AsyncYouTubeSoundPosts", "AsyncYouTubeTopPosts", "AsyncYouTubeTranscript", "AsyncYouTubeTrendingPosts", "AsyncYouTube", "AsyncAccountResource", "AsyncUsageRateResource", "AsyncUsageResource", "AsyncCreditTransactionsResource", "AsyncBillingCheckoutResource", "AsyncBillingSubscriptionResource", "AsyncBillingPurchaseLinkResource", "AsyncBillingAutoTopupResource", "AsyncBillingPurchasesResource", "AsyncBillingResource", "AsyncRequestsResource", "AsyncApiKeysResource", "AsyncJobsResultsResource", "AsyncJobsResource", "AsyncMonitorsRunsResource", "AsyncMonitorsChangesResource", "AsyncMonitorsResource", "AsyncMonitorRunsChangesResource", "AsyncMonitorRunsResource", "AsyncWebhookEndpointsDeliveriesResource", "AsyncWebhookEndpointsResource", "AsyncEventsResource", "AsyncNotificationPreferencesResource"]

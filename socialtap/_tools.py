@@ -836,7 +836,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
     {
         "name": "search",
         "title": "Search by query",
-        "description": "Search a platform by query for ads, advertisers, albums, businesses, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions, top or wiki_pages. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; cosmos: playlists, posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; fandom: wiki_pages; github: issues, profiles, repositories; google: ads, profiles, suggestions; googlemaps: places; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; linktree: profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; yelp: businesses; youtube: playlists, posts, profiles, suggestions. Price per successful page: Facebook, LinkedIn, Linktree, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Other platforms: 1 credit. Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint names them for each search.",
+        "description": "Search a platform by query for ads, advertisers, albums, businesses, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions, top, videos or wiki_pages. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; cosmos: playlists, posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles, videos; fandom: wiki_pages; github: issues, profiles, repositories; google: ads, profiles, suggestions; googlemaps: places; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; linktree: profiles; pinterest: posts; reddit: ads, comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; yelp: businesses; youtube: playlists, posts, profiles, suggestions. Price per successful page: LinkedIn, Linktree, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Other platforms: 1 credit. Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint names them for each search.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -895,6 +895,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "sounds",
                         "suggestions",
                         "top",
+                        "videos",
                         "wiki_pages",
                     ],
                     "type": "string",
@@ -2715,6 +2716,96 @@ TOOL_DATA: List[Dict[str, Any]] = [
             },
             "required": [
                 "handle",
+            ],
+            "additionalProperties": True,
+        },
+        "read_only": True,
+        "destructive": False,
+        "idempotent": False,
+        "open_world": True,
+    },
+    {
+        "name": "list_channel_search",
+        "title": "Channel search of a profile",
+        "description": "The channel search of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "platform": {
+                    "description": "Needed only with a bare username or ID.",
+                    "enum": [
+                        "youtube",
+                    ],
+                    "type": "string",
+                },
+                "handle": {
+                    "description": "A YouTube channel: a handle (MrBeast, @MrBeast, in any case), a channel link on any tab (youtube.com/@MrBeast/search, /channel/UC…, legacy…",
+                    "maxLength": 2048,
+                    "type": "string",
+                },
+                "contains": {
+                    "description": "Words or a phrase to search inside the channel, in any language.",
+                    "maxLength": 500,
+                    "type": "string",
+                },
+                "since": {
+                    "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+                    "type": "string",
+                },
+                "until": {
+                    "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+                    "type": "string",
+                },
+                "analysis": {
+                    "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +53 credits per page of 30 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+                    "type": "string",
+                },
+                "limit": {
+                    "default": 30,
+                    "description": "Items per page. A page costs the same whatever its limit.",
+                    "maximum": 30,
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "where": {
+                    "description": "Keep only the items passing every condition, each a field path, an operator (>=, <=, =, != or ~ for contains) and a value: \"analysis.buying_intent>=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
+                    "items": {
+                        "type": "string",
+                    },
+                    "type": "array",
+                },
+                "detail": {
+                    "default": "concise",
+                    "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
+                    "enum": [
+                        "concise",
+                        "full",
+                    ],
+                    "type": "string",
+                },
+                "max_age": {
+                    "description": "Accept a stored copy up to this many seconds old.",
+                    "minimum": 0,
+                    "type": "integer",
+                },
+                "max_credits": {
+                    "description": "The most credits this call may charge: one that would cost more stops first, free.",
+                    "minimum": 1,
+                    "type": "integer",
+                },
+                "cursor": {
+                    "description": "A previous result's next_cursor.",
+                    "type": "string",
+                },
+                "params": {
+                    "additionalProperties": True,
+                    "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+                    "type": "object",
+                },
+            },
+            "required": [
+                "handle",
+                "contains",
             ],
             "additionalProperties": True,
         },
@@ -5733,6 +5824,7 @@ TOOL_DATA: List[Dict[str, Any]] = [
                         "facebook",
                         "google",
                         "linkedin",
+                        "reddit",
                         "tiktok",
                     ],
                     "type": "string",
